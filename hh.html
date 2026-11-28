@@ -489,42 +489,37 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 }
 
 /* Fresh studio thinking status and expandable progress sheet */
-.studio .slog .studio-progress-status{align-self:flex-start;width:min(100%,390px);max-width:100%;margin:10px 0 14px;padding:11px 12px;border:1px solid #303946;border-radius:14px;background:#111b38!important;color:#f4ead4!important;appearance:none;-webkit-appearance:none;box-shadow:none!important;display:flex;flex-direction:column;gap:9px;cursor:pointer;text-align:right;font:inherit}
-.studio-progress-top{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600}
-.studio-progress-top:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#aeb7c2;box-shadow:0 0 0 3px #aeb7c21c;animation:progressBlink 1.2s ease-in-out infinite}
+.studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
+.studio-progress-status .thinking-chevron{display:inline-block;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
+.studio-progress-status[aria-expanded="true"] .thinking-chevron{transform:rotate(-90deg)}
+.studio-progress-status .progress-pulse{width:6px;height:6px;border-radius:50%;background:var(--saf);animation:progressBlink 1.2s ease-in-out infinite}
 @keyframes progressBlink{50%{opacity:.35}}
-.studio-progress-skeleton{height:68px;padding:9px;border-radius:11px;background:linear-gradient(135deg,#18213a,#202b43);border:1px solid #35415b;display:grid;grid-template-columns:1fr 62px;gap:9px;align-items:center;overflow:hidden}
-.studio-progress-skeleton .sp-lines{display:grid;gap:6px}.studio-progress-skeleton i{display:block;height:6px;border-radius:6px;background:linear-gradient(100deg,#303c54 20%,#64728a 45%,#303c54 70%);background-size:240% 100%;animation:studioShimmer 1.25s linear infinite}
-.studio-progress-skeleton .sp-lines i:first-child{width:94%;height:8px}.studio-progress-skeleton .sp-lines i:nth-child(2){width:75%}.studio-progress-skeleton .sp-lines i:nth-child(3){width:48%}
-.studio-progress-skeleton .sp-art{height:40px;border-radius:7px;background:linear-gradient(100deg,#303c54 20%,#64728a 45%,#303c54 70%);background-size:240% 100%;animation:studioShimmer 1.25s linear infinite}
-.studio-progress-status .progress-hint{font-size:.7rem;color:var(--mute);font-weight:400}
-.studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:calc(100vw - 44px);box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid #35415b;border-radius:15px;background:#101a35!important;color:#f4ead4!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:0 7px 20px #0003}
-.studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid #39445a;border-radius:9px;background:#17233e}
+.studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:min(196px,calc(100vw - 44px));box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg2)!important;color:var(--tx)!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:none}
+.studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
 .studio-preview-result .mini-page iframe{position:absolute;top:0;left:0;width:430px;height:620px;border:0;transform:scale(.405);transform-origin:top left;pointer-events:none;background:#fff}
 .studio-preview-result .preview-result-copy{display:flex;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
 .studio-preview-result strong{font-size:.8rem;font-weight:600;color:#f4ead4}
 .studio-preview-result small{font-size:.67rem;color:#aeb8ca}
 .studio-preview-result:focus-visible{outline:2px solid #d9ad55!important;outline-offset:3px}
-#studioThinkingDialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:620px;max-height:min(82dvh,760px);padding:24px 22px calc(22px + env(safe-area-inset-bottom,0px));border:1px solid #303946;border-bottom:0;border-radius:22px 22px 0 0;background:#101a35;color:#f4ead4;overflow:auto;overscroll-behavior:contain}
-#studioThinkingDialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
-#studioThinkingDialog[open]{animation:studioSheetRise .28s cubic-bezier(.2,.75,.25,1)}
-@keyframes studioSheetRise{from{transform:translateY(100%);opacity:.65}to{transform:translateY(0);opacity:1}}
-.studio-sheet-handle{width:42px;height:4px;border-radius:5px;background:#56616e;margin:-10px auto 17px}
-.studio-sheet-title{font-size:1.05rem;font-weight:650;text-align:center;margin:0 0 18px}
-.studio-sheet-steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
-.studio-sheet-steps li{position:relative;display:flex;gap:13px;min-height:65px;margin-bottom:10px;padding:0 0 12px;color:#87919d}
-.studio-sheet-steps li:after{content:"";position:absolute;right:12px;top:27px;height:34px;width:2px;background:#4b4029;transform-origin:top;transform:scaleY(0);transition:transform .65s cubic-bezier(.2,.7,.2,1)}
-.studio-sheet-steps li.done:after{background:#d9ad55;transform:scaleY(1)}
-.studio-sheet-steps .step-circle{z-index:1;width:25px;height:25px;flex:none;border:2px solid #687482;border-radius:50%;background:#101a35;display:grid;place-items:center;transition:background .25s,border-color .25s}
-.studio-sheet-steps li.active .step-circle{border-color:#d9ad55;box-shadow:0 0 0 4px #d9ad5524}
-.studio-sheet-steps li.done .step-circle{background:#d9ad55;border-color:#d9ad55}
-.studio-sheet-steps li.done .step-circle:after{content:"";width:6px;height:10px;border:solid #101a35;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
-.studio-sheet-steps .step-text{display:flex;flex-direction:column;gap:3px;padding-top:1px}
-.studio-sheet-steps strong{font-size:.92rem;font-weight:550;color:inherit}
-.studio-sheet-steps small{font-size:.76rem;color:#7f8995;line-height:1.5}
-.studio-sheet-steps li.active strong,.studio-sheet-steps li.done strong{color:#f4ead4}
-
-@media(min-width:700px){#studioThinkingDialog{bottom:18px;border:1px solid #303946;border-radius:22px}}
+.studio-thinking-toggle{display:inline-flex;align-items:center;gap:7px;padding:0;margin:0 0 8px;border:0;background:none;color:var(--mute);font:400 .78rem/1.6 var(--sans);cursor:pointer;direction:rtl}
+.studio-thinking-toggle .thinking-chevron{display:inline-block;font-size:1.05rem;line-height:1;transition:transform .2s;color:var(--saf)}
+.studio-thinking-toggle[aria-expanded="true"] .thinking-chevron{transform:rotate(-90deg)}
+.studio-thinking-details{margin:0 0 12px;padding:2px 0;direction:rtl}
+.studio-thinking-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.studio-thinking-steps li{position:relative;display:flex;gap:10px;min-height:42px;padding:0 0 10px;color:var(--mute)}
+.studio-thinking-steps li:not(:last-child):before{content:"";position:absolute;right:9px;top:19px;width:2px;height:calc(100% - 10px);background:var(--saf);transform-origin:top;transform:scaleY(0);transition:transform .55s}
+.studio-thinking-steps li.line-drawn:not(:last-child):before{transform:scaleY(1)}
+.studio-thinking-steps .step-circle{position:relative;z-index:1;width:20px;height:20px;flex:none;border:1.5px solid var(--mute);border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.studio-thinking-steps li.active .step-circle{border-color:var(--saf);box-shadow:0 0 0 4px rgba(240,178,74,.12)}
+.studio-thinking-steps li.done .step-circle{background:var(--saf);border-color:var(--saf)}
+.studio-thinking-steps li.done .step-circle:after{content:"";width:5px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
+.studio-thinking-steps .step-copy{min-width:0;display:flex;flex-direction:column;gap:1px;opacity:0;filter:blur(5px);transform:translateY(4px);transition:opacity .35s,filter .4s,transform .35s}
+.studio-thinking-steps li.revealed .step-copy{opacity:1;filter:blur(0);transform:none}
+.studio-thinking-steps strong{font-size:.8rem;font-weight:550;color:var(--tx)}
+.studio-thinking-steps .step-description{display:none;color:var(--mute);font-size:.73rem;line-height:1.55}
+.studio-thinking-steps li.description-open .step-description{display:block}
+.studio-thinking-steps .step-title{padding:0;border:0;background:none;color:inherit;text-align:right;font:inherit;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.studio-thinking-steps *,.studio-thinking-toggle .thinking-chevron{transition:none!important}}
 /* Studio conversation layout copied from chat page */
 .studio .studio-chat-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow:hidden}
 .studio .studio-chat-layout .clog{flex:1;min-height:0;max-height:none;height:auto;padding:18px 2px;overflow-y:auto;overscroll-behavior:contain}
@@ -831,23 +826,14 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
     <div class="feedback-actions"><button type="button" class="btn" id="feedbackCancel">إلغاء</button><button type="submit" class="btn main" id="feedbackSend">إرسال الملاحظة</button></div>
   </form>
 </dialog>
-<dialog id="studioThinkingDialog" aria-labelledby="studioThinkingTitle">
-  <div class="studio-sheet-handle" aria-hidden="true"></div>
-  <h3 class="studio-sheet-title" id="studioThinkingTitle">خطوات تنفيذ التعديل</h3>
-  <ol class="studio-sheet-steps" id="studioSheetSteps">
-    <li data-step="0"><span class="step-circle"></span><span class="step-text"><strong>تحليل طلب التعديل</strong><small>فهم المطلوب وتحديد نطاق التعديل</small></span></li>
-    <li data-step="1"><span class="step-circle"></span><span class="step-text"><strong>فحص الصفحة الحالية</strong><small>قراءة العناصر التي تحتاج إلى تغيير</small></span></li>
-    <li data-step="2"><span class="step-circle"></span><span class="step-text"><strong>تنفيذ التغييرات</strong><small>تطبيق التعديل على النسخة الحالية</small></span></li>
-    <li data-step="3"><span class="step-circle"></span><span class="step-text"><strong>مراجعة النتيجة</strong><small>التحقق من تناسق العناصر</small></span></li>
-    <li data-step="4"><span class="step-circle"></span><span class="step-text"><strong>تجهيز المعاينة</strong><small>تجهيز النسخة المحدّثة للعرض</small></span></li>
-  </ol>
-</dialog>
 
 <dialog id="edlg"><h2>سجل الفحص والأخطاء</h2><p class="n">نتائج التحليل الثابت وأخطاء تشغيل المعاينة. لا تُعد التحذيرات أخطاء مؤكدة.</p><div class="row"><button class="btn main" id="runAnalysis" type="button">تحليل الكود الآن</button></div><div class="analysis-summary" id="analysisSummary"></div><div class="wl" id="el"></div><div class="row"><button class="btn" id="eclose" type="button">إغلاق</button></div></dialog>
 
 <dialog id="pdlg"><h2>البرومبت المرسل</h2><p class="n">آخر رسالة أُرسلت إلى الـ API.</p><pre class="pp" id="pre"></pre><div class="row"><button class="btn" id="pclose" type="button">إغلاق</button><button class="btn main" id="pcopy" type="button">نسخ</button></div></dialog>
 
 <dialog id="wdlg"><h2>أعمالي</h2><p class="n">آخر صفحاتك المحفوظة في هذا المتصفح.</p><div class="wl" id="wl"></div><div class="row"><button class="btn" id="wclose" type="button">إغلاق</button></div></dialog>
+<dialog id="versionHistoryDialog"><h2>سجل الإصدارات</h2><p class="n">نسخ محلية لهذا المشروع، تشمل الصفحة والمحادثة المرتبطة بها.</p><div class="wl" id="versionHistoryList"></div><div class="row"><button class="btn" type="button" id="versionHistoryClose">إغلاق</button></div></dialog>
+<dialog id="versionSettingsDialog"><h2>إعدادات الإصدارات</h2><p class="n">تُحفظ هذه الإعدادات على هذا الجهاز.</p><label for="versionLimit">عدد الإصدارات</label><input id="versionLimit" type="number" min="1" max="100" value="20"><label for="versionStorageLimit">حد التخزين لكل مشروع (ميجابايت)</label><input id="versionStorageLimit" type="number" min="1" max="20" value="4"><label style="display:flex;align-items:center;gap:8px"><input id="versionAutoTrim" type="checkbox" checked> الحذف التلقائي عند تجاوز الحدود</label><div class="row"><button class="btn" type="button" id="versionSettingsCancel">إلغاء</button><button class="btn main" type="button" id="versionSettingsSave">حفظ الإعدادات</button></div></dialog>
 
 
 
@@ -860,6 +846,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       <details class="studio-menu" id="studioMenu"><summary class="ib" aria-label="المزيد من الخيارات" title="المزيد"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="studio-menu-list">
         <button type="button" id="menuUndo" disabled>رجوع للإصدار السابق</button>
         <button type="button" id="menuRedo" disabled>تقدم للإصدار الأحدث</button>
+        <button type="button" id="menuHistory">سجل الإصدارات</button>
+        <button type="button" id="menuVersionSettings">إعدادات الإصدارات</button>
         <button type="button" id="menuCopy">نسخ الكود</button>
         <button type="button" id="menuPreview">المعاينة</button>
         <button type="button" id="menuCode">الكود (قراءة فقط)</button>
@@ -1023,6 +1011,31 @@ function wrapChat(msg,current){
 }
 const studio=$('#studio'),slog=$('#slog'),sq=$('#sq'),spv=$('#spv');
 let vers=[],chatLog=[],sbusy=false;
+const VERSION_DEFAULTS={maxCount:20,maxMB:4,autoTrim:true};
+function getVersionSettings(){try{return {...VERSION_DEFAULTS,...JSON.parse(localStorage.getItem('pb_version_settings_'+pid)||'{}')}}catch(e){return {...VERSION_DEFAULTS}}}
+function versionKey(){return 'pb_versions_'+pid}
+function readVersionSnapshots(){try{return JSON.parse(localStorage.getItem(versionKey())||'[]')}catch(e){return[]}}
+function snapshotBytes(list){return new Blob([JSON.stringify(list)]).size}
+function recordVersionSnapshot(label){
+ if(!html)return;const list=readVersionSnapshots(),last=list[list.length-1],now=Date.now();
+ const snap={id:now.toString(36),html,title:(html.match(/<title[^>]*>([^<]{1,60})/i)||[])[1]||'صفحة بلا عنوان',label:label||'تحديث الصفحة',at:now,chatLog:chatLog.slice(-30)};
+ if(last&&last.html===html)list[list.length-1]=snap;else list.push(snap);
+ const cfg=getVersionSettings(),limit=cfg.maxMB*1024*1024;
+ if(cfg.autoTrim)while((list.length>cfg.maxCount||snapshotBytes(list)>limit)&&list.length>1)list.shift();
+ try{localStorage.setItem(versionKey(),JSON.stringify(list))}catch(e){toast('مساحة التخزين المحلية لا تكفي لحفظ إصدار جديد. راجع إعدادات الإصدارات.')}
+ updateVersionControls();
+}
+function updateVersionHistory(){
+ const box=$('#versionHistoryList'),list=readVersionSnapshots();box.replaceChildren();
+ if(!list.length){box.textContent='لا توجد إصدارات محفوظة لهذا المشروع.';return}
+ [...list].reverse().forEach(v=>{const row=document.createElement('div');row.className='wi';const info=document.createElement('div'),title=document.createElement('b'),meta=document.createElement('small');title.textContent=v.label||v.title;meta.textContent=new Date(v.at).toLocaleString('ar');info.append(title,meta);const restore=document.createElement('button');restore.className='btn sm';restore.type='button';restore.textContent='استعادة';restore.onclick=()=>{html=v.html;chatLog=Array.isArray(v.chatLog)?v.chatLog:[];vers.push(html);show(html);save();renderChat();$('#versionHistoryDialog').close();toast('تمت استعادة الإصدار')};row.append(info,restore);box.append(row)});
+}
+$('#menuHistory').onclick=()=>{updateVersionHistory();$('#versionHistoryDialog').showModal();closeStudioMenu()};
+$('#versionHistoryClose').onclick=()=>$('#versionHistoryDialog').close();
+$('#menuVersionSettings').onclick=()=>{const v=getVersionSettings();$('#versionLimit').value=v.maxCount;$('#versionStorageLimit').value=v.maxMB;$('#versionAutoTrim').checked=v.autoTrim;$('#versionSettingsDialog').showModal();closeStudioMenu()};
+$('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
+$('#versionSettingsSave').onclick=()=>{const maxCount=Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB=Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim=$('#versionAutoTrim').checked;try{localStorage.setItem('pb_version_settings_'+pid,JSON.stringify({maxCount,maxMB,autoTrim}));const a=readVersionSnapshots();if(autoTrim){while((a.length>maxCount||snapshotBytes(a)>maxMB*1024*1024)&&a.length>1)a.shift();localStorage.setItem(versionKey(),JSON.stringify(a))}}catch(e){toast('تعذر حفظ الإعدادات')}$('#versionSettingsDialog').close();toast('تم حفظ إعدادات الإصدارات')};
+
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 function save(){try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
 let redoVersions=[];
@@ -1035,6 +1048,7 @@ function onPage(h){
   studio.classList.add('preview-loading');
   if(vers[vers.length-1]!==h){redoVersions=[];vers.push(h);if(vers.length>12)vers.shift();}
   setDoc(spv,h);$('#studioCode').textContent=h;fitStudioDevice?.();updateVersionControls();$('#studioBtn').hidden=false;saveWork(h);save();
+  if(typeof recordVersionSnapshot==='function')recordVersionSnapshot('تحديث الصفحة');
 }
 const chatFollowState=new WeakMap();
 function chatFollow(scroller,force=false){
@@ -1087,30 +1101,48 @@ async function revealReply(content,text,scroller){
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
-    d.classList.add('md');const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
+    d.classList.add('md');if(cls==='a'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
     if(animate&&cls==='a')revealReply(content,text,slog).then(()=>{messageActions(d,chatLog,entry);if(entry?.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
-  if(cls==='a'){addThinkingDuration(d,entry);if(!animate)messageActions(d,chatLog,entry);}
+  if(cls==='a'){if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
 }
 const thinkingPhrases={chat:['يحلل سؤالك','يرتب المعلومات','يراجع التفاصيل','يبني الإجابة','يصوغ الرد النهائي']};
-let studioProgressStarted=0,studioProgressTimer=0,studioProgressDone=false;
-function paintStudioSteps(forceDone=false){
-  const elapsed=Math.max(0,Date.now()-studioProgressStarted),active=forceDone?5:Math.min(4,Math.floor(elapsed/2000));
-  document.querySelectorAll('#studioSheetSteps li').forEach((li,i)=>{li.classList.toggle('done',forceDone||i<active);li.classList.toggle('active',!forceDone&&i===active)});
+let studioProgressStarted=0,studioProgressDone=false,studioProgressIndex=0,studioProgressSteps=[];
+function makeStudioSteps(request){
+ const t=String(request||''),long=t.length>180||/صفحة|قسم|تصميم|واجهة|موقع|تخطيط|إعادة بناء|كامل/.test(t),small=/لون|خط|حجم|نص|عنوان|مسافة|زر واحد|أيقونة/.test(t);
+ const common=[['إرسال الطلب','تم إرسال طلبك إلى وَرَّاق'],['انتظار الرد','انتظار اكتمال استجابة خدمة الذكاء الاصطناعي'],['قراءة النتيجة','استلام الرد واستخراج الصفحة الناتجة'],['تطبيق التعديل','تحديث نسخة المشروع بالصفحة الجديدة'],['تجهيز المعاينة','تحميل الصفحة المحدّثة في إطار المعاينة']];
+ if(small)return [common[0],common[1],['تطبيق التغيير','تطبيق التغيير المطلوب على الصفحة الحالية'],common[4]];
+ if(long)return [common[0],common[1],['مراجعة بنية الصفحة','قراءة النتيجة وتجهيز مكونات الصفحة'],['تطبيق التعديلات','تحديث أجزاء المشروع المطلوبة'],['التحقق من النتيجة','التحقق من وثيقة HTML الناتجة'],common[4]];
+ return common;
 }
-function startStudioProgress(){
-  studioProgressStarted=Date.now();studioProgressDone=false;paintStudioSteps();
-  clearInterval(studioProgressTimer);studioProgressTimer=setInterval(()=>paintStudioSteps(),120);
+function renderStudioSteps(){
+ document.querySelectorAll('.studio-thinking-steps').forEach(root=>{
+  const target=Math.min(studioProgressIndex,studioProgressSteps.length-1);
+  while(root.children.length<=target&&root.children.length<studioProgressSteps.length){
+   const i=root.children.length,[title,description]=studioProgressSteps[i],li=document.createElement('li');li.dataset.step=String(i);
+   li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><small class="step-description"></small></div>';
+   li.querySelector('strong').textContent=title;li.querySelector('.step-description').textContent=description;
+   li.querySelector('.step-title').addEventListener('click',()=>{const open=li.classList.toggle('description-open');li.querySelector('.step-title').setAttribute('aria-expanded',String(open))});
+   root.appendChild(li);requestAnimationFrame(()=>li.classList.add('revealed'));if(i>0)root.children[i-1].classList.add('line-drawn');
+  }
+  [...root.children].forEach((li,i)=>{li.classList.toggle('done',studioProgressDone||i<target);li.classList.toggle('active',!studioProgressDone&&i===target);if(i<target)li.classList.add('line-drawn')});
+ });
 }
-function finishStudioProgress(){studioProgressDone=true;clearInterval(studioProgressTimer);paintStudioSteps(true)}
-function appendStudioProgress(container){
-  const status=document.createElement('button');status.type='button';status.className='studio-progress-status';status.setAttribute('aria-label','عرض خطوات التفكير');
-  status.innerHTML='<span class="studio-progress-top">يتم التفكير...</span><span class="studio-progress-skeleton" aria-hidden="true"><span class="sp-lines"><i></i><i></i><i></i></span><i class="sp-art"></i></span><span class="progress-hint">اضغط لعرض خطوات التنفيذ</span>';
-  status.addEventListener('click',()=>{paintStudioSteps(studioProgressDone);$('#studioThinkingDialog').showModal()});
-  container.appendChild(status);chatFollow(container);
+function startStudioProgress(request){studioProgressStarted=Date.now();studioProgressDone=false;studioProgressIndex=0;studioProgressSteps=makeStudioSteps(request)}
+function advanceStudioProgress(i){studioProgressIndex=Math.max(studioProgressIndex,Math.min(i,studioProgressSteps.length-1));renderStudioSteps()}
+function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;renderStudioSteps();document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.querySelector('.studio-progress-label').textContent='اكتمل التنفيذ';b.classList.remove('is-active')})}
+function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
+function createThinkingToggle(container,entry,active=false){
+ const wrap=document.createElement('div'),status=document.createElement('button');wrap.className='studio-thinking-wrap';status.type='button';status.className='studio-progress-status';status.setAttribute('aria-expanded','false');
+ status.innerHTML=(active?'<span class="progress-pulse"></span>':'')+'<span class="studio-progress-label"></span><span class="thinking-chevron" aria-hidden="true">‹</span>';
+ status.querySelector('.studio-progress-label').textContent=active?'يتم التفكير...':formatThinkingDuration(entry.thinkingDurationMs);
+ const details=document.createElement('div');details.className='studio-thinking-details';details.hidden=true;const list=document.createElement('ol');list.className='studio-thinking-steps';details.appendChild(list);
+ status.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;status.setAttribute('aria-expanded',String(open));if(open)renderStudioSteps()});
+ wrap.append(status,details);container.appendChild(wrap);if(active)status.classList.add('is-active');renderStudioSteps();return wrap;
 }
+function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
@@ -1119,7 +1151,7 @@ function appendStudioPreview(container){
  container.appendChild(card);
 }
 setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start][data-kind="chat"]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';const labels=thinkingPhrases.chat,label=c.parentElement.querySelector('.thinking-label'),next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;})},350);
-function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;const seconds=Math.max(0,Math.round(entry.thinkingDurationMs/1000)),minutes=Math.floor(seconds/60),rest=seconds%60;const note=document.createElement('div');note.className='thinking-duration';note.textContent='استغرق التفكير '+(minutes?minutes+'m '+rest+'s':seconds+'s')+' (وقت مقدّر)';element.appendChild(note);}
+function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;createThinkingToggle(element,entry,false)}
 function renderChat(animateLast=false){
   slog.innerHTML='';
   if(chatLog.length)chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
@@ -1129,18 +1161,20 @@ function renderChat(animateLast=false){
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
-  sbusy=true;studioThinkingStarted=Date.now();startStudioProgress();$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
+  sbusy=true;studioThinkingStarted=Date.now();startStudioProgress(text);$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   const r=await callApi(prompt,()=>{},'studio');
-  const duration=Date.now()-studioThinkingStarted;finishStudioProgress();
+  advanceStudioProgress(1);
+  const duration=Date.now()-studioThinkingStarted;advanceStudioProgress(2);
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
-  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
+  else{const pr=parseReply(r.text);if(pr.html){advanceStudioProgress(3);html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
-  sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
+  advanceStudioProgress(studioProgressSteps.length-1);finishStudioProgress();
+  sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
 let studioThinkingStarted=0;
@@ -1154,8 +1188,8 @@ $('#studioBtn').onclick=()=>{location.hash='studio'};
 $('#sback').onclick=()=>{if(studio.dataset.pane==='prev'){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('chat');return}location.hash=''};
 function setStudioPane(pane){studio.dataset.pane=pane;if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
 function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classList.remove('open')}
-$('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();updateVersionControls();closeStudioMenu()};
-$('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();updateVersionControls();closeStudioMenu()};
+$('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();recordVersionSnapshot('استعادة إصدار سابق');updateVersionControls();closeStudioMenu()};
+$('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();recordVersionSnapshot('استعادة إصدار أحدث');updateVersionControls();closeStudioMenu()};
 $('#menuCopy').onclick=()=>{copy(html);closeStudioMenu()};
 $('#menuPreview').onclick=()=>{studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu()};
 $('#menuCode').onclick=()=>{$('#studioCode').textContent=html||'';studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
@@ -1471,11 +1505,6 @@ async function csend(text){
   const duration=Date.now()-chatThinkingStarted;gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration});cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
-const studioSheet=$('#studioThinkingDialog');
-studioSheet.addEventListener('click',e=>{if(e.target===studioSheet)studioSheet.close()});
-let studioSheetTouchY=0;
-studioSheet.addEventListener('touchstart',e=>{studioSheetTouchY=e.touches[0]?.clientY||0},{passive:true});
-studioSheet.addEventListener('touchend',e=>{const end=e.changedTouches[0]?.clientY||0;if(end-studioSheetTouchY>90)studioSheet.close()},{passive:true});
 $('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;entry.feedback={type:action,note:$('#feedbackNote').value.trim(),at:new Date().toISOString()};gsave();save();try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note:entry.feedback.note,message:entry.t.slice(0,500),at:entry.feedback.at,source:store===gchat?'chat':'studio'});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
 
@@ -1639,7 +1668,7 @@ slog.addEventListener('click',e=>{const b=e.target.closest('.cb button[data-a]')
 $('#fresh').addEventListener('click',()=>$('#v-build').classList.remove('working'));
 try{
   const sv=JSON.parse(localStorage.getItem('pb_project')||'null');
-  if(sv&&sv.html){html=sv.html;pid=sv.pid||pid;chatLog=sv.chatLog||[];vers=(sv.vers&&sv.vers.length)?sv.vers:[sv.html];show(html);tab(1);setMsg('تم استرجاع مشروعك الأخير.');}
+  if(sv&&sv.html){html=sv.html;pid=sv.pid||pid;chatLog=sv.chatLog||[];vers=(sv.vers&&sv.vers.length)?sv.vers:[sv.html];show(html);if(!readVersionSnapshots().length)recordVersionSnapshot('الإصدار الحالي');tab(1);setMsg('تم استرجاع مشروعك الأخير.');}
 }catch(e){}
 {const h0=location.hash.slice(1);if(h0==='chat'||h0==='lib')view(h0)}
 syncStudio();
