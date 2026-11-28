@@ -111,6 +111,11 @@ body.chat-mode .cv-h{
   border-bottom:1px solid var(--line);align-items:center;
 }
 body.chat-mode .cv-h h2{font-size:1.35rem}
+body.chat-mode .cv-h{direction:rtl;gap:10px}
+body.chat-mode .chat-exit{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0;border:1px solid var(--line);border-radius:13px;background:var(--bg2);color:var(--tx);cursor:pointer}
+body.chat-mode .chat-exit svg{width:21px;height:21px}
+body.chat-mode .cv-h h2{flex:1;text-align:center}
+
 body.chat-mode .clog{
   flex:1;min-height:0;max-height:none;height:auto;
   padding:18px 2px;overscroll-behavior:contain;
@@ -137,7 +142,7 @@ body.chat-mode .sform textarea{
 body.chat-mode .sform textarea::placeholder{color:#7a7f95;opacity:1}
 body.chat-mode .sform-tools{
   display:flex;align-items:center;justify-content:flex-start;
-  gap:8px;direction:rtl;min-height:38px;
+  gap:8px;direction:ltr;min-height:38px;
 }
 body.chat-mode .sform .go{
   display:grid;place-items:center;flex:none;width:42px;height:42px;
@@ -518,7 +523,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 </div>
 <section class="cv" id="v-chat" hidden>
-  <div class="cv-h"><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
+  <div class="cv-h"><button class="chat-exit" id="chatExit" type="button" aria-label="العودة إلى الصفحة السابقة" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
   <div class="clog" id="clog" aria-live="polite"></div>
   <form class="sform" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
 </section>
@@ -885,8 +890,9 @@ let lastPrompt='';
 const esc2=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
 async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-function view(v){['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build')fit();if(v==='chat')crender()}
+let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build')fit();if(v==='chat')crender()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view(b.dataset.v);history.replaceState(null,'',b.dataset.v==='build'?location.pathname+location.search:'#'+b.dataset.v)};
+$('#chatExit').onclick=()=>{const target=chatReturnView==='chat'?'build':chatReturnView;view(target);history.replaceState(null,'',target==='build'?location.pathname+location.search:'#'+target)};
 function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
 
 /* ---- معاينة معزولة بكل الأحجام ---- */
