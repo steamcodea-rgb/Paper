@@ -919,7 +919,7 @@ $('#menuPreview').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidd
 $('#menuCode').onclick=()=>{$('#studioCode').textContent=html||'';$('#sbody').dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
 $('#deviceMenuToggle').onclick=()=>$('.device-menu').classList.toggle('open');
 const studioDevicePresets={
-  '100%':null,'1100px':[1100,820],'900px':[900,700],
+  '100%':[1440,900],'1100px':[1100,820],'900px':[900,700],
   '768px':[768,1024],'430px':[430,932],'390px':[390,844],'360px':[360,800]
 };
 function fitStudioDevice(){
