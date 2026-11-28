@@ -191,14 +191,34 @@ body.chat-mode .sform .go:disabled{opacity:.55}
 .sbody[data-pane="prev"]{grid-template-columns:1fr}
 .sbody[data-view="code"] .sframe iframe{display:none}
 #studioCode{width:100%;height:100%;margin:0;padding:18px;overflow:auto;background:#10131c;color:#e7eaf2;font:13px/1.65 ui-monospace,monospace;white-space:pre;tab-size:2}
-.studio-composer{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
-.studio-composer textarea{width:100%;min-height:48px;max-height:120px;flex:none;padding:5px 4px;background:transparent!important;border:0!important;color:var(--tx)!important;font:400 16px/1.65 var(--sans);resize:none;outline:0;direction:rtl;text-align:right}
-.studio-send-row{display:flex;justify-content:flex-start;direction:ltr}
-.studio-composer .go{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--saf);color:var(--pink)}
-.studio-composer .go svg{width:20px;height:20px;transform:none}
-.sframe{position:relative;max-width:100%;margin:auto}
-.sframe iframe{width:100%;height:100%;border:0;background:#fff}
-.sframe.device-sized{width:var(--device-width);max-width:100%;height:100%;box-shadow:0 0 0 1px var(--line);border-radius:10px}
+.studio-composer{
+ display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:none;
+ width:100%;margin:10px 0 2px;padding:9px 12px 8px!important;
+ background:var(--paper);color:var(--pink);border:1px solid rgba(20,32,63,.24);
+ border-radius:20px;box-shadow:0 5px 18px rgba(0,0,0,.17);
+ transition:border-color .2s,box-shadow .2s
+}
+.studio-composer:focus-within{border-color:rgba(20,32,63,.48);box-shadow:0 0 0 2px rgba(240,178,74,.12),0 6px 20px rgba(0,0,0,.18)}
+.studio-composer textarea{
+ display:block;width:100%;min-height:48px;max-height:112px;flex:none;
+ padding:4px 5px 2px;background:transparent!important;border:0!important;
+ border-radius:0!important;outline:0;color:var(--pink)!important;
+ font:400 .96rem/1.65 var(--sans);resize:none;direction:rtl;text-align:right
+}
+.studio-composer textarea::placeholder{color:#7a7f95;opacity:1}
+.studio-composer .sform-tools{display:flex;align-items:center;justify-content:flex-start;gap:8px;direction:ltr;min-height:38px}
+.studio-composer .go{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0!important;border:0;border-radius:13px;background:var(--saf);color:var(--pink);box-shadow:none;transition:transform .16s,opacity .2s}
+.studio-composer .go svg{width:20px;height:20px;transform:none!important}
+.studio-composer .go:active{transform:scale(.94)}
+.studio-composer .go:disabled{opacity:.55}
+@media(max-width:600px){
+ .studio-composer{margin:8px 0 2px;padding:8px 10px 7px!important;border-radius:18px}
+ .studio-composer textarea{min-height:46px;max-height:100px;font-size:16px!important}
+ .studio-composer .go{width:40px;height:40px}
+}
+.sframe{position:relative;display:block;flex:none;width:100%;max-width:100%;height:min(72vh,720px);min-width:0;margin:auto;background:#fff;overflow:hidden;border-radius:7px;box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line);transition:width .2s,height .2s}
+.sframe iframe{position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;border:0;background:#fff;transform-origin:0 0}
+.sframe.device-sized{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line);border-radius:7px}
 @media(max-width:860px){
  .sbody{grid-template-columns:1fr}
  .studio .seg{display:none!important}
@@ -660,7 +680,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
   <div class="sbody" id="sbody" data-pane="chat" data-view="preview">
     <div class="pane chatp">
       <div class="slog" id="slog" aria-live="polite"></div>
-      <form class="sform studio-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="studio-send-row"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+      <form class="sform studio-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
     </div>
     <div class="pane prev"><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
   </div>
@@ -910,7 +930,7 @@ function syncStudio(){
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
 $('#sback').onclick=()=>{location.hash=''};
-function setStudioPane(pane){$('#sbody').dataset.pane=pane;$('#p1').setAttribute('aria-pressed',pane==='chat');$('#p2').setAttribute('aria-pressed',pane==='prev')}
+function setStudioPane(pane){$('#sbody').dataset.pane=pane;$('#p1').setAttribute('aria-pressed',pane==='chat');$('#p2').setAttribute('aria-pressed',pane==='prev');if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
 function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classList.remove('open')}
 $('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();updateVersionControls();closeStudioMenu()};
 $('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();updateVersionControls();closeStudioMenu()};
@@ -919,20 +939,25 @@ $('#menuPreview').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidd
 $('#menuCode').onclick=()=>{$('#studioCode').textContent=html||'';$('#sbody').dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
 $('#deviceMenuToggle').onclick=()=>$('.device-menu').classList.toggle('open');
 const studioDevicePresets={
-  '100%':[1440,900],'1100px':[1100,820],'900px':[900,700],
+  '100%':null,'1100px':[1280,800],'900px':[1024,768],
   '768px':[768,1024],'430px':[430,932],'390px':[390,844],'360px':[360,800]
 };
 function fitStudioDevice(){
-  const frame=$('#sfr'),preview=$('#spv'),preset=frame._devicePreset;
-  if(!preset){frame.classList.remove('device-sized');preview.style.cssText='';return}
-  const [width,height]=preset;
-  const availableWidth=Math.max(1,frame.clientWidth-20);
-  const availableHeight=Math.max(1,frame.clientHeight-20);
-  const scale=Math.min(1,availableWidth/width,availableHeight/height);
-  frame.classList.add('device-sized');
+  const frame=$('#sfr'),preview=$('#spv');
+  if(!frame||!preview)return;
+  const availableWidth=frame.parentElement.clientWidth||frame.clientWidth;
+  if(!availableWidth)return;
+  const preset=frame._devicePreset;
+  const full=!preset;
+  const width=full?availableWidth:preset[0];
+  const height=full?Math.round(Math.min(innerHeight*.72,720)):preset[1];
+  const scale=Math.min(1,availableWidth/width);
+  frame.style.width=Math.round(width*scale)+'px';
+  frame.style.height=Math.round(height*scale)+'px';
+  frame.classList.toggle('device-sized',!full);
   preview.style.width=width+'px';
   preview.style.height=height+'px';
-  preview.style.transform='translateX(-50%) scale('+scale+')';
+  preview.style.transform='scale('+scale+')';
 }
 function setStudioDevice(size,label){
   const frame=$('#sfr');
