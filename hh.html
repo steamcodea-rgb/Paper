@@ -1079,10 +1079,9 @@ function prep(h){
   const viewport='<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">';
   const security='<meta http-equiv="Content-Security-Policy" content="'+CSP+'">'+PROBE;
   let doc=String(h||'');
+  doc=doc.replace(/<meta\s+name=(["'])viewport\1[^>]*>/ig,'');
   if(/<head[^>]*>/i.test(doc)){
-    doc=doc.replace(/<head[^>]*>/i,match=>match+viewport+security);
-    doc=doc.replace(/<meta\s+name=(["'])viewport\1[^>]*>/i,viewport);
-    return doc;
+    return doc.replace(/<head[^>]*>/i,match=>match+viewport+security);
   }
   if(/<html[^>]*>/i.test(doc)){
     return doc.replace(/<html[^>]*>/i,match=>match+'<head>'+viewport+security+'</head>');
