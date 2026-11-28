@@ -191,40 +191,52 @@ body.chat-mode .sform .go:disabled{opacity:.55}
 .sbody[data-pane="prev"]{grid-template-columns:1fr}
 .sbody[data-view="code"] .sframe iframe{display:none}
 #studioCode{width:100%;height:100%;margin:0;padding:18px;overflow:auto;background:#10131c;color:#e7eaf2;font:13px/1.65 ui-monospace,monospace;white-space:pre;tab-size:2}
-.studio-composer{
+/* Shared composer: identical structure and dimensions in chat and studio */
+.conversation-composer{
  display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:none;
  width:100%;margin:10px 0 2px;padding:9px 12px 8px!important;
- background:var(--paper);color:var(--pink);border:1px solid rgba(20,32,63,.24);
- border-radius:20px;box-shadow:0 5px 18px rgba(0,0,0,.17);
+ background:var(--paper);color:var(--pink);
+ border:1px solid rgba(20,32,63,.24);border-radius:20px;
+ box-shadow:0 5px 18px rgba(0,0,0,.17);
  transition:border-color .2s,box-shadow .2s
 }
-.studio-composer:focus-within{border-color:rgba(20,32,63,.48);box-shadow:0 0 0 2px rgba(240,178,74,.12),0 6px 20px rgba(0,0,0,.18)}
-.studio-composer textarea{
+.conversation-composer:focus-within{
+ border-color:rgba(20,32,63,.48);
+ box-shadow:0 0 0 2px rgba(240,178,74,.12),0 6px 20px rgba(0,0,0,.18)
+}
+.conversation-composer textarea{
  display:block;width:100%;min-height:48px;max-height:112px;flex:none;
- padding:4px 5px 2px;background:transparent!important;border:0!important;
- border-radius:0!important;outline:0;color:var(--pink)!important;
- font:400 .96rem/1.65 var(--sans);resize:none;direction:rtl;text-align:right
+ padding:4px 5px 2px;background:transparent!important;
+ border:0!important;border-radius:0!important;outline:0;
+ color:var(--pink)!important;font:400 .96rem/1.65 var(--sans);
+ resize:none;direction:rtl;text-align:right
 }
-.studio-composer textarea::placeholder{color:#7a7f95;opacity:1}
-.studio-composer .sform-tools{display:flex;align-items:center;justify-content:flex-start;gap:8px;direction:ltr;min-height:38px}
-.studio-composer .go{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0!important;border:0;border-radius:13px;background:var(--saf);color:var(--pink);box-shadow:none;transition:transform .16s,opacity .2s}
-.studio-composer .go svg{width:20px;height:20px;transform:none!important}
-.studio-composer .go:active{transform:scale(.94)}
-.studio-composer .go:disabled{opacity:.55}
+.conversation-composer textarea::placeholder{color:#7a7f95;opacity:1}
+.conversation-composer .sform-tools{
+ display:flex;align-items:center;justify-content:flex-start;
+ gap:8px;direction:ltr;min-height:38px
+}
+.conversation-composer .go{
+ display:grid;place-items:center;flex:none;width:42px;height:42px;
+ padding:0!important;border:0;border-radius:13px;background:var(--saf);
+ color:var(--pink);box-shadow:none;transition:transform .16s,opacity .2s
+}
+.conversation-composer .go svg{width:20px;height:20px;transform:none!important}
+.conversation-composer .go:active{transform:scale(.94)}
+.conversation-composer .go:disabled{opacity:.55}
 @media(max-width:600px){
- .studio-composer{margin:8px 0 2px;padding:8px 10px 7px!important;border-radius:18px}
- .studio-composer textarea{min-height:46px;max-height:100px;font-size:16px!important}
- .studio-composer .go{width:40px;height:40px}
+ .conversation-composer{margin:8px 0 2px;padding:8px 10px 7px!important;border-radius:18px}
+ .conversation-composer textarea{min-height:46px;max-height:100px;font-size:16px!important}
+ .conversation-composer .go{width:40px;height:40px}
 }
-.sframe{position:relative;display:block;flex:none;width:100%;max-width:100%;height:min(72vh,720px);min-width:0;margin:auto;background:#fff;overflow:hidden;border-radius:7px;box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line);transition:width .2s,height .2s}
+.sframe{position:relative;display:block;flex:none;width:100%;max-width:100%;height:min(72vh,720px);min-width:0;margin:auto;background:#fff;overflow:hidden;border-radius:7px;box-shadow:none;transition:width .2s,height .2s}
 .sframe iframe{position:absolute;top:0;left:0;width:100%;height:100%;max-width:none;border:0;background:#fff;transform-origin:0 0}
-.sframe.device-sized{box-shadow:0 0 0 6px var(--bg),0 0 0 7px var(--line);border-radius:7px}
+.sframe.device-sized{box-shadow:none;border-radius:7px}
 @media(max-width:860px){
  .sbody{grid-template-columns:1fr}
  .studio .seg{display:none!important}
  .studio-tabs{gap:2px}
  .studio-tabs button{padding:7px 10px;font-size:.85rem}
- .studio-composer{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
  .sbody[data-pane="chat"] .chatp,.sbody[data-pane="prev"] .prev{display:flex}
  .sbody[data-pane="chat"] .prev,.sbody[data-pane="prev"] .chatp{display:none}
 }
@@ -508,13 +520,23 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .sk-art{height:105px;border-radius:10px;background:linear-gradient(120deg,var(--line),color-mix(in srgb,var(--saf) 20%,var(--bg2)),var(--line));background-size:200% 100%;animation:shimmer 2s ease-in-out infinite}
 .sk-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.sk-cards i{height:42px;border:1px solid var(--line);border-radius:8px;background:linear-gradient(90deg,var(--bg2),color-mix(in srgb,var(--saf) 13%,var(--bg2)),var(--bg2));background-size:200% 100%;animation:shimmer 2s ease-in-out infinite}
 @keyframes shimmer{0%{background-position:100% 0}100%{background-position:-100% 0}}
-.b.thinking{display:flex;align-items:center;gap:9px;min-height:42px;padding:10px 13px;border:1px solid color-mix(in srgb,var(--turq) 32%,var(--line));background:color-mix(in srgb,var(--bg2) 90%,var(--turq) 10%);border-radius:14px}
-.thinking-label{font-size:.86rem;color:var(--tx)}
-.thinking-clock{margin-inline-start:auto;color:var(--mute);font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums}
-.thinking-dots{display:flex;gap:3px;align-items:center}
-.thinking-dots i{width:5px;height:5px;border-radius:50%;background:var(--turq);animation:thinkPulse 1s infinite ease-in-out}
-.thinking-dots i:nth-child(2){animation-delay:.15s}.thinking-dots i:nth-child(3){animation-delay:.3s}
-@keyframes thinkPulse{0%,60%,100%{opacity:.35;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+.b.thinking{display:flex;align-items:center;gap:11px;min-height:48px;width:fit-content;max-width:100%;padding:9px 13px;border:1px solid color-mix(in srgb,var(--turq) 24%,var(--line));background:linear-gradient(120deg,color-mix(in srgb,var(--bg2) 94%,var(--turq) 6%),color-mix(in srgb,var(--bg2) 84%,var(--saf) 16%));border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.thinking-orb{position:relative;display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:11px;background:color-mix(in srgb,var(--turq) 12%,var(--bg2));border:1px solid color-mix(in srgb,var(--turq) 30%,transparent)}
+.thinking-orb:before,.thinking-orb:after{content:"";position:absolute;inset:5px;border:1.5px solid var(--turq);border-radius:50%;border-right-color:transparent;animation:thinkingOrbit 1.8s linear infinite}
+.thinking-orb:after{inset:9px;border-color:var(--saf);border-left-color:transparent;animation-direction:reverse;animation-duration:1.25s}
+.thinking-orb i{width:4px;height:4px;border-radius:50%;background:var(--tx);box-shadow:0 0 9px var(--turq)}
+@keyframes thinkingOrbit{to{transform:rotate(360deg)}}
+.thinking-copy{display:grid;gap:2px;min-width:0}
+.thinking-label{font-size:.84rem;line-height:1.4;font-weight:600;color:var(--tx)}
+.thinking-caption{font-size:.69rem;line-height:1.3;color:var(--mute)}
+.thinking-clock{margin-inline-start:7px;color:var(--mute);font-size:.7rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+.thinking-wave{display:flex;align-items:center;gap:2px;height:16px;margin-inline-start:auto}
+.thinking-wave i{width:3px;height:5px;border-radius:4px;background:var(--turq);animation:thinkingWave .9s ease-in-out infinite}
+.thinking-wave i:nth-child(2){animation-delay:.12s}.thinking-wave i:nth-child(3){animation-delay:.24s}.thinking-wave i:nth-child(4){animation-delay:.36s}
+@keyframes thinkingWave{0%,100%{height:4px;opacity:.45}50%{height:14px;opacity:1}}
+.clog .b.thinking,.slog .b.thinking{align-self:flex-start;padding:9px 13px!important;border:1px solid color-mix(in srgb,var(--turq) 24%,var(--line))!important;background:linear-gradient(120deg,color-mix(in srgb,var(--bg2) 94%,var(--turq) 6%),color-mix(in srgb,var(--bg2) 84%,var(--saf) 16%))!important;border-radius:16px!important;box-shadow:0 8px 24px rgba(0,0,0,.12)!important}
+@media(prefers-reduced-motion:reduce){.thinking-orb:before,.thinking-orb:after,.thinking-wave i{animation:none}}
+
 .b.a{line-height:1.85}
 .clog .b.a,.slog .b.a{align-self:stretch;max-width:100%;padding:2px 0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .clog .b.a{padding-block:3px}.slog .b.a{padding-block:3px}
@@ -624,7 +646,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <section class="cv" id="v-chat" hidden>
   <div class="cv-h"><button class="chat-exit" id="chatExit" type="button" aria-label="العودة إلى الصفحة السابقة" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
   <div class="clog" id="clog" aria-live="polite"></div>
-  <form class="sform" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+  <form class="sform conversation-composer" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
 </section>
 <section id="v-lib" hidden style="padding-top:18px">
   <div class="rb"><div class="tabs" role="tablist"><button class="tab" data-l="comp" aria-selected="true">المكونات</button><button class="tab" data-l="icons" aria-selected="false">الأيقونات</button><button class="tab" data-l="prom" aria-selected="false">الأوامر</button></div></div>
@@ -680,7 +702,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
   <div class="sbody" id="sbody" data-pane="chat" data-view="preview">
     <div class="pane chatp">
       <div class="slog" id="slog" aria-live="polite"></div>
-      <form class="sform studio-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+      <form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
     </div>
     <div class="pane prev"><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
   </div>
@@ -904,12 +926,19 @@ function renderChat(animateLast=false){
   }
   chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
 }
-async function sendChat(text){
+async function setThinkingIndicator(element,label){
+  element.classList.add('thinking');
+  element.setAttribute('role','status');
+  element.setAttribute('aria-live','polite');
+  element.innerHTML='<span class="thinking-orb" aria-hidden="true"><i></i></span><span class="thinking-copy"><b class="thinking-label"></b><small class="thinking-caption">جارٍ تنفيذ طلبك</small></span><span class="thinking-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="thinking-clock">0 ث</span>';
+  element.querySelector('.thinking-label').textContent=label;
+}
+function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
   sbusy=true;$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   const wait=bubble('a','يكتب وَرَّاق...');const t0=Date.now();
-  wait.classList.add('thinking');wait.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يفحص الطلب ويجهّز التعديل</span><span class="thinking-clock">0 ث</span>';const waitLabel=wait.querySelector('.thinking-label'),waitClock=wait.querySelector('.thinking-clock');const tick=setInterval(()=>{waitClock.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  setThinkingIndicator(wait,'يفحص الطلب ويجهّز التعديل');const waitLabel=wait.querySelector('.thinking-label'),waitClock=wait.querySelector('.thinking-clock');const tick=setInterval(()=>{waitClock.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){clearInterval(tick);chatLog.push({r:'a',t:TOO_BIG,e:1});save();renderChat(true);sbusy=false;$('#sgo').disabled=false;return}
   const r=await callApi(prompt,m=>{waitLabel.textContent=m},'studio');
@@ -1241,7 +1270,7 @@ function crender(animateLast=false){
 }
 async function csend(text){
   text=text.trim();if(!text||cbusy)return;cbusy=true;$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
-  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);const w=cbub('a','',0);w.classList.add('thinking');w.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يجهّز الإجابة</span><span class="thinking-clock">0 ث</span>';const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);const w=cbub('a','',0);setThinkingIndicator(w,'يجهّز الإجابة');const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',m=>{wl.textContent=m},'chat');clearInterval(tick);
   gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});gsave();crender(true);cbusy=false;$('#cgo').disabled=false;
 }
