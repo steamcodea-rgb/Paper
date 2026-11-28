@@ -1,0 +1,126 @@
+// Vercel Serverless Function — NVIDIA primary, Nox optional fallback.
+const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
+const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+const NOX_URL = 'https://nox.bmg-inc.web.id/api/v1/ai/chatgpt';
+const MAX_PROMPT_LENGTH = 30000;
+const TIMEOUT_MS = 300000;
+
+function sendJson(res, status, payload) {
+  res.statusCode = status;
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.end(JSON.stringify(payload));
+}
+
+module.exports = async function handler(req, res) {
+  if (req.method !== 'POST') {
+    res.setHeader('Allow', 'POST');
+    return sendJson(res, 405, { success: false, error: 'Method not allowed.' });
+  }
+
+  const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt : '';
+  const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId.slice(0, 200) : '';
+  if (!prompt.trim()) return sendJson(res, 400, { success: false, error: 'الطلب فارغ.' });
+  if (prompt.length > MAX_PROMPT_LENGTH) {
+    return sendJson(res, 413, { success: false, error: 'تجاوز الطلب الحد الأقصى البالغ 30000 حرف.' });
+  }
+
+  const nvidiaKey = String(process.env.NVIDIA_API_KEY || '').trim();
+  const noxKey = String(process.env.NOX_API_KEY || '').trim();
+  const useNvidia = Boolean(nvidiaKey);
+  const useNox = !useNvidia && Boolean(noxKey);
+
+  if (!useNvidia && !useNox) {
+    return sendJson(res, 503, {
+      success: false,
+      error: 'لم يتم ضبط NVIDIA_API_KEY أو NOX_API_KEY في Vercel Environment Variables.'
+    });
+  }
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    if (useNvidia) {
+      const upstream = await fetch(NVIDIA_URL, {
+        method: 'POST',
+        headers: {
+          Authorization: 'Bearer ' + nvidiaKey,
+          'Content-Type': 'application/json',
+          Accept: 'text/event-stream'
+        },
+        body: JSON.stringify({
+          model: process.env.NVIDIA_MODEL || DEFAULT_MODEL,
+          messages: [{ role: 'user', content: prompt }],
+          temperature: 0.7,
+          top_p: 0.9,
+          max_tokens: 8192,
+          stream: true
+        }),
+        signal: controller.signal
+      });
+
+      if (!upstream.ok) {
+        const raw = await upstream.text().catch(() => '');
+        let message = raw || 'NVIDIA API request failed.';
+        try {
+          const parsed = JSON.parse(raw);
+          message = parsed?.detail || parsed?.error?.message || parsed?.message || message;
+        } catch (_) {}
+        return sendJson(res, upstream.status, { success: false, error: String(message).slice(0, 500) });
+      }
+
+      res.statusCode = 200;
+      res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-transform');
+      res.setHeader('Connection', 'keep-alive');
+      res.setHeader('X-Accel-Buffering', 'no');
+      if (!upstream.body) return sendJson(res, 502, { success: false, error: 'NVIDIA returned an empty stream.' });
+
+      const reader = upstream.body.getReader();
+      try {
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (res.destroyed) {
+            await reader.cancel().catch(() => {});
+            return;
+          }
+          if (!res.write(Buffer.from(value))) {
+            await new Promise(resolve => res.once('drain', resolve));
+          }
+        }
+        res.end();
+      } finally {
+        reader.releaseLock();
+      }
+      return;
+    }
+
+    const upstream = await fetch(NOX_URL, {
+      method: 'POST',
+      headers: {
+        Authorization: 'Bearer ' + noxKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json'
+      },
+      body: JSON.stringify({ message: prompt, ...(sessionId ? { sessionId } : {}) }),
+      signal: controller.signal
+    });
+    const data = await upstream.json().catch(() => ({}));
+    if (!upstream.ok || data?.success === false) {
+      return sendJson(res, upstream.status || 502, {
+        success: false,
+        error: String(data?.error || data?.message || 'Nox API request failed.').slice(0, 500)
+      });
+    }
+    return sendJson(res, 200, data);
+  } catch (error) {
+    const timedOut = error?.name === 'AbortError';
+    return sendJson(res, timedOut ? 504 : 502, {
+      success: false,
+      error: timedOut ? 'انتهت مهلة الاتصال بمزود الذكاء الاصطناعي.' : String(error?.message || 'Upstream request failed.').slice(0, 300)
+    });
+  } finally {
+    clearTimeout(timeout);
+  }
+};
