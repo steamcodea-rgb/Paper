@@ -520,6 +520,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-thinking-steps li.description-open .step-description{display:block}
 .studio-thinking-steps .step-title{padding:0;border:0;background:none;color:inherit;text-align:right;font:inherit;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.studio-thinking-steps *,.studio-thinking-toggle .thinking-chevron{transition:none!important}}
+#versionAutoTrim{width:auto;flex:none}
+.studio-thinking-steps li.revealed .step-copy{transition-delay:.5s}
 /* Studio conversation layout copied from chat page */
 .studio .studio-chat-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow:hidden}
 .studio .studio-chat-layout .clog{flex:1;min-height:0;max-height:none;height:auto;padding:18px 2px;overflow-y:auto;overscroll-behavior:contain}
@@ -1015,7 +1017,7 @@ const VERSION_DEFAULTS={maxCount:20,maxMB:4,autoTrim:true};
 function getVersionSettings(){try{return {...VERSION_DEFAULTS,...JSON.parse(localStorage.getItem('pb_version_settings_'+pid)||'{}')}}catch(e){return {...VERSION_DEFAULTS}}}
 function versionKey(){return 'pb_versions_'+pid}
 function readVersionSnapshots(){try{return JSON.parse(localStorage.getItem(versionKey())||'[]')}catch(e){return[]}}
-function snapshotBytes(list){return new Blob([JSON.stringify(list)]).size}
+function snapshotBytes(list){return JSON.stringify(list).length*2}
 function recordVersionSnapshot(label){
  if(!html)return;const list=readVersionSnapshots(),last=list[list.length-1],now=Date.now();
  const snap={id:now.toString(36),html,title:(html.match(/<title[^>]*>([^<]{1,60})/i)||[])[1]||'صفحة بلا عنوان',label:label||'تحديث الصفحة',at:now,chatLog:chatLog.slice(-30)};
@@ -1101,7 +1103,7 @@ async function revealReply(content,text,scroller){
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
-    d.classList.add('md');if(cls==='a'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
+    d.classList.add('md');if(entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
     if(animate&&cls==='a')revealReply(content,text,slog).then(()=>{messageActions(d,chatLog,entry);if(entry?.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
@@ -1117,17 +1119,17 @@ function makeStudioSteps(request){
  if(long)return [common[0],common[1],['مراجعة بنية الصفحة','قراءة النتيجة وتجهيز مكونات الصفحة'],['تطبيق التعديلات','تحديث أجزاء المشروع المطلوبة'],['التحقق من النتيجة','التحقق من وثيقة HTML الناتجة'],common[4]];
  return common;
 }
-function renderStudioSteps(){
+function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,done=studioProgressDone){
  document.querySelectorAll('.studio-thinking-steps').forEach(root=>{
-  const target=Math.min(studioProgressIndex,studioProgressSteps.length-1);
+  const target=Math.min(index,steps.length-1);
   while(root.children.length<=target&&root.children.length<studioProgressSteps.length){
-   const i=root.children.length,[title,description]=studioProgressSteps[i],li=document.createElement('li');li.dataset.step=String(i);
+   const i=root.children.length,[title,description]=steps[i],li=document.createElement('li');li.dataset.step=String(i);
    li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><small class="step-description"></small></div>';
    li.querySelector('strong').textContent=title;li.querySelector('.step-description').textContent=description;
    li.querySelector('.step-title').addEventListener('click',()=>{const open=li.classList.toggle('description-open');li.querySelector('.step-title').setAttribute('aria-expanded',String(open))});
    root.appendChild(li);requestAnimationFrame(()=>li.classList.add('revealed'));if(i>0)root.children[i-1].classList.add('line-drawn');
   }
-  [...root.children].forEach((li,i)=>{li.classList.toggle('done',studioProgressDone||i<target);li.classList.toggle('active',!studioProgressDone&&i===target);if(i<target)li.classList.add('line-drawn')});
+  [...root.children].forEach((li,i)=>{li.classList.toggle('done',done||i<target);li.classList.toggle('active',!done&&i===target);if(i<target)li.classList.add('line-drawn')});
  });
 }
 function startStudioProgress(request){studioProgressStarted=Date.now();studioProgressDone=false;studioProgressIndex=0;studioProgressSteps=makeStudioSteps(request)}
@@ -1139,7 +1141,9 @@ function createThinkingToggle(container,entry,active=false){
  status.innerHTML=(active?'<span class="progress-pulse"></span>':'')+'<span class="studio-progress-label"></span><span class="thinking-chevron" aria-hidden="true">‹</span>';
  status.querySelector('.studio-progress-label').textContent=active?'يتم التفكير...':formatThinkingDuration(entry.thinkingDurationMs);
  const details=document.createElement('div');details.className='studio-thinking-details';details.hidden=true;const list=document.createElement('ol');list.className='studio-thinking-steps';details.appendChild(list);
- status.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;status.setAttribute('aria-expanded',String(open));if(open)renderStudioSteps()});
+ const savedSteps=Array.isArray(entry?.thinkingSteps)?entry.thinkingSteps:null;
+ if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true);
+ status.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;status.setAttribute('aria-expanded',String(open));if(open){if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true);else renderStudioSteps()}});
  wrap.append(status,details);container.appendChild(wrap);if(active)status.classList.add('is-active');renderStudioSteps();return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
@@ -1174,6 +1178,7 @@ async function sendChat(text){
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   advanceStudioProgress(studioProgressSteps.length-1);finishStudioProgress();
+  if(chatLog.length&&chatLog[chatLog.length-1].r==='a')chatLog[chatLog.length-1].thinkingSteps=studioProgressSteps.slice();
   sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
