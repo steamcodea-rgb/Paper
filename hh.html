@@ -1289,8 +1289,8 @@ function createThinkingToggle(container,entry,active=false){
   }
  });
  wrap.append(status,current,details);container.appendChild(wrap);
- if(active){status.classList.add('is-active');updateActiveThinkingText()}
- renderStudioSteps();return wrap;
+ if(active){status.classList.add('is-active');renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,list);updateActiveThinkingText()}
+ return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
 function appendStudioPreview(container){
@@ -1315,7 +1315,7 @@ async function sendChat(text){
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:Date.now()-studioThinkingStarted,thinkingSteps:studioProgressSteps.slice()});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
+  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingSteps:studioProgressSteps.slice(),thinkingStatus:'failed'});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage);
   const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
