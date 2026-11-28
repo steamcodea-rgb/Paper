@@ -666,14 +666,16 @@ function revealReply(content,text,scroller){
   const lines=String(text).split('\n'),parts=[];
   lines.forEach((line,index)=>{
     const words=line.match(/\S+\s*/g)||[''];
-    for(let i=0;i<words.length;i+=12)parts.push({text:words.slice(i,i+12).join(''),breakAfter:false});
-    if(index<lines.length-1)parts.push({text:'',breakAfter:true});
+    for(let i=0;i<words.length;i+=12)parts.push(words.slice(i,i+12).join(''));
+    if(index<lines.length-1)parts.push('\n');
   });
-  let index=0;
+  let index=0,revealed='';
   const next=()=>{
     if(index>=parts.length){content.innerHTML=md(text);chatFollow(scroller);return;}
-    const part=parts[index++],span=document.createElement('span');span.className='reply-fragment';span.textContent=part.text+(part.breakAfter?'\n':'');content.appendChild(span);chatFollow(scroller);
-    setTimeout(next,part.breakAfter?45:95);
+    revealed+=parts[index++];
+    content.innerHTML=md(revealed);
+    chatFollow(scroller);
+    setTimeout(next,parts[index-1]==='\n'?45:95);
   };
   next();
 }
