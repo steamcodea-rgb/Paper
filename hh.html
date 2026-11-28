@@ -532,15 +532,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 #load .ai-orbit i{display:none}
 #load .load-copy b{color:var(--tx);font-weight:600}
 #load .load-copy small,#load .load-time{color:var(--mute)}
-#load .sk-preview{padding:15px;border:1px solid #484c54;border-radius:11px;background:#292d34;gap:17px}
-#load .sk-nav i,#load .sk-nav span,#load .sk-lines i,#load .sk-art,#load .sk-cards i{
- background:#555a63!important;border-color:#555a63!important;animation:skeletonFade 1.5s ease-in-out infinite!important
-}
-#load .sk-nav i{height:7px}
-#load .sk-nav span{height:17px}
-#load .sk-lines i:first-child{height:15px}
-#load .sk-art{border:0!important;border-radius:9px}
-#load .sk-cards i{height:48px;border:0!important;border-radius:8px}
+#load .preview-skeleton{display:flex;position:relative;inset:auto;z-index:0;min-height:285px;border:1px solid #303946;border-radius:12px}
 @keyframes skeletonFade{0%,100%{opacity:.42}50%{opacity:.85}}
 /* One shared monochrome skeleton for both preview windows */
 #frame,.studio .sframe{position:relative}
@@ -762,10 +754,10 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
   <div class="load-head"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><div class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></div><b id="lt" class="load-time"></b></div>
-  <div class="sk-preview" aria-hidden="true">
-    <div class="sk-nav"><i></i><i></i><i></i><span></span></div>
-    <div class="sk-hero"><div class="sk-lines"><i></i><i></i><i></i><i></i></div><div class="sk-art"></div></div>
-    <div class="sk-cards"><i></i><i></i><i></i></div>
+  <div class="preview-skeleton" aria-hidden="true">
+    <div class="preview-skeleton-top"><i></i><i></i><i></i></div>
+    <div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div>
+    <div class="preview-skeleton-cards"><i></i><i></i><i></i></div>
   </div>
   <div class="brief" id="brief" hidden></div>
 </div>
