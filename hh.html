@@ -491,8 +491,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 /* Keep the thinking control visually plain, without a button surface. */
 .studio .slog .studio-progress-status,.studio .slog button.studio-progress-status{appearance:none!important;-webkit-appearance:none!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline-offset:4px}
 /* Fresh studio thinking status and expandable progress sheet */
-.studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
-.studio-progress-status .thinking-chevron{display:inline-block;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
+.studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:0;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
+.studio-progress-status .thinking-chevron{display:inline-block;margin-inline-start:4px;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
 .studio-progress-status[aria-expanded="true"] .thinking-chevron{transform:rotate(-90deg)}
 .studio-progress-status .progress-pulse{width:6px;height:6px;border-radius:50%;background:var(--saf);animation:progressBlink 1.2s ease-in-out infinite}
 @keyframes progressBlink{50%{opacity:.35}}
