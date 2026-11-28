@@ -408,6 +408,41 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .tw{overflow-x:auto;margin:.6em 0}.md table{border-collapse:collapse;min-width:100%;font-size:.9rem}
 .md th,.md td{border:1px solid var(--line);padding:6px 10px;text-align:start}.md th{background:var(--bg2);color:var(--saf2);font-weight:500}
 #toast{inset:auto auto calc(20px + env(safe-area-inset-bottom,0px)) 50%;margin:0;width:auto;height:auto;overflow:visible;border:0}
+
+/* Compact studio header and viewport-safe menus */
+.studio .sh{min-height:54px;padding:7px 10px;gap:7px}
+.studio .st{font-size:1.3rem;padding-inline-start:2px}
+.studio .tools{gap:7px;flex:none}
+.studio-tabs{gap:12px;padding:0;background:transparent;border:0;border-radius:0}
+.studio-tabs button{position:relative;padding:6px 3px;border:0;border-radius:0;background:transparent!important;color:var(--mute);font-size:.88rem;white-space:nowrap}
+.studio-tabs button[aria-pressed="true"]{color:var(--saf2)}
+.studio-tabs button[aria-pressed="true"]::after{content:"";position:absolute;inset:auto 2px 0;height:2px;background:var(--saf);border-radius:2px}
+.studio-menu>summary.ib{width:36px;height:36px;min-width:36px;border-radius:9px}
+.studio-menu>summary svg{width:19px;height:19px}
+.studio-menu-list{position:fixed;top:calc(env(safe-area-inset-top,0px) + 58px);inset-inline-end:8px;width:min(190px,calc(100vw - 16px));max-height:calc(100dvh - 72px);overflow:auto;padding:5px;gap:1px;border-radius:11px}
+.studio-menu-list>button,.device-menu>button,.device-submenu button{padding:7px 9px;border-radius:7px;font-size:.86rem;line-height:1.45}
+.device-menu>button span{font-size:1rem}
+.device-submenu{position:static;width:100%;max-height:34dvh;overflow:auto;margin-top:3px;padding:4px;border-radius:8px;box-shadow:none;background:rgba(0,0,0,.16);border:0}
+.device-menu.open .device-submenu{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+.device-submenu button{text-align:center;font-size:.8rem;padding:7px 4px}
+.sbody .pane.prev{min-width:0;overflow:hidden}
+.sframe{position:relative;display:block;flex:none;width:100%;max-width:100%;height:100%;min-width:0;margin:0 auto;background:#fff;overflow:hidden;border-radius:7px}
+.sframe iframe{display:block;position:relative;width:100%;height:100%;max-width:none;border:0;background:#fff;transform:none;transform-origin:top center}
+.sframe.device-sized{width:100%;max-width:100%;height:100%;box-shadow:none;border-radius:7px}
+.sframe.device-sized iframe{position:absolute;top:0;left:50%;max-width:none;transform-origin:top center}
+#studioCode{display:block!important;width:100%;height:100%;min-width:0;overflow:auto;background:#10131c;color:#e7eaf2;border:0;border-radius:0;padding:12px;direction:ltr;text-align:left;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre;overflow-wrap:normal;tab-size:2}
+#studioCode[hidden]{display:none!important}
+@media(max-width:600px){
+ .studio .sh{padding:6px 8px;min-height:50px;gap:5px}
+ .studio .st{font-size:1.15rem}
+ .studio .st small{font-size:.68rem;margin-inline-start:4px}
+ .studio .tools{gap:5px}
+ .studio-tabs{gap:9px}
+ .studio-tabs button{font-size:.8rem;padding:5px 2px}
+ .studio-menu>summary.ib{width:34px;height:34px;min-width:34px}
+ .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
+}
+
 </style>
 <style>
 /* Browser-style local preview address bar */
@@ -781,7 +816,7 @@ function updateVersionControls(){
 }
 function onPage(h){
   if(vers[vers.length-1]!==h){redoVersions=[];vers.push(h);if(vers.length>12)vers.shift();}
-  setDoc(spv,h);$('#studioCode').textContent=h;updateVersionControls();$('#studioBtn').hidden=false;saveWork(h);save();
+  setDoc(spv,h);$('#studioCode').textContent=h;fitStudioDevice?.();updateVersionControls();$('#studioBtn').hidden=false;saveWork(h);save();
 }
 const chatFollowState=new WeakMap();
 function chatFollow(scroller,force=false){
@@ -870,7 +905,7 @@ async function sendChat(text){
 function syncStudio(){
   const on=location.hash==='#studio'&&!!html;
   studio.hidden=!on;document.body.style.overflow=on?'hidden':'';
-  if(on){renderChat();setDoc(spv,html);$('#studioCode').textContent=html;}
+  if(on){renderChat();setDoc(spv,html);$('#studioCode').textContent=html;fitStudioDevice();}
 }
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
@@ -881,9 +916,37 @@ $('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop()
 $('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();updateVersionControls();closeStudioMenu()};
 $('#menuCopy').onclick=()=>{copy(html);closeStudioMenu()};
 $('#menuPreview').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu()};
-$('#menuCode').onclick=()=>{$('#sbody').dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
+$('#menuCode').onclick=()=>{$('#studioCode').textContent=html||'';$('#sbody').dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
 $('#deviceMenuToggle').onclick=()=>$('.device-menu').classList.toggle('open');
-document.querySelectorAll('.device-submenu [data-size]').forEach(b=>b.onclick=()=>{const frame=$('#sfr');if(b.dataset.size==='100%'){frame.classList.remove('device-sized');frame.style.removeProperty('--device-width')}else{frame.classList.add('device-sized');frame.style.setProperty('--device-width',b.dataset.size)}$('#deviceMenuToggle').firstChild.textContent='حجم الشاشة: '+b.dataset.label;closeStudioMenu()});
+const studioDevicePresets={
+  '100%':null,'1100px':[1100,820],'900px':[900,700],
+  '768px':[768,1024],'430px':[430,932],'390px':[390,844],'360px':[360,800]
+};
+function fitStudioDevice(){
+  const frame=$('#sfr'),preview=$('#spv'),preset=frame._devicePreset;
+  if(!preset){frame.classList.remove('device-sized');preview.style.cssText='';return}
+  const [width,height]=preset;
+  const availableWidth=Math.max(1,frame.clientWidth-20);
+  const availableHeight=Math.max(1,frame.clientHeight-20);
+  const scale=Math.min(1,availableWidth/width,availableHeight/height);
+  frame.classList.add('device-sized');
+  preview.style.width=width+'px';
+  preview.style.height=height+'px';
+  preview.style.transform='translateX(-50%) scale('+scale+')';
+}
+function setStudioDevice(size,label){
+  const frame=$('#sfr');
+  frame._devicePreset=studioDevicePresets[size]||null;
+  fitStudioDevice();
+  const toggle=$('#deviceMenuToggle');
+  toggle.firstChild.textContent='حجم الشاشة: '+label+' ';
+}
+document.querySelectorAll('.device-submenu [data-size]').forEach(b=>b.onclick=()=>{
+  setStudioDevice(b.dataset.size,b.dataset.label);
+  closeStudioMenu();
+});
+if('ResizeObserver' in window)new ResizeObserver(fitStudioDevice).observe($('#sfr'));
+window.addEventListener('resize',fitStudioDevice);
 $('#p1').onclick=()=>setStudioPane('chat');
 $('#p2').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')};
 document.addEventListener('click',e=>{if(!e.target.closest('#studioMenu'))closeStudioMenu()});
