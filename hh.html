@@ -179,6 +179,12 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .feedback-dialog::before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:var(--mute);opacity:.55;margin:-8px auto 16px}
 @media(min-width:700px){.feedback-dialog{border-bottom:1px solid var(--line);border-radius:22px}}
 @media(prefers-reduced-motion:reduce){.feedback-dialog[open]{animation:none}.feedback-dialog::backdrop{animation:none}}
+/* Mobile keyboard: keep text controls at a non-zooming size and give the feedback sheet more room. */
+@media(max-width:700px){
+  input,textarea,select,[contenteditable="true"]{font-size:16px!important}
+  .feedback-dialog{min-height:72dvh;max-height:92dvh;padding:26px 20px calc(24px + env(safe-area-inset-bottom,0px))}
+  .feedback-dialog textarea{min-height:190px}
+}
 .feedback-dialog h3{margin:0 0 8px;color:var(--saf2);font-size:1.1rem}
 .feedback-dialog p{color:var(--mute);font-size:.88rem;margin:0 0 12px}
 .feedback-dialog textarea{width:100%;min-height:115px;resize:vertical;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;outline:none}
@@ -928,7 +934,7 @@ function openFeedback(store,entry,action){
   $('#feedbackTitle').textContent=like?'ما الذي أعجبك في الرد؟':'ما الذي لم يعجبك في الرد؟';
   $('#feedbackHint').textContent=like?'أخبرنا عن الجزء المفيد أو النتيجة الجيدة التي وصلت إليها.':'أخبرنا عن المشكلة أو النتيجة السيئة التي واجهتها.';
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
-  $('#feedbackDialog').showModal();$('#feedbackNote').focus();
+  $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
 function cbub(role,text,err,entry){const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');if(role==='a'&&!err){d.innerHTML=md(text);d.classList.add('ai-reveal')}else d.textContent=text;if(role==='a'&&!err)messageActions(d,gchat,entry);clog.appendChild(d);clog.scrollTop=clog.scrollHeight;return d}
 function crender(){clog.innerHTML='';if(!gchat.length){clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';return}gchat.forEach(m=>cbub(m.r,m.t,m.e,m))}
