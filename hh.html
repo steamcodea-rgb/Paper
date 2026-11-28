@@ -1119,8 +1119,9 @@ function makeStudioSteps(request){
  if(long)return [common[0],common[1],['مراجعة بنية الصفحة','قراءة النتيجة وتجهيز مكونات الصفحة'],['تطبيق التعديلات','تحديث أجزاء المشروع المطلوبة'],['التحقق من النتيجة','التحقق من وثيقة HTML الناتجة'],common[4]];
  return common;
 }
-function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,done=studioProgressDone){
- document.querySelectorAll('.studio-thinking-steps').forEach(root=>{
+let studioActiveStepsRoot=null;
+function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,done=studioProgressDone,targetRoot=null){
+ (targetRoot?[targetRoot]:document.querySelectorAll('.studio-thinking-steps')).forEach(root=>{
   const target=Math.min(index,steps.length-1);
   while(root.children.length<=target&&root.children.length<studioProgressSteps.length){
    const i=root.children.length,[title,description]=steps[i],li=document.createElement('li');li.dataset.step=String(i);
@@ -1133,8 +1134,8 @@ function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,d
  });
 }
 function startStudioProgress(request){studioProgressStarted=Date.now();studioProgressDone=false;studioProgressIndex=0;studioProgressSteps=makeStudioSteps(request)}
-function advanceStudioProgress(i){studioProgressIndex=Math.max(studioProgressIndex,Math.min(i,studioProgressSteps.length-1));renderStudioSteps()}
-function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;renderStudioSteps();document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.querySelector('.studio-progress-label').textContent='اكتمل التنفيذ';b.classList.remove('is-active')})}
+function advanceStudioProgress(i){studioProgressIndex=Math.max(studioProgressIndex,Math.min(i,studioProgressSteps.length-1));renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot)}
+function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;renderStudioSteps(studioProgressSteps,studioProgressIndex,true,studioActiveStepsRoot);document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.querySelector('.studio-progress-label').textContent='اكتمل التنفيذ';b.classList.remove('is-active')})}
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div'),status=document.createElement('button');wrap.className='studio-thinking-wrap';status.type='button';status.className='studio-progress-status';status.setAttribute('aria-expanded','false');
@@ -1142,8 +1143,9 @@ function createThinkingToggle(container,entry,active=false){
  status.querySelector('.studio-progress-label').textContent=active?'يتم التفكير...':formatThinkingDuration(entry.thinkingDurationMs);
  const details=document.createElement('div');details.className='studio-thinking-details';details.hidden=true;const list=document.createElement('ol');list.className='studio-thinking-steps';details.appendChild(list);
  const savedSteps=Array.isArray(entry?.thinkingSteps)?entry.thinkingSteps:null;
- if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true);
- status.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;status.setAttribute('aria-expanded',String(open));if(open){if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true);else renderStudioSteps()}});
+ if(active)studioActiveStepsRoot=list;
+ if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true,list);
+ status.addEventListener('click',()=>{const open=details.hidden;details.hidden=!open;status.setAttribute('aria-expanded',String(open));if(open){if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true,list);else renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,list)}});
  wrap.append(status,details);container.appendChild(wrap);if(active)status.classList.add('is-active');renderStudioSteps();return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
