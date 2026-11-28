@@ -643,6 +643,48 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
   .sk-cards i{height:34px}
   .thinking-label{font-size:.8rem}
 }
+/* Full-width feedback sheet with a roomier note field */
+#feedbackDialog.feedback-dialog{box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;min-width:100vw!important;left:0!important;right:0!important;margin:0!important;border-left:0!important;border-right:0!important;border-radius:22px 22px 0 0!important;min-height:78dvh!important;max-height:94dvh!important;padding:26px 18px calc(26px + env(safe-area-inset-bottom,0px))!important}
+#feedbackDialog #feedbackNote{box-sizing:border-box;width:100%;min-height:270px!important;max-height:48dvh;resize:vertical;font-size:16px;line-height:1.75}
+#feedbackDialog .feedback-actions{width:100%}
+#feedbackDialog .feedback-actions .btn{min-height:46px}
+@media(min-width:700px){#feedbackDialog.feedback-dialog{width:min(100vw,720px)!important;min-width:0!important;max-width:720px!important;left:0!important;right:0!important;margin:0 auto!important;border:1px solid var(--line)!important;border-bottom:0!important}}
+/* One quiet, neutral thinking indicator shared by both conversations */
+.clog .b.thinking,.slog .b.thinking,.b.thinking{display:flex!important;align-items:center!important;gap:10px!important;width:fit-content!important;max-width:100%!important;min-height:40px!important;padding:7px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#b8bbc1!important}
+.thinking-mark{width:15px!important;height:15px!important;flex:none!important;border:2px solid #666b73!important;border-top-color:#d0d2d6!important;border-radius:50%!important;background:transparent!important;animation:thinkingSpin .85s linear infinite!important}
+.thinking-copy{display:flex!important;align-items:center!important;gap:8px!important;min-width:0}
+.thinking-label{font-size:.88rem!important;font-weight:450!important;color:#c2c5ca!important}
+.thinking-clock{color:#858a92!important;font-size:.75rem!important}
+@keyframes thinkingSpin{to{transform:rotate(360deg)}}
+/* Quiet monochrome page-generation skeleton */
+#load.load{padding:17px!important;background:#202226!important;border:1px solid #3b3e44!important;border-radius:14px!important;color:#aeb2b9!important;box-shadow:none!important}
+#load .load-head{gap:11px!important;margin-bottom:15px!important}
+#load .ai-orbit{width:28px!important;height:28px!important;border-radius:50%!important;border:1px solid #555a62!important;background:#2d3036!important}
+#load .ai-orbit:before{width:12px!important;height:12px!important;border:2px solid #aeb3bb!important;border-right-color:transparent!important;animation:thinkingSpin 1s linear infinite!important}
+#load .ai-orbit i{display:none!important}
+#load .load-copy b{color:#e0e2e5!important;font-size:.92rem!important;font-weight:550!important}
+#load .load-copy small,#load .load-time{color:#9297a0!important}
+#load .sk-preview{display:grid!important;gap:14px!important;padding:14px!important;border:1px solid #3e4249!important;border-radius:10px!important;background:#282b31!important;box-shadow:none!important}
+#load .sk-nav i,#load .sk-nav span,#load .sk-lines i,#load .sk-art,#load .sk-cards i{background:#50555e!important;border:0!important;box-shadow:none!important;animation:quietSkeleton 1.8s ease-in-out infinite!important}
+#load .sk-nav i{height:7px!important}
+#load .sk-nav span{height:15px!important}
+#load .sk-hero{min-height:104px!important;gap:13px!important}
+#load .sk-lines{gap:9px!important}
+#load .sk-lines i{height:8px!important}
+#load .sk-lines i:first-child{height:13px!important}
+#load .sk-art{height:104px!important;border-radius:8px!important}
+#load .sk-cards{gap:9px!important}
+#load .sk-cards i{height:42px!important;border-radius:7px!important}
+@keyframes quietSkeleton{0%,100%{opacity:.52}50%{opacity:.9}}
+/* Same neutral skeleton covers the old page while an edited preview is loading */
+.studio .preview-skeleton{background:#24272c!important;border:0!important}
+.preview-skeleton-top{border-color:#41454c!important}
+.preview-skeleton-top i,.preview-skeleton-lines i,.preview-skeleton-art,.preview-skeleton-cards i{background:#4c5159!important;animation:quietSkeleton 1.8s ease-in-out infinite!important}
+.preview-skeleton-lines i:first-child{height:16px!important}
+.preview-skeleton-art{border-radius:9px!important}
+.preview-skeleton-cards i{border-radius:8px!important}
+.studio.preview-loading .sframe iframe{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.thinking-mark,#load .ai-orbit:before,#load .sk-nav i,#load .sk-nav span,#load .sk-lines i,#load .sk-art,#load .sk-cards i,.preview-skeleton i,.preview-skeleton-art{animation:none!important}}
 </style>
 </head>
 <body>
@@ -692,7 +734,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 <section class="gal" id="quick" hidden><h2>تعديلات سريعة</h2><div class="qrow"><button type="button" class="qk">اجعل التصميم أبسط وأنظف</button><button type="button" class="qk">أضف قسم أسعار بثلاث باقات</button><button type="button" class="qk">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="qk">أضف وضعاً داكناً وفاتحاً</button><button type="button" class="qk">حسّن العرض على الجوال</button><button type="button" class="qk">أضف حركة دخول ناعمة للأقسام</button><button type="button" class="qk">حسّن SEO وأضف وسوم meta</button></div></section>
 
-<div class="load" id="load">
+<div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
   <div class="load-head"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><div class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></div><b id="lt" class="load-time"></b></div>
   <div class="sk-preview" aria-hidden="true">
     <div class="sk-nav"><i></i><i></i><i></i><span></span></div>
@@ -937,6 +979,7 @@ function updateVersionControls(){
   $('#ver').textContent='الإصدار '+vers.length;
 }
 function onPage(h){
+  studio.classList.add('preview-loading');
   if(vers[vers.length-1]!==h){redoVersions=[];vers.push(h);if(vers.length>12)vers.shift();}
   setDoc(spv,h);$('#studioCode').textContent=h;fitStudioDevice?.();updateVersionControls();$('#studioBtn').hidden=false;saveWork(h);save();
 }
@@ -1038,7 +1081,7 @@ spv.addEventListener('load',()=>studio.classList.remove('preview-loading'));
 function syncStudio(){
   const on=location.hash==='#studio'&&!!html;
   studio.hidden=!on;document.body.style.overflow=on?'hidden':'';
-  if(on){renderChat();setDoc(spv,html);$('#studioCode').textContent=html;fitStudioDevice();}
+  if(on){renderChat();studio.classList.add('preview-loading');setDoc(spv,html);$('#studioCode').textContent=html;fitStudioDevice();}
 }
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
@@ -1355,7 +1398,7 @@ function crender(animateLast=false){
 async function csend(text){
   text=text.trim();if(!text||cbusy)return;cbusy=true;$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
   gchat.push({r:'u',t:text});crender();chatFollow(clog,true);const w=cbub('a','',0);setThinkingIndicator(w,'يجهّز الإجابة');const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
-  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',m=>{wl.textContent=m},'chat');clearInterval(tick);
+  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat');clearInterval(tick);
   gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});gsave();crender(true);cbusy=false;$('#cgo').disabled=false;
 }
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
