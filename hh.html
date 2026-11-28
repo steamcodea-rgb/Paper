@@ -158,9 +158,6 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0);filter:blur(0)}
 }
 @media(prefers-reduced-motion:reduce){.clog .b.a.ai-reveal,.slog .b.a.ai-reveal{animation:none}}
-.reply-block{animation:replyBlockIn .34s cubic-bezier(.2,.75,.25,1) both;transform-origin:top;will-change:opacity,transform}
-@keyframes replyBlockIn{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){.reply-block{animation:none;will-change:auto}}
 .clog .b.a.md,.slog .b.a.md{white-space:normal}
 .msg-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:0;border-top:0;direction:rtl}
 .msg-actions button{display:grid;place-items:center;width:32px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;transition:.15s}
@@ -662,31 +659,46 @@ function chatFollow(scroller,force=false){
   if(force)state.follow=true;
   if(state.follow)scroller.scrollTop=scroller.scrollHeight;
 }
-function revealReply(content,text,scroller){
-  const source=String(text),blocksList=[];
-  let current='',inCode=false;
-  source.split('\n').forEach((line,index,all)=>{
-    current+=(current?'\n':'')+line;
-    if(/^\s*```/.test(line))inCode=!inCode;
-    if(!inCode&&!line.trim()&&current.trim()){
-      blocksList.push(current.trim());current='';
+async function simulateSSE(text,onChunk){
+  const words=String(text).match(/\S+\s*/g)||[];
+  let index=0;
+  const stream=new ReadableStream({
+    start(controller){
+      const push=()=>{
+        if(index>=words.length){controller.close();return;}
+        const chunk=words[index++];
+        controller.enqueue(new TextEncoder().encode('data: '+JSON.stringify(chunk)+'\n\n'));
+        const pause=/[.!?؟؛:]\s*$/.test(chunk)?190:/[,،]\s*$/.test(chunk)?115:/\n/.test(chunk)?100:62;
+        setTimeout(push,pause);
+      };
+      push();
     }
-    if(index===all.length-1&&current.trim()){blocksList.push(current.trim());current='';}
   });
-  return new Promise(resolve=>{
-    let index=0;
-    const next=()=>{
-      if(index>=blocksList.length){chatFollow(scroller);resolve();return;}
-      const block=document.createElement('div');
-      block.className='reply-block';
-      block.innerHTML=md(blocksList[index++]);
-      content.appendChild(block);
-      chatFollow(scroller);
-      setTimeout(next,110);
-    };
-    if(!blocksList.length){content.innerHTML=md(source);resolve();return;}
-    next();
+  const reader=stream.getReader(),decoder=new TextDecoder();
+  let buffer='';
+  try{
+    while(true){
+      const {value,done}=await reader.read();
+      if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      let boundary;
+      while((boundary=buffer.indexOf('\n\n'))!==-1){
+        const frame=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
+        const line=frame.split('\n').find(x=>x.startsWith('data:'));
+        if(line){try{onChunk(JSON.parse(line.slice(5).trim()))}catch(e){}}
+      }
+    }
+  }finally{reader.releaseLock()}
+}
+async function revealReply(content,text,scroller){
+  let revealed='';
+  await simulateSSE(text,chunk=>{
+    revealed+=chunk;
+    content.innerHTML=md(revealed);
+    chatFollow(scroller);
   });
+  content.innerHTML=md(text);
+  chatFollow(scroller);
 }
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
