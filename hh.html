@@ -489,7 +489,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 }
 
 /* Keep the thinking control visually plain, without a button surface. */
-.studio .slog .studio-progress-status,.studio .slog button.studio-progress-status{appearance:none!important;-webkit-appearance:none!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline-offset:4px}
+.studio .slog .studio-progress-status,.studio .slog button.studio-progress-status,.studio .slog .studio-progress-status:focus,.studio .slog .studio-progress-status:focus-visible,.studio .slog .studio-progress-status:active{appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;width:max-content!important;max-width:100%!important;min-height:0!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;box-shadow:none!important;outline:none!important;text-decoration:none!important}
 /* Fresh studio thinking status and expandable progress sheet */
 .studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:0;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
 .studio-progress-status .thinking-chevron{display:inline-block;margin-inline-start:4px;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
@@ -498,8 +498,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @keyframes progressBlink{50%{opacity:.35}}
 .studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:min(196px,calc(100vw - 44px));box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg2)!important;color:var(--tx)!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:none}
 .studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
-.studio-preview-result .mini-page iframe{position:absolute;top:0;right:50%;width:430px;height:620px;border:0;transform:scale(.2025);transform-origin:top right;pointer-events:none;background:transparent}
-.studio-preview-result .mini-page iframe+iframe{right:0}
+.studio-preview-result .mini-page iframe{position:absolute;top:0;right:0;width:1200px;height:760px;border:0;transform:scale(.15);transform-origin:top right;pointer-events:none;background:transparent}
 .studio-preview-result .preview-result-copy{display:flex;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
 .studio-preview-result strong{font-size:.8rem;font-weight:600;color:var(--tx)}
 .studio-preview-result small{font-size:.67rem;color:#aeb8ca}
@@ -516,14 +515,19 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-progress-status:focus-visible,.studio-thinking-toggle:focus-visible{outline:2px solid var(--saf);outline-offset:4px;border-radius:5px}
 .studio-thinking-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .studio-thinking-steps li{position:relative;display:flex;gap:10px;min-height:42px;padding:0 0 10px;color:var(--mute)}
-.studio-thinking-steps li:not(:last-child):before{content:"";position:absolute;right:9px;top:19px;width:2px;height:calc(100% - 10px);background:var(--saf);transform-origin:top;transform:scaleY(0);transition:transform .55s}
-.studio-thinking-steps li.line-drawn:not(:last-child):before{transform:scaleY(1)}
-.studio-thinking-steps .step-circle{position:relative;z-index:1;width:20px;height:20px;flex:none;border:1.5px solid var(--mute);border-radius:50%;background:var(--bg);display:grid;place-items:center}
+.studio-thinking-steps li:not(:last-child):before{content:"";position:absolute;right:9px;top:19px;width:2px;height:calc(100% - 10px);background:var(--saf);transform-origin:top;transform:scaleY(0);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.studio-thinking-steps li.line-drawing:not(:last-child):before,.studio-thinking-steps li.line-drawn:not(:last-child):before{transform:scaleY(1)}
+.studio-thinking-steps .step-circle{position:relative;z-index:1;width:20px;height:20px;flex:none;border:1.5px solid var(--mute);border-radius:50%;background:var(--bg);display:grid;place-items:center;transform:scale(.72);opacity:.35}
+.studio-thinking-steps li.circle-drawn .step-circle{animation:studioCircleDraw .38s cubic-bezier(.2,.8,.2,1) both}
+@keyframes studioCircleDraw{to{transform:scale(1);opacity:1;border-color:var(--saf)}}
 .studio-thinking-steps li.active .step-circle{border-color:var(--saf);box-shadow:0 0 0 4px rgba(240,178,74,.12)}
-.studio-thinking-steps li.done .step-circle{background:var(--saf);border-color:var(--saf)}
-.studio-thinking-steps li.done .step-circle:after{content:"";width:5px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px}
+.studio-thinking-steps li.done .step-circle{background:var(--saf);border-color:var(--saf);animation:studioSuccessFill .28s .52s both}
+@keyframes studioSuccessFill{from{background:var(--bg)}to{background:var(--saf)}}
+.studio-thinking-steps li.done .step-circle:after{content:"";width:5px;height:8px;border:solid var(--bg);border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-2px;clip-path:inset(0 100% 0 0);animation:studioCheckDraw .3s .72s ease-out forwards}
+@keyframes studioCheckDraw{to{clip-path:inset(0 0 0 0)}}
 .studio-thinking-steps .step-copy{min-width:0;display:flex;flex-direction:column;gap:1px;opacity:0;filter:blur(5px);transform:translateY(4px);transition:opacity .35s,filter .4s,transform .35s}
 .studio-thinking-steps li.revealed .step-copy{opacity:1;filter:blur(0);transform:none}
+.studio-thinking-steps li .step-copy{transition-delay:.48s}
 .studio-thinking-steps strong{font-size:.8rem;font-weight:550;color:var(--tx)}
 .studio-thinking-steps .step-description{display:none;color:var(--mute);font-size:.73rem;line-height:1.55}
 .studio-thinking-steps li.description-open .step-description{display:block}
@@ -1145,14 +1149,14 @@ function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,d
    li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><small class="step-description"></small></div>';
    li.querySelector('strong').textContent=title;li.querySelector('.step-description').textContent=description;
    li.querySelector('.step-title').addEventListener('click',()=>{const open=li.classList.toggle('description-open');li.querySelector('.step-title').setAttribute('aria-expanded',String(open))});
-   root.appendChild(li);requestAnimationFrame(()=>li.classList.add('revealed'));if(i>0)root.children[i-1].classList.add('line-drawn');
+   root.appendChild(li);if(i>0){const previous=root.children[i-1];previous.classList.remove('line-drawn');previous.classList.add('line-drawing');previous.classList.add('done');}requestAnimationFrame(()=>requestAnimationFrame(()=>{li.classList.add('circle-drawn');li.classList.add('revealed')}));
   }
   [...root.children].forEach((li,i)=>{li.classList.toggle('done',done||i<target);li.classList.toggle('active',!done&&i===target);if(i<target)li.classList.add('line-drawn')});
  });
 }
 function startStudioProgress(request){studioProgressStarted=Date.now();studioProgressDone=false;studioProgressIndex=0;studioProgressSteps=makeStudioSteps(request)}
 function advanceStudioProgress(i){studioProgressIndex=Math.max(studioProgressIndex,Math.min(i,studioProgressSteps.length-1));renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot)}
-function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;renderStudioSteps(studioProgressSteps,studioProgressIndex,true,studioActiveStepsRoot);document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.querySelector('.studio-progress-label').textContent='اكتمل التنفيذ';b.classList.remove('is-active')})}
+function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;renderStudioSteps(studioProgressSteps,studioProgressIndex,true,studioActiveStepsRoot);if(studioActiveStepsRoot?.lastElementChild){studioActiveStepsRoot.lastElementChild.classList.add('done');studioActiveStepsRoot.lastElementChild.classList.add('circle-drawn','revealed')}document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.querySelector('.studio-progress-label').textContent='اكتمل التنفيذ';b.classList.remove('is-active')})}
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div'),status=document.createElement('button');wrap.className='studio-thinking-wrap';status.type='button';status.className='studio-progress-status';status.setAttribute('aria-expanded','false');
@@ -1182,7 +1186,7 @@ function appendStudioProgress(container){createThinkingToggle(container,null,tru
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
- for(let i=0;i<2;i++){const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title',i?'النصف الثاني من المعاينة':'النصف الأول من المعاينة');card.querySelector('.mini-page').appendChild(frame);setDoc(frame,html)}
+ const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة سطح المكتب المصغرة');card.querySelector('.mini-page').appendChild(frame);setDoc(frame,html);
  const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  container.appendChild(card);
 }
