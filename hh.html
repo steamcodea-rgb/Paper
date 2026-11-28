@@ -158,11 +158,11 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0);filter:blur(0)}
 }
 @media(prefers-reduced-motion:reduce){.clog .b.a.ai-reveal,.slog .b.a.ai-reveal{animation:none}}
-.reply-fragment{display:block;white-space:pre-wrap;overflow-wrap:anywhere;animation:replyLineIn .28s ease both}
-@keyframes replyLineIn{from{opacity:0;transform:translateY(5px);filter:blur(1px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
-@media(prefers-reduced-motion:reduce){.reply-fragment{animation:none}}
+.reply-block{animation:replyBlockIn .34s cubic-bezier(.2,.75,.25,1) both;transform-origin:top;will-change:opacity,transform}
+@keyframes replyBlockIn{from{opacity:0;transform:translateY(9px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.reply-block{animation:none;will-change:auto}}
 .clog .b.a.md,.slog .b.a.md{white-space:normal}
-.msg-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);direction:rtl}
+.msg-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:0;border-top:0;direction:rtl}
 .msg-actions button{display:grid;place-items:center;width:32px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;transition:.15s}
 .msg-actions button:hover{background:var(--bg2);border-color:var(--line);color:var(--saf2)}
 .msg-actions button[aria-pressed="true"]{color:var(--saf2);background:rgba(240,178,74,.12);border-color:var(--line)}
@@ -465,7 +465,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
   <div class="lp" id="l-icons" hidden><input id="isr" placeholder="ابحث عن أيقونة، مثل: home" autocomplete="off" aria-label="بحث"><div class="igrid" id="igrid"></div></div>
   <div class="lp" id="l-prom" hidden></div>
 </section>
-<footer>وَرَّاق: من يكتب لك الصفحات بالذكاء الاصطناعي</footer>
+
 </div>
 
 <dialog id="kdlg"><input id="kq" placeholder="اكتب أمراً أو اسم قسم..." autocomplete="off" aria-label="بحث الأوامر"><div class="kl" id="kl"></div></dialog>
@@ -663,30 +663,39 @@ function chatFollow(scroller,force=false){
   if(state.follow)scroller.scrollTop=scroller.scrollHeight;
 }
 function revealReply(content,text,scroller){
-  const lines=String(text).split('\n'),parts=[];
-  lines.forEach((line,index)=>{
-    const words=line.match(/\S+\s*/g)||[''];
-    for(let i=0;i<words.length;i+=12)parts.push(words.slice(i,i+12).join(''));
-    if(index<lines.length-1)parts.push('\n');
+  const source=String(text),blocksList=[];
+  let current='',inCode=false;
+  source.split('\n').forEach((line,index,all)=>{
+    current+=(current?'\n':'')+line;
+    if(/^\s*```/.test(line))inCode=!inCode;
+    if(!inCode&&!line.trim()&&current.trim()){
+      blocksList.push(current.trim());current='';
+    }
+    if(index===all.length-1&&current.trim()){blocksList.push(current.trim());current='';}
   });
-  let index=0,revealed='';
-  const next=()=>{
-    if(index>=parts.length){content.innerHTML=md(text);chatFollow(scroller);return;}
-    revealed+=parts[index++];
-    content.innerHTML=md(revealed);
-    chatFollow(scroller);
-    setTimeout(next,parts[index-1]==='\n'?45:95);
-  };
-  next();
+  return new Promise(resolve=>{
+    let index=0;
+    const next=()=>{
+      if(index>=blocksList.length){chatFollow(scroller);resolve();return;}
+      const block=document.createElement('div');
+      block.className='reply-block';
+      block.innerHTML=md(blocksList[index++]);
+      content.appendChild(block);
+      chatFollow(scroller);
+      setTimeout(next,110);
+    };
+    if(!blocksList.length){content.innerHTML=md(source);resolve();return;}
+    next();
+  });
 }
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
     d.classList.add('md');const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
-    if(animate&&cls==='a')revealReply(content,text,slog);else content.innerHTML=md(text);
+    if(animate&&cls==='a')revealReply(content,text,slog).then(()=>messageActions(d,chatLog,entry));else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
-  if(cls==='a')messageActions(d,chatLog,entry);
+  if(cls==='a'&&!animate)messageActions(d,chatLog,entry);
   slog.appendChild(d);chatFollow(slog);return d;
 }
 function renderChat(animateLast=false){
@@ -968,9 +977,9 @@ function openFeedback(store,entry,action){
 }
 function cbub(role,text,err,entry,animate=false){
   const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
-  if(role==='a'&&!err){const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog);else content.innerHTML=md(text);}
+  if(role==='a'&&!err){const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
   else d.textContent=text;
-  if(role==='a'&&!err)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
+  if(role==='a'&&!err&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
 }
 function crender(animateLast=false){
   clog.innerHTML='';
