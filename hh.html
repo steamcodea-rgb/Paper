@@ -488,6 +488,37 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
+/* Compact step-by-step progress and inline preview skeleton for studio thinking */
+.studio .thinking-studio{align-self:stretch;max-width:100%;width:100%;padding:13px 14px 12px;background:#111820;border:1px solid #303946;border-radius:15px;color:var(--tx);white-space:normal}
+.studio .thinking-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.studio .thinking-head .thinking-copy{gap:9px}
+.studio .thinking-steps{list-style:none;padding:8px 0 4px;margin:0;display:flex;flex-direction:column;gap:0}
+.studio .thinking-steps li{position:relative;display:flex;align-items:flex-start;gap:11px;min-height:43px;padding:4px 0 9px;color:#929aa5}
+.studio .thinking-steps li:not(:last-child):after{content:"";position:absolute;top:24px;right:10px;bottom:-1px;width:1px;background:#343d47}
+.studio .step-state{position:relative;z-index:1;flex:none;width:21px;height:21px;border:2px solid #68727e;border-radius:50%;background:#111820}
+.studio .step-state:before{content:"";display:block;width:5px;height:9px;margin:3px 6px;border:solid #111820;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.studio .thinking-steps li.done{color:#c6ccd3}
+.studio .thinking-steps li.done .step-state{background:#87939f;border-color:#87939f}
+.studio .thinking-steps li.active{color:var(--tx)}
+.studio .thinking-steps li.active .step-state{border-color:#d4d9df;box-shadow:0 0 0 3px #87939f22}
+.studio .thinking-steps li.active .step-state:before{width:7px;height:7px;margin:5px;border:0;border-radius:50%;background:#d4d9df;transform:none}
+.studio .step-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
+.studio .step-copy b{font-size:.84rem;font-weight:500;line-height:1.5}
+.studio .step-copy small{font-size:.72rem;color:#7f8995;line-height:1.45}
+.studio .thinking-mini-preview{margin:3px 0 0 31px;padding:9px;border:1px solid #303946;border-radius:10px;background:#202630;display:grid;gap:8px;overflow:hidden}
+.studio .mini-skeleton-top{display:flex;gap:5px;padding-bottom:6px;border-bottom:1px solid #303946}
+.studio .mini-skeleton-top i{width:7px;height:7px;border-radius:50%;background:#56616e}
+.studio .mini-skeleton-hero{display:grid;grid-template-columns:1fr 54px;gap:10px;align-items:center}
+.studio .mini-skeleton-hero>div{display:grid;gap:5px}
+.studio .mini-skeleton-hero i,.studio .mini-skeleton-cards i{display:block;height:5px;border-radius:5px;background:#35404e;animation:skeletonFade 1.4s ease-in-out infinite}
+.studio .mini-skeleton-hero i:nth-child(2){width:78%}.studio .mini-skeleton-hero i:nth-child(3){width:55%}
+.studio .mini-skeleton-hero>b{height:39px;border-radius:7px;background:#35404e;animation:skeletonFade 1.4s ease-in-out infinite}
+.studio .mini-skeleton-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.studio .mini-skeleton-cards i{height:24px;border:1px solid #303946;border-radius:6px}
+.studio .reply-preview-action{border:0!important;background:transparent!important;color:var(--mute)!important;padding:5px 9px!important;border-radius:8px!important;font:inherit;cursor:pointer}
+.studio .reply-preview-action:active{background:#ffffff0c!important;color:var(--tx)!important}
+.studio .studio-menu .studio-tabs{display:none!important}
+@media(max-width:600px){.studio .thinking-studio{padding:11px 12px}.studio .thinking-steps li{min-height:40px}.studio .thinking-mini-preview{margin-inline-start:31px}}
 /* Studio conversation layout copied from chat page */
 .studio .studio-chat-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow:hidden}
 .studio .studio-chat-layout .clog{flex:1;min-height:0;max-height:none;height:auto;padding:18px 2px;overflow-y:auto;overscroll-behavior:contain}
@@ -808,7 +839,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
     <button class="ib" id="sback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="st">ورشة الصفحة<small id="ver"></small></div>
     <div class="tools">
-      <div class="studio-tabs" role="group" aria-label="التنقل بين الورشة"><button type="button" id="p1" aria-pressed="true">المحادثة</button><button type="button" id="p2" aria-pressed="false">المعاينة</button></div>
+      
       <details class="studio-menu" id="studioMenu"><summary class="ib" aria-label="المزيد من الخيارات" title="المزيد"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="studio-menu-list">
         <button type="button" id="menuUndo" disabled>رجوع للإصدار السابق</button>
         <button type="button" id="menuRedo" disabled>تقدم للإصدار الأحدث</button>
@@ -1047,9 +1078,14 @@ function bubble(cls,text,ok,entry,animate=false){
   slog.appendChild(d);chatFollow(slog);return d;
 }
 const thinkingPhrases={studio:['يفهم المطلوب','يراجع الصفحة الحالية','يحدد الأجزاء المتأثرة','ينفذ التعديل','يراجع تناسق الصفحة','يجهز النسخة الجديدة'],chat:['يحلل سؤالك','يرتب المعلومات','يراجع التفاصيل','يبني الإجابة','يصوغ الرد النهائي']};
-function setThinkingIndicator(element,startedAt,kind='chat'){element.classList.add('thinking');element.setAttribute('role','status');element.setAttribute('aria-live','polite');element.innerHTML='<span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label"></b><span class="thinking-clock" data-start="'+startedAt+'" data-kind="'+kind+'">0 ث</span></span>';}
-function appendThinking(container,label,startedAt,kind='chat'){const d=document.createElement('div');d.className='b a thinking';setThinkingIndicator(d,startedAt,kind);if(label)d.querySelector('.thinking-label').textContent=label;container.appendChild(d);chatFollow(container);return d;}
-setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';const labels=thinkingPhrases[c.dataset.kind]||thinkingPhrases.chat;const label=c.parentElement.querySelector('.thinking-label');const next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;})},350);
+function setThinkingIndicator(element,startedAt,kind='chat'){
+  element.classList.add('thinking');element.setAttribute('role','status');element.setAttribute('aria-live','polite');
+  if(kind!=='studio'){element.innerHTML='<span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label"></b><span class="thinking-clock" data-start="'+startedAt+'" data-kind="'+kind+'">0 ث</span></span>';return}
+  const steps=['تحليل طلب التعديل','فحص الصفحة الحالية','تنفيذ التغييرات','مراجعة النتيجة','تجهيز المعاينة'];
+  element.innerHTML='<div class="thinking-head"><span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label">جارٍ العمل على الصفحة</b></span><span class="thinking-clock" data-start="'+startedAt+'" data-kind="studio">0 ث</span></div><ol class="thinking-steps">'+steps.map((x,i)=>'<li data-step="'+i+'"><span class="step-state" aria-hidden="true"></span><span class="step-copy"><b>'+x+'</b><small>'+(i===0?'فهم المطلوب وتحديد نطاق التعديل':i===1?'قراءة عناصر الصفحة المتأثرة':i===2?'تطبيق التعديل على النسخة الحالية':i===3?'التحقق من اتساق العناصر':'تجهيز النسخة المحدّثة للعرض')+'</small></span></li>').join('')+'</ol><div class="thinking-mini-preview" aria-label="معاينة قيد التحديث"><div class="mini-skeleton-top"><i></i><i></i><i></i></div><div class="mini-skeleton-hero"><div><i></i><i></i><i></i></div><b></b></div><div class="mini-skeleton-cards"><i></i><i></i><i></i></div></div>';
+}
+function appendThinking(container,label,startedAt,kind='chat'){const d=document.createElement('div');d.className='b a thinking'+(kind==='studio'?' thinking-studio':'');setThinkingIndicator(d,startedAt,kind);if(label&&kind!=='studio')d.querySelector('.thinking-label').textContent=label;container.appendChild(d);chatFollow(container);return d;}
+setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';if(c.dataset.kind==='studio'){const step=Math.min(4,Math.floor(elapsed/2600));const card=c.closest('.thinking');card?.querySelectorAll('.thinking-steps li').forEach((li,i)=>{li.classList.toggle('done',i<step);li.classList.toggle('active',i===step)});const label=card?.querySelector('.thinking-label');if(label)label.textContent=['تحليل طلبك','فحص الصفحة','تنفيذ التعديل','مراجعة التغييرات','تجهيز المعاينة'][step]+'…';}else{const labels=thinkingPhrases[c.dataset.kind]||thinkingPhrases.chat;const label=c.parentElement.querySelector('.thinking-label');const next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;}})},350);
 function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;const seconds=Math.max(0,Math.round(entry.thinkingDurationMs/1000)),minutes=Math.floor(seconds/60),rest=seconds%60;const note=document.createElement('div');note.className='thinking-duration';note.textContent='استغرق التفكير '+(minutes?minutes+'m '+rest+'s':seconds+'s')+' (وقت مقدّر)';element.appendChild(note);}
 function renderChat(animateLast=false){
   slog.innerHTML='';
@@ -1082,7 +1118,7 @@ function syncStudio(){
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
 $('#sback').onclick=()=>{location.hash=''};
-function setStudioPane(pane){studio.dataset.pane=pane;$('#p1').setAttribute('aria-pressed',pane==='chat');$('#p2').setAttribute('aria-pressed',pane==='prev');if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
+function setStudioPane(pane){studio.dataset.pane=pane;if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
 function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classList.remove('open')}
 $('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();updateVersionControls();closeStudioMenu()};
 $('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();updateVersionControls();closeStudioMenu()};
@@ -1129,8 +1165,7 @@ document.querySelectorAll('.device-submenu [data-size]').forEach(b=>b.onclick=()
 });
 if('ResizeObserver' in window)new ResizeObserver(fitStudioDevice).observe($('#sfr').parentElement);
 window.addEventListener('resize',fitStudioDevice);
-$('#p1').onclick=()=>setStudioPane('chat');
-$('#p2').onclick=()=>{studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')};
+
 document.addEventListener('click',e=>{if(!e.target.closest('#studioMenu'))closeStudioMenu()});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
 sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
@@ -1365,12 +1400,14 @@ function blocks(t){
     h+='<p>'+para.map(inl).join('<br>')+'</p>'}
   return h}
 function md(t){return t.split(/(```[\s\S]*?(?:```|$))/).map(p=>{const m=p.startsWith('```')&&p.match(/^```([\w-]*)[^\S\n]*\n?([\s\S]*?)(?:```)?$/);return m?codeBlock(m[1],m[2]):blocks(p)}).join('')}
+function isLatestStudioReply(entry){for(let i=chatLog.length-1;i>=0;i--)if(chatLog[i].r==='a'&&!chatLog[i].e)return chatLog[i]===entry;return false}
 function messageActions(d,store,entry){
   if(!entry||entry.r!=='a'||entry.e)return d;
   const bar=document.createElement('div');bar.className='msg-actions';
   const icons=[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']];
   icons.forEach(([action,label,path])=>{const b=document.createElement('button');b.type='button';b.dataset.action=action;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24">'+path+'</svg>';if(action!=='copy'&&entry.feedback?.type===(action==='like'?'like':'dislike'))b.setAttribute('aria-pressed','true');bar.appendChild(b)});
-  d.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}openFeedback(store,entry,b.dataset.action)});return d;
+  if(store===chatLog&&isLatestStudioReply(entry)){const preview=document.createElement('button');preview.type='button';preview.className='reply-preview-action';preview.dataset.action='preview';preview.textContent='معاينة';preview.setAttribute('aria-label','فتح معاينة الصفحة');bar.appendChild(preview)}
+  d.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}if(b.dataset.action==='preview'){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');return}openFeedback(store,entry,b.dataset.action)});return d;
 }
 let feedbackTarget=null;
 function openFeedback(store,entry,action){
