@@ -784,8 +784,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .thinking-shimmer{color:#969ba4;background:linear-gradient(100deg,#858b94 0%,#858b94 38%,#e2e5e9 50%,#858b94 62%,#858b94 100%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:paperThinkingShimmer 1.9s linear infinite}
 @keyframes paperThinkingShimmer{to{background-position:-120% 0}}
 .studio-thinking-details{margin:0 0 8px;padding:0;background:none;border:0;border-radius:0;direction:rtl}
-.studio-thinking-steps .step-description.md{display:none;color:#aeb3bb;font-size:.78rem;line-height:1.7;overflow-wrap:anywhere}
-.studio-thinking-steps li.description-open .step-description.md{display:block}
+.studio-thinking-steps .step-description.md{display:block;color:#aeb3bb;font-size:.78rem;line-height:1.7;overflow-wrap:anywhere}
 .studio-thinking-steps .step-description.md p{margin:.15em 0!important}
 .studio-thinking-steps .step-description.md ul,.studio-thinking-steps .step-description.md ol{margin:.2em 0;padding-inline-start:1.35em}
 .studio-thinking-steps .step-description.md code{background:transparent;color:inherit;padding:0}
@@ -1218,9 +1217,8 @@ function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,d
   const target=Math.min(index,steps.length-1);
   while(root.children.length<=target&&root.children.length<steps.length){
    const i=root.children.length,[title,description]=steps[i],li=document.createElement('li');li.dataset.step=String(i);
-   li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><div class="step-description md"></div></div>';
-   li.querySelector('strong').textContent=title;li.querySelector('.step-description').innerHTML=md(description);
-   li.querySelector('.step-title').addEventListener('click',()=>{const open=li.classList.toggle('description-open');li.querySelector('.step-title').setAttribute('aria-expanded',String(open))});
+   li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><strong class="step-title"></strong><div class="step-description md"></div></div>';
+   li.querySelector('.step-title').textContent=title;li.querySelector('.step-description').innerHTML=md(description);
    root.appendChild(li);if(i>0){li.classList.add('has-connector');const previous=root.children[i-1];previous.classList.remove('line-drawn');previous.classList.add('line-drawing');previous.classList.add('done');}requestAnimationFrame(()=>requestAnimationFrame(()=>{li.classList.add('circle-drawn');li.classList.add('revealed')}));
   }
   [...root.children].forEach((li,i)=>{li.classList.toggle('done',done||i<target);li.classList.toggle('active',!done&&i===target);if(i<target)li.classList.add('line-drawn')});
