@@ -251,21 +251,17 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 #toast{inset:auto auto calc(20px + env(safe-area-inset-bottom,0px)) 50%;margin:0;width:auto;height:auto;overflow:visible;border:0}
 </style>
 <style>
-/* Local preview workspace */
-.localbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin:0 0 12px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg2)}
-.localbar-main{display:flex;align-items:center;gap:8px;min-width:0}
-.localbar input{min-width:0;width:100%;height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;font-size:.84rem;direction:ltr;text-align:left}
-.local-path{max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;color:var(--saf2);font:400 .78rem ui-monospace,monospace}
-.local-files{position:relative}
-.local-files button{height:38px;padding:0 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--tx);font:inherit;white-space:nowrap;cursor:pointer}
-.local-results{position:absolute;top:44px;inset-inline-end:0;z-index:20;width:min(340px,82vw);max-height:260px;overflow:auto;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--bg2);box-shadow:0 14px 32px #0005}
-.local-results[hidden]{display:none}
-.local-results button{display:flex;width:100%;height:auto;min-height:36px;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border:0;border-radius:7px;background:transparent;text-align:start;color:var(--tx);font:inherit}
-.local-results button:hover,.local-results button[aria-current="page"]{background:var(--bg)}
-.local-results small{color:var(--mute);direction:ltr;font: .7rem ui-monospace,monospace}
+/* Browser-style local preview address bar */
+.localbar{margin:0 0 12px;padding:8px 10px;border:1px solid var(--line);border-radius:13px;background:var(--bg2)}
+.address-shell{display:flex;align-items:center;gap:10px;min-width:0;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:22px;background:var(--bg);transition:border-color .18s,box-shadow .18s}
+.address-shell:focus-within{border-color:var(--saf);box-shadow:0 0 0 3px color-mix(in srgb,var(--saf) 13%,transparent)}
+.address-icon{width:16px;height:16px;flex:0 0 16px;fill:none;stroke:var(--mute);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#previewAddress{min-width:0;width:100%;height:100%;padding:0;border:0!important;outline:0!important;background:transparent!important;color:var(--tx);font:400 .84rem ui-monospace,SFMono-Regular,Consolas,monospace;direction:ltr;text-align:left;box-shadow:none!important}
+#previewAddress::placeholder{color:var(--mute);opacity:.85}
+.address-hint{flex:0 0 auto;color:var(--mute);font-size:.7rem;white-space:nowrap}
 #toast{inset:calc(14px + env(safe-area-inset-top,0px)) 14px auto auto;margin:0;width:min(360px,calc(100vw - 28px));height:auto;max-height:30vh;overflow:hidden;padding:11px 15px;border:1px solid color-mix(in srgb,var(--saf) 45%,transparent);border-radius:12px;background:var(--bg2);color:var(--tx);box-shadow:0 12px 34px #0004;text-align:start;direction:rtl;transform:translateY(-12px);opacity:0}
 #toast.on{transform:translateY(0);opacity:1}
-@media(max-width:520px){.localbar{grid-template-columns:1fr}.localbar-main{flex-direction:column;align-items:stretch}.local-path{max-width:100%}.local-files button{width:100%}.local-results{width:100%}}
+@media(max-width:520px){.localbar{padding:7px}.address-shell{height:38px;padding-inline:10px;gap:8px}#previewAddress{font-size:.76rem}.address-hint{font-size:.66rem}}
 </style>
 <style>
 /* Refined mobile layout, AI activity and preview loading */
@@ -401,14 +397,11 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
     </div>
   </div>
   <div class="pbar" id="pbar"><div class="grp" id="devs"></div><button class="ib sm" id="rot" aria-label="تدوير الشاشة" title="تدوير الشاشة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/></svg></button><span id="dinfo"></span><details class="more" id="more"><summary class="ib sm" aria-label="المزيد" title="المزيد"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg></summary><div class="mp"><label>حجم مخصص<span style="display:flex;gap:6px"><input id="cw" type="number" min="200" max="3000" placeholder="العرض" aria-label="العرض"><input id="ch" type="number" min="200" max="4000" placeholder="الارتفاع" aria-label="الارتفاع"></span></label><button class="btn sm" id="errBtn">السجل (0)</button><button class="btn sm" id="analyzeBtn">فحص الكود</button><button class="btn sm" id="pinsp">البرومبت</button></div></details></div>
-  <div class="localbar" id="localbar" aria-label="خادم المعاينة المحلي">
-    <div class="localbar-main">
-      <input id="fileSearch" type="search" autocomplete="off" placeholder="ابحث عن ملف أو صفحة..." aria-label="البحث في ملفات المعاينة">
-      <span class="local-path" id="currentPath" title="/">/index.html</span>
-    </div>
-    <div class="local-files">
-      <button type="button" id="filesToggle" aria-expanded="false">الملفات <span id="fileCount">1</span></button>
-      <div class="local-results" id="fileResults" hidden></div>
+  <div class="localbar" id="localbar" aria-label="شريط عنوان المعاينة">
+    <div class="address-shell">
+      <svg class="address-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5z"/><path d="M12 14v3"/></svg>
+      <input id="previewAddress" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" dir="ltr" placeholder="http://localhost:8158/index.html" aria-label="عنوان صفحة المعاينة">
+      <span class="address-hint">معاينة</span>
     </div>
   </div>
   <div class="frame" id="frame"><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
@@ -530,7 +523,7 @@ function parseReply(raw){
 }
 const extract=t=>parseReply(t).html;
 function show(h){
-  onPage(h);collectPreviewFiles(h);previewPath='/index.html';$('#currentPath').textContent=previewPath;$('#currentPath').title=previewPath;
+  onPage(h);previewPath='/index.html';updatePreviewAddress(previewPath);
   errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
   $('#lbl').textContent='ماذا تريد أن تعدّل؟';
   q.placeholder='مثال: غيّر اللون الرئيسي إلى الأخضر وأضف قسم آراء العملاء.';
@@ -989,94 +982,60 @@ function polish(h){
   return h;
 }
 function setDoc(f,h){f._exp=true;f.srcdoc=prep(h)}
-/* Browser-local preview server and virtual file navigator.
-   Generated HTML is served from the current document; discovered internal links
-   become navigable virtual routes without requiring an external hosting service. */
-const previewFiles=new Map();
+/* Browser-local preview navigation with a browser-style address field.
+   The address is virtual: the current project remains a single HTML document. */
 let previewPath='/index.html';
-const normalizePreviewPath=value=>{
+const PREVIEW_ORIGIN=/^https?:$/.test(location.protocol)?location.origin:'http://localhost:8158';
+function normalizePreviewPath(value){
   let raw=String(value||'/').trim();
   try{raw=decodeURIComponent(raw)}catch(e){}
   raw=raw.split('#')[0].split('?')[0];
   if(!raw||raw==='/')return '/index.html';
   if(!raw.startsWith('/'))raw='/'+raw;
-  raw=raw.replace(/\\/g,'/').replace(/\/+/g,'/');
+  raw=raw.replace(/\\/g,'/').replace(/\\/+/g,'/');
   const parts=[];
   raw.split('/').forEach(p=>{if(!p||p==='.')return;if(p==='..')parts.pop();else parts.push(p)});
   raw='/'+parts.join('/');
-  if(!/\.[a-z0-9]{1,8}$/i.test(raw))raw=raw.replace(/\/$/,'')+'/index.html';
+  if(!/\\.[a-z0-9]{1,8}$/i.test(raw))raw=raw.replace(/\\/$/,'')+'/index.html';
   return raw;
-};
-function collectPreviewFiles(source){
-  previewFiles.clear();
-  previewFiles.set('/index.html',{label:'الرئيسية',href:'/'});
-  try{
-    const doc=new DOMParser().parseFromString(source,'text/html');
-    doc.querySelectorAll('a[href]').forEach(a=>{
-      const href=(a.getAttribute('href')||'').trim();
-      if(!href||/^(https?:|mailto:|tel:|javascript:|data:)/i.test(href))return;
-      const path=href.startsWith('#')?normalizePreviewPath('/'+href.slice(1)+'.html'):normalizePreviewPath(href);
-      if(!previewFiles.has(path))previewFiles.set(path,{label:(a.textContent||'').trim().slice(0,70)||path.split('/').pop(),href});
-    });
-    doc.querySelectorAll('form[action]').forEach(f=>{
-      const action=(f.getAttribute('action')||'').trim();
-      if(action&&!/^(https?:|javascript:|mailto:)/i.test(action)){const path=normalizePreviewPath(action);if(!previewFiles.has(path))previewFiles.set(path,{label:'نموذج',href:action})}
-    });
-  }catch(e){}
-  renderPreviewFiles($('#fileSearch').value||'');
 }
-function renderPreviewFiles(filter=''){
-  const box=$('#fileResults'),term=String(filter).toLowerCase().trim();
-  const items=[...previewFiles.entries()].filter(([path,item])=>(path+' '+item.label).toLowerCase().includes(term));
-  $('#fileCount').textContent=String(previewFiles.size);
-  box.innerHTML='';
-  if(!items.length){const empty=document.createElement('p');empty.className='n';empty.style.padding='10px';empty.textContent='لا توجد ملفات مطابقة.';box.appendChild(empty)}
-  items.forEach(([path,item])=>{
-    const b=document.createElement('button');b.type='button';b.setAttribute('aria-current',path===previewPath?'page':'false');
-    const name=document.createElement('span');name.textContent=item.label;
-    const small=document.createElement('small');small.textContent=path;
-    b.append(name,small);b.addEventListener('click',()=>openPreviewRoute(path));box.appendChild(b);
-  });
+function updatePreviewAddress(path){
+  const address=PREVIEW_ORIGIN+normalizePreviewPath(path);
+  $('#previewAddress').value=address;
+  $('#previewAddress').title=address;
 }
 function openPreviewRoute(value){
   const path=normalizePreviewPath(value);
-  previewPath=path;$('#currentPath').textContent=path;$('#currentPath').title=path;
-  $('#fileResults').hidden=true;$('#filesToggle').setAttribute('aria-expanded','false');
-  renderPreviewFiles($('#fileSearch').value||'');
-  const match=path.match(/\/([^/]+)\.html?$/i),id=path==='/index.html'?'index':(match&&match[1]);
+  previewPath=path;updatePreviewAddress(path);
+  const match=path.match(/\\/([^/]+)\\.html?$/i),id=path==='/index.html'?'index':(match&&match[1]);
   if(id){
     [pv,spv].forEach(frame=>{try{frame.contentWindow.postMessage({pbopen:id},'*')}catch(e){}});
     return;
   }
   toast('تعذّر تحديد المشهد داخل الصفحة الحالية.');
 }
-$('#filesToggle').addEventListener('click',()=>{
-  const box=$('#fileResults'),open=box.hidden;
-  box.hidden=!open;$('#filesToggle').setAttribute('aria-expanded',String(open));
-  if(open)renderPreviewFiles($('#fileSearch').value||'');
-});
-$('#fileSearch').addEventListener('input',e=>{
-  $('#fileResults').hidden=false;$('#filesToggle').setAttribute('aria-expanded','true');renderPreviewFiles(e.target.value);
-});
-$('#fileSearch').addEventListener('keydown',e=>{
-  if(e.key==='Enter'){const first=$('#fileResults button');if(first)first.click()}
-  if(e.key==='Escape'){$('#fileResults').hidden=true;$('#filesToggle').setAttribute('aria-expanded','false')}
-});
-document.addEventListener('click',e=>{
-  if(!e.target.closest('.local-files')&&!e.target.closest('#fileSearch')){$('#fileResults').hidden=true;$('#filesToggle').setAttribute('aria-expanded','false')}
-});
 function navigatePreview(raw){
   const value=String(raw||'').trim();
   if(!value)return;
   if(value.startsWith('#')){
-    const id=value.slice(1);previewPath=normalizePreviewPath('/'+id+'.html');
-    $('#currentPath').textContent=previewPath;$('#currentPath').title=previewPath;
-    renderPreviewFiles($('#fileSearch').value||'');return;
+    const id=value.slice(1);previewPath=normalizePreviewPath('/'+id+'.html');updatePreviewAddress(previewPath);return;
   }
   if(/^(https?:|mailto:|tel:)/i.test(value)){toast('الرابط الخارجي غير محمّل داخل خادم المعاينة المحلي.');return}
   openPreviewRoute(value);
 }
-
+$('#previewAddress').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){
+    e.preventDefault();
+    const value=e.currentTarget.value.trim();
+    if(!value)return;
+    try{
+      const url=new URL(value,PREVIEW_ORIGIN+'/');
+      if(url.origin!==PREVIEW_ORIGIN){toast('يمكن فتح مسارات المشروع المحلي فقط داخل هذه المعاينة.');updatePreviewAddress(previewPath);return}
+      openPreviewRoute(url.pathname);
+    }catch(error){toast('عنوان الصفحة غير صالح.');updatePreviewAddress(previewPath)}
+    e.currentTarget.blur();
+  }else if(e.key==='Escape'){updatePreviewAddress(previewPath);e.currentTarget.blur()}
+});
 [pv,spv].forEach(f=>f.addEventListener('load',()=>{
   if(f._exp){f._exp=false;return}
   /* In-frame hash/route navigation is intentional. Never reset the preview on load. */
