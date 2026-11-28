@@ -488,35 +488,42 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
-/* Compact step-by-step progress and inline preview skeleton for studio thinking */
-.studio .slog .thinking-studio{display:flex;flex-direction:column;align-self:stretch!important;flex:0 0 auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;position:relative;inset:auto;clear:both;margin:0;padding:13px 14px 12px;background:#111820;border:1px solid #303946;border-radius:15px;color:var(--tx);white-space:normal;overflow:visible}
-.studio .slog .thinking-studio .thinking-steps{display:flex;position:static;float:none;width:100%;min-width:0;box-sizing:border-box}
-.studio .thinking-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.studio .thinking-head .thinking-copy{gap:9px}
-.studio .thinking-steps{list-style:none;padding:8px 0 4px;margin:0;display:flex;flex-direction:column;gap:0}
-.studio .thinking-steps li{position:relative;display:flex;align-items:flex-start;gap:11px;min-height:43px;padding:4px 0 9px;color:#929aa5}
-.studio .thinking-steps li:not(:last-child):after{content:"";position:absolute;top:24px;right:10px;bottom:-1px;width:2px;background:linear-gradient(to bottom,#9aa5b1 0 0) no-repeat top/100% 0%;transition:background-size .35s ease}.studio .thinking-steps li.done:not(:last-child):after{background-size:100% 100%}
-.studio .step-state{position:relative;z-index:1;flex:none;width:21px;height:21px;border:2px solid #68727e;border-radius:50%;background:#111820}
-.studio .step-state:before{content:"";display:block;width:5px;height:9px;margin:3px 6px;border:solid #111820;border-width:0 2px 2px 0;transform:rotate(45deg)}
-.studio .thinking-steps li.done{color:#c6ccd3}
-.studio .thinking-steps li.done .step-state{background:#87939f;border-color:#87939f}
-.studio .thinking-steps li.active{color:var(--tx)}
-.studio .thinking-steps li.active .step-state{border-color:#d4d9df;box-shadow:0 0 0 3px #87939f22}
-.studio .thinking-steps li.active .step-state:before{width:7px;height:7px;margin:5px;border:0;border-radius:50%;background:#d4d9df;transform:none}
-.studio .step-copy{display:flex;flex-direction:column;gap:1px;min-width:0}
-.studio .step-copy b{font-size:.84rem;font-weight:500;line-height:1.5}
-.studio .step-copy small{font-size:.72rem;color:#7f8995;line-height:1.45}
-.studio .reply-preview-card{display:flex;align-items:center;gap:12px;width:min(100%,360px);margin:14px 0 2px;padding:10px 12px;border:1px solid #35404e;border-radius:13px;background:#151e2b;color:var(--tx);text-align:right;cursor:pointer}
-.studio .reply-preview-thumb{width:76px;height:54px;flex:none;padding:5px;border:1px solid #46515e;border-radius:7px;background:#202a37;display:grid;grid-template-rows:5px 1fr 8px;gap:4px;overflow:hidden}
-.studio .reply-preview-thumb>i{display:block;width:100%;height:4px;border-radius:4px;background:#56616e}
-.studio .reply-preview-thumb>div{display:grid;align-content:center;gap:3px}.studio .reply-preview-thumb>div b{display:block;width:85%;height:3px;border-radius:3px;background:#657181}.studio .reply-preview-thumb>div b:nth-child(2){width:65%}.studio .reply-preview-thumb>div b:nth-child(3){width:45%}
-.studio .reply-preview-thumb>em{display:none}
-.studio .reply-preview-thumb>small{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.studio .reply-preview-thumb>small i{border-radius:2px;background:#35404e}
-.studio .reply-preview-meta{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}.studio .reply-preview-meta>b{font-size:.86rem;font-weight:600}.studio .reply-preview-meta>small{font-size:.72rem;color:var(--mute)}
-.studio .reply-preview-arrow{font-size:1.2rem;color:var(--mute);padding-inline:4px}
-.studio .reply-preview-card:active{background:#202a37;border-color:#647181}
-.studio .studio-menu .studio-tabs{display:none!important}
-@media(max-width:600px){.studio .thinking-studio{padding:11px 12px}.studio .thinking-steps li{min-height:40px}}
+/* Fresh studio thinking status and expandable progress sheet */
+.studio .slog .studio-progress-status{align-self:flex-start;width:min(100%,390px);max-width:100%;margin:10px 0 14px;padding:11px 12px;border:1px solid #303946;border-radius:14px;background:#111820;color:var(--tx);display:flex;flex-direction:column;gap:9px;cursor:pointer;text-align:right}
+.studio-progress-top{display:flex;align-items:center;gap:8px;font-size:.88rem;font-weight:600}
+.studio-progress-top:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#aeb7c2;box-shadow:0 0 0 3px #aeb7c21c;animation:progressBlink 1.2s ease-in-out infinite}
+@keyframes progressBlink{50%{opacity:.35}}
+.studio-progress-skeleton{height:58px;padding:8px;border-radius:9px;background:#202630;border:1px solid #303946;display:grid;grid-template-columns:1fr 62px;gap:9px;align-items:center;overflow:hidden}
+.studio-progress-skeleton .sp-lines{display:grid;gap:6px}.studio-progress-skeleton i{display:block;height:6px;border-radius:6px;background:#35404e;animation:previewSkeletonPulse 1.55s ease-in-out infinite}
+.studio-progress-skeleton .sp-lines i:first-child{width:94%;height:8px}.studio-progress-skeleton .sp-lines i:nth-child(2){width:75%}.studio-progress-skeleton .sp-lines i:nth-child(3){width:48%}
+.studio-progress-skeleton .sp-art{height:40px;border-radius:7px;background:#35404e;animation:previewSkeletonPulse 1.55s ease-in-out infinite}
+.studio-progress-status .progress-hint{font-size:.7rem;color:var(--mute);font-weight:400}
+.studio .slog .studio-preview-result{align-self:flex-start;display:flex;align-items:center;gap:10px;width:min(100%,310px);margin:9px 0 14px;padding:8px 10px;border:1px solid #35404e;border-radius:12px;background:#151e2b;color:var(--tx);text-align:right;cursor:pointer}
+.studio-preview-result .mini-page{width:65px;height:46px;flex:none;padding:4px;border:1px solid #46515e;border-radius:6px;background:#202a37;display:grid;grid-template-rows:5px 1fr 7px;gap:3px;overflow:hidden}
+.studio-preview-result .mini-page>i{height:4px;border-radius:3px;background:#657181}
+.studio-preview-result .mini-page>div{display:grid;gap:3px;align-content:center}.studio-preview-result .mini-page b{height:3px;width:90%;border-radius:3px;background:#56616e}.studio-preview-result .mini-page b:nth-child(2){width:68%}.studio-preview-result .mini-page b:nth-child(3){width:45%}
+.studio-preview-result .mini-page small{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}.studio-preview-result .mini-page small i{background:#35404e;border-radius:2px}
+.studio-preview-result .preview-result-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}.studio-preview-result strong{font-size:.82rem}.studio-preview-result small{font-size:.68rem;color:var(--mute)}
+#studioThinkingDialog{position:fixed;inset:auto 0 0;margin:0 auto;width:100%;max-width:620px;max-height:min(82dvh,760px);padding:24px 22px calc(22px + env(safe-area-inset-bottom,0px));border:1px solid #303946;border-bottom:0;border-radius:22px 22px 0 0;background:#0d131b;color:#e6e9ed;overflow:auto;overscroll-behavior:contain}
+#studioThinkingDialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(3px)}
+#studioThinkingDialog[open]{animation:studioSheetRise .28s cubic-bezier(.2,.75,.25,1)}
+@keyframes studioSheetRise{from{transform:translateY(100%);opacity:.65}to{transform:translateY(0);opacity:1}}
+.studio-sheet-handle{width:42px;height:4px;border-radius:5px;background:#56616e;margin:-10px auto 17px}
+.studio-sheet-title{font-size:1.05rem;font-weight:650;text-align:center;margin:0 0 18px}
+.studio-sheet-steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.studio-sheet-steps li{position:relative;display:flex;gap:13px;min-height:65px;padding:0 0 15px;color:#87919d}
+.studio-sheet-steps li:not(:last-child):after{content:"";position:absolute;right:12px;top:27px;bottom:0;width:2px;background:#303946;transform-origin:top;transform:scaleY(0);transition:transform .55s ease}
+.studio-sheet-steps li.done:not(:last-child):after{background:#aab4c0;transform:scaleY(1)}
+.studio-sheet-steps .step-circle{z-index:1;width:25px;height:25px;flex:none;border:2px solid #687482;border-radius:50%;background:#0d131b;display:grid;place-items:center;transition:background .25s,border-color .25s}
+.studio-sheet-steps li.active .step-circle{border-color:#c5cdd6;box-shadow:0 0 0 4px #aab4c01c}
+.studio-sheet-steps li.done .step-circle{background:#aab4c0;border-color:#aab4c0}
+.studio-sheet-steps li.done .step-circle:after{content:"";width:6px;height:10px;border:solid #0d131b;border-width:0 2px 2px 0;transform:rotate(45deg);margin-top:-3px}
+.studio-sheet-steps .step-text{display:flex;flex-direction:column;gap:3px;padding-top:1px}
+.studio-sheet-steps strong{font-size:.92rem;font-weight:550;color:inherit}
+.studio-sheet-steps small{font-size:.76rem;color:#7f8995;line-height:1.5}
+.studio-sheet-steps li.active strong,.studio-sheet-steps li.done strong{color:#e3e7eb}
+.studio-sheet-close{display:block;width:100%;margin-top:7px;padding:11px;border:1px solid #39434f;border-radius:11px;background:#171f29;color:#e6e9ed;font:inherit}
+@media(min-width:700px){#studioThinkingDialog{bottom:18px;border:1px solid #303946;border-radius:22px}}
 /* Studio conversation layout copied from chat page */
 .studio .studio-chat-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow:hidden}
 .studio .studio-chat-layout .clog{flex:1;min-height:0;max-height:none;height:auto;padding:18px 2px;overflow-y:auto;overscroll-behavior:contain}
@@ -823,6 +830,18 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
     <div class="feedback-actions"><button type="button" class="btn" id="feedbackCancel">إلغاء</button><button type="submit" class="btn main" id="feedbackSend">إرسال الملاحظة</button></div>
   </form>
 </dialog>
+<dialog id="studioThinkingDialog" aria-labelledby="studioThinkingTitle">
+  <div class="studio-sheet-handle" aria-hidden="true"></div>
+  <h3 class="studio-sheet-title" id="studioThinkingTitle">خطوات تنفيذ التعديل</h3>
+  <ol class="studio-sheet-steps" id="studioSheetSteps">
+    <li data-step="0"><span class="step-circle"></span><span class="step-text"><strong>تحليل طلب التعديل</strong><small>فهم المطلوب وتحديد نطاق التعديل</small></span></li>
+    <li data-step="1"><span class="step-circle"></span><span class="step-text"><strong>فحص الصفحة الحالية</strong><small>قراءة العناصر التي تحتاج إلى تغيير</small></span></li>
+    <li data-step="2"><span class="step-circle"></span><span class="step-text"><strong>تنفيذ التغييرات</strong><small>تطبيق التعديل على النسخة الحالية</small></span></li>
+    <li data-step="3"><span class="step-circle"></span><span class="step-text"><strong>مراجعة النتيجة</strong><small>التحقق من تناسق العناصر</small></span></li>
+    <li data-step="4"><span class="step-circle"></span><span class="step-text"><strong>تجهيز المعاينة</strong><small>تجهيز النسخة المحدّثة للعرض</small></span></li>
+  </ol>
+  <button type="button" class="studio-sheet-close" id="studioSheetClose">إغلاق</button>
+</dialog>
 
 <dialog id="edlg"><h2>سجل الفحص والأخطاء</h2><p class="n">نتائج التحليل الثابت وأخطاء تشغيل المعاينة. لا تُعد التحذيرات أخطاء مؤكدة.</p><div class="row"><button class="btn main" id="runAnalysis" type="button">تحليل الكود الآن</button></div><div class="analysis-summary" id="analysisSummary"></div><div class="wl" id="el"></div><div class="row"><button class="btn" id="eclose" type="button">إغلاق</button></div></dialog>
 
@@ -1075,33 +1094,42 @@ function bubble(cls,text,ok,entry,animate=false){
   if(cls==='a'){addThinkingDuration(d,entry);if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
 }
-const thinkingPhrases={studio:['يفهم المطلوب','يراجع الصفحة الحالية','يحدد الأجزاء المتأثرة','ينفذ التعديل','يراجع تناسق الصفحة','يجهز النسخة الجديدة'],chat:['يحلل سؤالك','يرتب المعلومات','يراجع التفاصيل','يبني الإجابة','يصوغ الرد النهائي']};
-function setThinkingIndicator(element,startedAt,kind='chat'){
-  element.classList.add('thinking');element.setAttribute('role','status');element.setAttribute('aria-live','polite');
-  if(kind!=='studio'){element.innerHTML='<span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label"></b><span class="thinking-clock" data-start="'+startedAt+'" data-kind="'+kind+'">0 ث</span></span>';return}
-  const steps=['تحليل طلب التعديل','فحص الصفحة الحالية','تنفيذ التغييرات','مراجعة النتيجة','تجهيز المعاينة'];
-  element.innerHTML='<div class="thinking-head"><b class="thinking-label">خطوات تنفيذ التعديل</b><span class="thinking-clock" data-start="'+startedAt+'" data-kind="studio">0 ث</span></div><ol class="thinking-steps">'+steps.map((x,i)=>'<li data-step="'+i+'"><span class="step-state" aria-hidden="true"></span><span class="step-copy"><b>'+x+'</b><small>'+(i===0?'فهم المطلوب وتحديد نطاق التعديل':i===1?'قراءة عناصر الصفحة المتأثرة':i===2?'تطبيق التعديل على النسخة الحالية':i===3?'التحقق من اتساق العناصر':'تجهيز النسخة المحدّثة للعرض')+'</small></span></li>').join('')+'</ol>';
+const thinkingPhrases={chat:['يحلل سؤالك','يرتب المعلومات','يراجع التفاصيل','يبني الإجابة','يصوغ الرد النهائي']};
+let studioProgressStarted=0,studioProgressTimer=0,studioProgressDone=false;
+function paintStudioSteps(forceDone=false){
+  const elapsed=Math.max(0,Date.now()-studioProgressStarted),active=forceDone?5:Math.min(4,Math.floor(elapsed/2000));
+  document.querySelectorAll('#studioSheetSteps li').forEach((li,i)=>{li.classList.toggle('done',forceDone||i<active);li.classList.toggle('active',!forceDone&&i===active)});
 }
-function appendThinking(container,label,startedAt,kind='chat'){const d=document.createElement('div');d.className='b a thinking'+(kind==='studio'?' thinking-studio':'');setThinkingIndicator(d,startedAt,kind);if(label&&kind!=='studio')d.querySelector('.thinking-label').textContent=label;container.appendChild(d);chatFollow(container);return d;}
-setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';if(c.dataset.kind==='studio'){const step=Math.min(4,Math.floor(elapsed/2000));const card=c.closest('.thinking');card?.querySelectorAll('.thinking-steps li').forEach((li,i)=>{li.classList.toggle('done',i<step);li.classList.toggle('active',i===step)});const label=card?.querySelector('.thinking-label');if(label)label.textContent=['تحليل طلبك','فحص الصفحة','تنفيذ التعديل','مراجعة التغييرات','تجهيز المعاينة'][step]+'…';}else{const labels=thinkingPhrases[c.dataset.kind]||thinkingPhrases.chat;const label=c.parentElement.querySelector('.thinking-label');const next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;}})},350);
+function startStudioProgress(){
+  studioProgressStarted=Date.now();studioProgressDone=false;paintStudioSteps();
+  clearInterval(studioProgressTimer);studioProgressTimer=setInterval(()=>paintStudioSteps(),120);
+}
+function finishStudioProgress(){studioProgressDone=true;clearInterval(studioProgressTimer);paintStudioSteps(true)}
+function appendStudioProgress(container){
+  const status=document.createElement('button');status.type='button';status.className='studio-progress-status';status.setAttribute('aria-label','عرض خطوات التفكير');
+  status.innerHTML='<span class="studio-progress-top">يتم التفكير...</span><span class="studio-progress-skeleton" aria-hidden="true"><span class="sp-lines"><i></i><i></i><i></i></span><i class="sp-art"></i></span><span class="progress-hint">اضغط لعرض خطوات التنفيذ</span>';
+  status.addEventListener('click',()=>{paintStudioSteps(studioProgressDone);$('#studioThinkingDialog').showModal()});
+  container.appendChild(status);chatFollow(container);
+}
+setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start][data-kind="chat"]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';const labels=thinkingPhrases.chat,label=c.parentElement.querySelector('.thinking-label'),next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;})},350);
 function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;const seconds=Math.max(0,Math.round(entry.thinkingDurationMs/1000)),minutes=Math.floor(seconds/60),rest=seconds%60;const note=document.createElement('div');note.className='thinking-duration';note.textContent='استغرق التفكير '+(minutes?minutes+'m '+rest+'s':seconds+'s')+' (وقت مقدّر)';element.appendChild(note);}
 function renderChat(animateLast=false){
   slog.innerHTML='';
   if(chatLog.length)chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
   else slog.innerHTML='<div class="hint"><p>اطلب أي تعديل على صفحتك، أو اسأل عنها.</p><div class="chips"><button type="button" class="chip">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="chip">أضف قسماً لآراء العملاء</button><button type="button" class="chip">اشرح لي أقسام الصفحة</button></div></div>';
-  if(sbusy)appendThinking(slog,'يفهم المطلوب...',studioThinkingStarted||Date.now(),'studio');
+  if(sbusy)appendStudioProgress(slog);
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
-  sbusy=true;studioThinkingStarted=Date.now();$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
+  sbusy=true;studioThinkingStarted=Date.now();startStudioProgress();$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
+  if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   const r=await callApi(prompt,()=>{},'studio');
-  const duration=Date.now()-studioThinkingStarted;
+  const duration=Date.now()-studioThinkingStarted;finishStudioProgress();
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
-  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
+  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
@@ -1406,9 +1434,9 @@ function messageActions(d,store,entry){
   const icons=[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']];
   icons.forEach(([action,label,path])=>{const b=document.createElement('button');b.type='button';b.dataset.action=action;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24">'+path+'</svg>';if(action!=='copy'&&entry.feedback?.type===(action==='like'?'like':'dislike'))b.setAttribute('aria-pressed','true');bar.appendChild(b)});
   d.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}openFeedback(store,entry,b.dataset.action)});
-  if(store===chatLog&&isLatestStudioReply(entry)){
-    const card=document.createElement('button');card.type='button';card.className='reply-preview-card';card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
-    card.innerHTML='<span class="reply-preview-thumb" aria-hidden="true"><i></i><div><b></b><b></b><b></b></div><em></em><small><i></i><i></i><i></i></small></span><span class="reply-preview-meta"><b>معاينة الصفحة</b><small>اضغط لفتح النسخة المحدّثة</small></span><span class="reply-preview-arrow" aria-hidden="true">←</span>';
+  if(store===chatLog&&isLatestStudioReply(entry)&&entry.previewReady){
+    const card=document.createElement('button');card.type='button';card.className='studio-preview-result';card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
+    card.innerHTML='<span class="mini-page" aria-hidden="true"><i></i><div><b></b><b></b><b></b></div><small><i></i><i></i><i></i></small></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>اضغط لفتح النسخة المحدّثة</small></span>';
     card.addEventListener('click',openStudioPreview);d.appendChild(card);
   }
   return d;
@@ -1440,6 +1468,7 @@ async function csend(text){
   const duration=Date.now()-chatThinkingStarted;gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration});cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
+$('#studioSheetClose').onclick=()=>$('#studioThinkingDialog').close();
 $('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;entry.feedback={type:action,note:$('#feedbackNote').value.trim(),at:new Date().toISOString()};gsave();save();try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note:entry.feedback.note,message:entry.t.slice(0,500),at:entry.feedback.at,source:store===gchat?'chat':'studio'});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
 
