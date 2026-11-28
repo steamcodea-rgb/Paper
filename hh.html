@@ -809,7 +809,7 @@ function analyzeCurrentCode(){
   });
   const cssBlocks=[...doc.querySelectorAll('style')].map(x=>x.textContent||'');
   cssBlocks.forEach((css,index)=>{
-    const re/\{([^{}]*)\}/g;let match;
+    const re=/\{([^{}]*)\}/g;let match;
     while((match=re.exec(css))){
       const body=match[1],base=match.index+match[0].indexOf('{')+1;
       body.split(';').forEach(decl=>{
