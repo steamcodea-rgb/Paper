@@ -522,7 +522,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .thinking-copy{display:flex;align-items:center;gap:8px;min-width:0}
 .thinking-label{font-size:.88rem;line-height:1.5;font-weight:500;color:var(--tx)}
 .thinking-caption,.thinking-wave,.thinking-orb{display:none!important}
-.thinking-clock{margin-inline-start:2px;color:var(--mute);font-size:.75rem;font-variant-numeric:tabular-nums}
+.thinking-clock{margin-inline-start:2px;color:var(--mute);font-size:.75rem;font-variant-numeric:tabular-nums}.thinking-duration{margin-top:9px;color:var(--mute);font-size:.72rem;line-height:1.5;opacity:.82}
 @keyframes thinkingFade{0%,100%{opacity:.35}50%{opacity:1}}
 /* Neutral gray skeleton for first page generation */
 #load.load{background:var(--bg2);border:1px solid var(--line);border-radius:14px;color:var(--mute);text-align:start}
@@ -542,26 +542,22 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 #load .sk-art{border:0!important;border-radius:9px}
 #load .sk-cards i{height:48px;border:0!important;border-radius:8px}
 @keyframes skeletonFade{0%,100%{opacity:.42}50%{opacity:.85}}
-/* Keep the previous preview covered until the replacement iframe finishes loading */
-.studio .sframe{position:relative}
-.studio .preview-skeleton{display:none;position:absolute;inset:0;z-index:5;box-sizing:border-box;padding:22px;background:#e3e4e6;overflow:hidden}
-.studio.preview-loading .preview-skeleton{display:flex;flex-direction:column;gap:28px}
-.preview-skeleton-top{height:42px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #c7c9cd;padding-bottom:12px}
-.preview-skeleton-top i{width:44px;height:9px;border-radius:8px;background:#b9bcc1;animation:skeletonFade 1.5s ease-in-out infinite}
-.preview-skeleton-top i:last-child{margin-inline-start:auto;width:90px}
-.preview-skeleton-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:20px;align-items:center;min-height:180px}
-.preview-skeleton-lines{display:grid;gap:13px}
-.preview-skeleton-lines i{height:11px;border-radius:8px;background:#bfc2c7;animation:skeletonFade 1.5s ease-in-out infinite}
-.preview-skeleton-lines i:first-child{height:20px;width:76%}
-.preview-skeleton-lines i:nth-child(2){width:96%}
-.preview-skeleton-lines i:nth-child(3){width:83%}
-.preview-skeleton-lines i:last-child{height:34px;width:42%;margin-top:12px}
-.preview-skeleton-art{height:150px;border-radius:12px;background:#c5c7cb;animation:skeletonFade 1.5s ease-in-out infinite}
-.preview-skeleton-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.preview-skeleton-cards i{height:100px;border-radius:10px;background:#c5c7cb;animation:skeletonFade 1.5s ease-in-out infinite}
-@media(max-width:600px){.studio .preview-skeleton{padding:14px;gap:20px}.preview-skeleton-hero{min-height:130px;gap:12px}.preview-skeleton-art{height:110px}.preview-skeleton-cards{gap:8px}.preview-skeleton-cards i{height:76px}}
-@media(prefers-reduced-motion:reduce){.thinking-mark,#load .ai-orbit:before,#load .sk-nav i,#load .sk-nav span,#load .sk-lines i,#load .sk-art,#load .sk-cards i,.preview-skeleton i,.preview-skeleton-art{animation:none!important}}
-
+/* One shared monochrome skeleton for both preview windows */
+#frame,.studio .sframe{position:relative}
+#frame .preview-skeleton,.studio .preview-skeleton{display:none;position:absolute;inset:0;z-index:8;box-sizing:border-box;padding:clamp(14px,2.5vw,24px);background:#202630;overflow:hidden;pointer-events:none}
+#frame.preview-loading .preview-skeleton,.studio.preview-loading .preview-skeleton{display:flex;flex-direction:column;gap:clamp(18px,3vw,28px)}
+.preview-skeleton-top{height:42px;flex:none;display:flex;align-items:center;gap:10px;border-bottom:1px solid #303946;padding-bottom:12px}
+.preview-skeleton i{display:block;background:#35404e;border-radius:8px;animation:previewSkeletonPulse 1.55s ease-in-out infinite}
+.preview-skeleton-top i{width:44px;height:9px}.preview-skeleton-top i:last-child{margin-inline-start:auto;width:90px}
+.preview-skeleton-hero{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(12px,2vw,20px);align-items:center;min-height:clamp(125px,22vw,180px)}
+.preview-skeleton-lines{display:grid;gap:13px}.preview-skeleton-lines i{height:11px}
+.preview-skeleton-lines i:first-child{height:20px;width:76%}.preview-skeleton-lines i:nth-child(2){width:96%}.preview-skeleton-lines i:nth-child(3){width:83%}.preview-skeleton-lines i:last-child{height:34px;width:42%;margin-top:10px}
+.preview-skeleton-art{height:clamp(100px,18vw,150px);border-radius:13px}
+.preview-skeleton-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.preview-skeleton-cards i{height:clamp(62px,12vw,100px);border-radius:11px}
+@keyframes previewSkeletonPulse{0%,100%{opacity:.48}50%{opacity:.9}}
+#frame.preview-loading #stage iframe,.studio.preview-loading .sframe>iframe{visibility:hidden}
+@media(max-width:600px){.preview-skeleton-top{height:34px}.preview-skeleton-hero{gap:10px;min-height:118px}.preview-skeleton-lines{gap:10px}.preview-skeleton-lines i:first-child{height:16px}.preview-skeleton-lines i:last-child{height:27px}.preview-skeleton-cards{gap:8px}}
+@media(prefers-reduced-motion:reduce){.preview-skeleton i{animation:none!important;opacity:.7}}
 </style>
 <style>
 /* Browser-style local preview address bar */
@@ -796,7 +792,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       <span class="address-hint">معاينة</span>
     </div>
   </div>
-  <div class="frame" id="frame"><div class="builder-preview-skeleton" aria-hidden="true"><div class="bps-top"><i></i><i></i><i></i></div><div class="bps-hero"><div class="bps-lines"><i></i><i></i><i></i><i></i></div><i class="bps-art"></i></div><div class="bps-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
   <pre id="code"></pre>
 </section>
 
@@ -929,7 +925,7 @@ function tab(n){
   $('#frame').style.display=p?'flex':'none';$('#pbar').style.display=p?'flex':'none';if(p)fit();$('#applyBtn').hidden=p;code.style.display=p?'none':'block';
 }
 
-pv.addEventListener('load',()=>{if($('#res').classList.contains('on'))$('#frame').classList.remove('preview-loading')});
+pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||sbusy)pv._loadedWhileBusy=true;else $('#frame').classList.remove('preview-loading')}});
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 function squeeze(h){return h.replace(/<!-{2}[\s\S]*?-{2}>/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n').replace(/^[ \t]+/gm,'')}
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
@@ -1073,20 +1069,19 @@ function bubble(cls,text,ok,entry,animate=false){
     if(animate&&cls==='a')revealReply(content,text,slog).then(()=>messageActions(d,chatLog,entry));else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
-  if(cls==='a'&&!animate)messageActions(d,chatLog,entry);
+  if(cls==='a'){addThinkingDuration(d,entry);if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
 }
-function setThinkingIndicator(element,startedAt){
-  element.classList.add('thinking');element.setAttribute('role','status');element.setAttribute('aria-live','polite');
-  element.innerHTML='<span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label">يفكر...</b><span class="thinking-clock" data-start="'+startedAt+'">0 ث</span></span>';
-}
-function appendThinking(container,label,startedAt){const d=document.createElement('div');d.className='b a thinking';setThinkingIndicator(d,startedAt);if(label)d.querySelector('.thinking-label').textContent=label;container.appendChild(d);chatFollow(container);return d;}
-setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{c.textContent=Math.floor((Date.now()-(Number(c.dataset.start)||Date.now()))/1000)+' ث'})},500);
+const thinkingPhrases={studio:['يفهم المطلوب','يراجع الصفحة الحالية','يحدد الأجزاء المتأثرة','ينفذ التعديل','يراجع تناسق الصفحة','يجهز النسخة الجديدة'],chat:['يحلل سؤالك','يرتب المعلومات','يراجع التفاصيل','يبني الإجابة','يصوغ الرد النهائي']};
+function setThinkingIndicator(element,startedAt,kind='chat'){element.classList.add('thinking');element.setAttribute('role','status');element.setAttribute('aria-live','polite');element.innerHTML='<span class="thinking-copy"><i class="thinking-mark" aria-hidden="true"></i><b class="thinking-label"></b><span class="thinking-clock" data-start="'+startedAt+'" data-kind="'+kind+'">0 ث</span></span>';}
+function appendThinking(container,label,startedAt,kind='chat'){const d=document.createElement('div');d.className='b a thinking';setThinkingIndicator(d,startedAt,kind);if(label)d.querySelector('.thinking-label').textContent=label;container.appendChild(d);chatFollow(container);return d;}
+setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';const labels=thinkingPhrases[c.dataset.kind]||thinkingPhrases.chat;const label=c.parentElement.querySelector('.thinking-label');const next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;})},350);
+function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;const seconds=Math.max(0,Math.round(entry.thinkingDurationMs/1000)),minutes=Math.floor(seconds/60),rest=seconds%60;const note=document.createElement('div');note.className='thinking-duration';note.textContent='استغرق التفكير '+(minutes?minutes+'m '+rest+'s':seconds+'s')+' (وقت مقدّر)';element.appendChild(note);}
 function renderChat(animateLast=false){
   slog.innerHTML='';
   if(chatLog.length)chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
   else slog.innerHTML='<div class="hint"><p>اطلب أي تعديل على صفحتك، أو اسأل عنها.</p><div class="chips"><button type="button" class="chip">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="chip">أضف قسماً لآراء العملاء</button><button type="button" class="chip">اشرح لي أقسام الصفحة</button></div></div>';
-  if(sbusy)appendThinking(slog,'يفكر في تعديل الصفحة...',studioThinkingStarted||Date.now());
+  if(sbusy)appendThinking(slog,'يفهم المطلوب...',studioThinkingStarted||Date.now(),'studio');
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
@@ -1096,15 +1091,12 @@ async function sendChat(text){
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   const r=await callApi(prompt,()=>{},'studio');
-  if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1});
-  else{
-    const pr=parseReply(r.text);
-    if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1});}
-    else chatLog.push({r:'a',t:pr.say||'...'});
-  }
+  const duration=Date.now()-studioThinkingStarted;
+  if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
+  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
-  sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;
+  sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
 let studioThinkingStarted=0;
@@ -1236,7 +1228,7 @@ let lastPrompt='';
 const esc2=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
 async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build'){fit();if(busy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
+let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build'){fit();if(busy||sbusy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view(b.dataset.v);history.replaceState(null,'',b.dataset.v==='build'?location.pathname+location.search:'#'+b.dataset.v)};
 $('#chatExit').onclick=()=>{const target=chatReturnView==='chat'?'build':chatReturnView;view(target);history.replaceState(null,'',target==='build'?location.pathname+location.search:'#'+target)};
 function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
@@ -1418,20 +1410,19 @@ function cbub(role,text,err,entry,animate=false){
   const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
   if(role==='a'&&!err){const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
   else d.textContent=text;
-  if(role==='a'&&!err&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
+  if(role==='a'&&!err){addThinkingDuration(d,entry);if(!animate)messageActions(d,gchat,entry);}clog.appendChild(d);chatFollow(clog);return d;
 }
 function crender(animateLast=false){
   clog.innerHTML='';
   if(gchat.length)gchat.forEach((m,i)=>cbub(m.r,m.t,m.e,m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
   else clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';
-  if(cbusy)appendThinking(clog,'يفكر في إجابتك...',chatThinkingStarted||Date.now());
+  if(cbusy)appendThinking(clog,'يحلل سؤالك...',chatThinkingStarted||Date.now(),'chat');
 }
 let chatThinkingStarted=0;
 async function csend(text){
-  text=text.trim();if(!text||cbusy)return;cbusy=true;chatThinkingStarted=Date.now();$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
-  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
+  text=text.trim();if(!text||cbusy)return;cbusy=true;chatThinkingStarted=Date.now();$('#cgo').disabled=true;cq.value='';cq.style.height='auto';gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
   const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat');
-  gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
+  const duration=Date.now()-chatThinkingStarted;gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration});cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
 $('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;entry.feedback={type:action,note:$('#feedbackNote').value.trim(),at:new Date().toISOString()};gsave();save();try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note:entry.feedback.note,message:entry.t.slice(0,500),at:entry.feedback.at,source:store===gchat?'chat':'studio'});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
