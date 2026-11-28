@@ -958,7 +958,9 @@ async function build(text){
   text=text.trim(); if(!text||busy) return;
   if(wrap(text,html).length>29900){setMsg(TOO_BIG,true);return}
   busy=true;go.disabled=true;setMsg('');
-  $('#load').classList.add('on');$('#brief').hidden=true;
+  if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
+  else $('#load').classList.add('on');
+  $('#brief').hidden=true;
   const t0=Date.now(),PH=['يكتب الأقسام','يضبط الألوان والخطوط','يضيف التفاعلات','يضيف اللمسات الأخيرة'];let stage='plan',tb=0,brief='';
   $('#lp').textContent=(!html&&pref.plan!=='0')?'يخطّط وَرَّاق للصفحة':'يكتب وَرَّاق صفحتك';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث';if(stage==='build')$('#lp').textContent=PH[Math.min(PH.length-1,Math.floor((Date.now()-tb)/9000))]},1000);
@@ -971,7 +973,7 @@ async function build(text){
   if(prompt.length>29900) prompt=wrap(text,html,'');
   const r=await callApi(prompt,m=>setMsg(m));
   clearInterval(tick);$('#lt').textContent='';
-  if(!r.ok) setMsg(r.msg,true);
+  if(!r.ok){setMsg(r.msg,true);$('#frame').classList.remove('preview-loading')}
   else{
     let pr=parseReply(r.text);
     if(!pr.html){
@@ -1234,7 +1236,7 @@ let lastPrompt='';
 const esc2=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
 async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build')fit();if(v==='chat')crender()}
+let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build'){fit();if(busy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view(b.dataset.v);history.replaceState(null,'',b.dataset.v==='build'?location.pathname+location.search:'#'+b.dataset.v)};
 $('#chatExit').onclick=()=>{const target=chatReturnView==='chat'?'build':chatReturnView;view(target);history.replaceState(null,'',target==='build'?location.pathname+location.search:'#'+target)};
 function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
