@@ -663,16 +663,16 @@ function chatFollow(scroller,force=false){
   if(state.follow)scroller.scrollTop=scroller.scrollHeight;
 }
 function revealReply(content,text,scroller){
-  const lines=String(text).split('\\n'),parts=[];
+  const lines=String(text).split('\n'),parts=[];
   lines.forEach((line,index)=>{
-    const words=line.match(/\\S+\\s*/g)||[''];
+    const words=line.match(/\S+\s*/g)||[''];
     for(let i=0;i<words.length;i+=12)parts.push({text:words.slice(i,i+12).join(''),breakAfter:false});
     if(index<lines.length-1)parts.push({text:'',breakAfter:true});
   });
   let index=0;
   const next=()=>{
     if(index>=parts.length){content.innerHTML=md(text);chatFollow(scroller);return;}
-    const part=parts[index++],span=document.createElement('span');span.className='reply-fragment';span.textContent=part.text+(part.breakAfter?'\\n':'');content.appendChild(span);chatFollow(scroller);
+    const part=parts[index++],span=document.createElement('span');span.className='reply-fragment';span.textContent=part.text+(part.breakAfter?'\n':'');content.appendChild(span);chatFollow(scroller);
     setTimeout(next,part.breakAfter?45:95);
   };
   next();
