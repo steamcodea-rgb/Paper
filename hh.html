@@ -730,7 +730,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       </div></details>
     </div>
   </div>
-  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form></div><div class="studio-preview-view" id="studioPreviewView" hidden><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
+  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form></div><div class="studio-preview-view" id="studioPreviewView"><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
 </section>
 
 <div id="toast" popover="manual" role="status"></div>
@@ -1032,7 +1032,7 @@ document.querySelectorAll('.device-submenu [data-size]').forEach(b=>b.onclick=()
 if('ResizeObserver' in window)new ResizeObserver(fitStudioDevice).observe($('#sfr').parentElement);
 window.addEventListener('resize',fitStudioDevice);
 $('#p1').onclick=()=>setStudioPane('chat');
-$('#p2').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')};
+$('#p2').onclick=()=>{studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')};
 document.addEventListener('click',e=>{if(!e.target.closest('#studioMenu'))closeStudioMenu()});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
 sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
