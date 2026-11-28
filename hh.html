@@ -1012,103 +1012,85 @@ pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 function squeeze(h){return h.replace(/<!-{2}[\s\S]*?-{2}>/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n').replace(/^[ \t]+/gm,'')}
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
-async function readNvidiaStream(response,onStage){
-  if(!response.body || !response.body.getReader){
+async function readNvidiaStream(response,onStage,onDelta){
+  let answer='',firstToken=false;
+  const emitPiece=piece=>{
+    if(typeof piece!=='string'||!piece)return;
+    answer+=piece;
+    if(!firstToken){firstToken=true;if(onStage)onStage('first_token')}
+    if(onStage)onStage('streaming');
+    if(onDelta)onDelta(piece,answer);
+  };
+  if(!response.body||!response.body.getReader){
     const data=await response.json().catch(()=>({}));
     const content=data?.choices?.[0]?.message?.content;
-    return Array.isArray(content)?content.map(x=>typeof x==='string'?x:x?.text||'').join(''):(typeof content==='string'?content:'');
+    const text=Array.isArray(content)?content.map(x=>typeof x==='string'?x:x?.text||'').join(''):(typeof content==='string'?content:'');
+    emitPiece(text);if(onStage)onStage('completed');return answer;
   }
-  const reader=response.body.getReader();
-  const decoder=new TextDecoder();
-  let buffer='',answer='';
-  while(true){
-    const {value,done}=await reader.read();
-    if(done) break;
-    buffer+=decoder.decode(value,{stream:true});
-    const lines=buffer.split(/\r?\n/);
-    buffer=lines.pop()||'';
-    for(const line of lines){
-      if(!line.startsWith('data:')) continue;
-      const raw=line.slice(5).trim();
-      if(!raw||raw==='[DONE]') continue;
-      let item;
-      try{item=JSON.parse(raw)}catch(e){continue}
-      if(item?.error){
-        const detail=item.error.message||item.error;
-        throw new Error(typeof detail==='string'?detail:'NVIDIA stream error');
-      }
-      const delta=item?.choices?.[0]?.delta;
-      const piece=typeof delta?.content==='string'?delta.content:
-        Array.isArray(delta?.content)?delta.content.map(x=>typeof x==='string'?x:x?.text||'').join(''):'';
-      if(piece) answer+=piece;
+  const reader=response.body.getReader(),decoder=new TextDecoder();
+  let buffer='',dataLines=[];
+  const emitEvent=()=>{
+    if(!dataLines.length)return;
+    const raw=dataLines.join('\n').trim();dataLines=[];
+    if(!raw||raw==='[DONE]')return;
+    let item;try{item=JSON.parse(raw)}catch(e){return}
+    if(item?.error){const detail=item.error.message||item.error;throw new Error(typeof detail==='string'?detail:'NVIDIA stream error')}
+    const delta=item?.choices?.[0]?.delta;
+    const piece=typeof delta?.content==='string'?delta.content:Array.isArray(delta?.content)?delta.content.map(x=>typeof x==='string'?x:x?.text||'').join(''):'';
+    emitPiece(piece);
+  };
+  const processLine=line=>{if(line===''){emitEvent();return}if(line.startsWith('data:'))dataLines.push(line.slice(5).replace(/^ /,''))};
+  try{
+    while(true){
+      const {value,done}=await reader.read();if(done)break;
+      buffer+=decoder.decode(value,{stream:true});
+      const lines=buffer.split(/\r?\n/);buffer=lines.pop()||'';
+      for(const line of lines)processLine(line);
     }
-    if(onStage) onStage('received');
-  }
-  if(buffer.startsWith('data:')){
-    const raw=buffer.slice(5).trim();
-    if(raw&&raw!=='[DONE]'){
-      try{
-        const item=JSON.parse(raw);
-        const piece=item?.choices?.[0]?.delta?.content;
-        if(typeof piece==='string') answer+=piece;
-      }catch(e){}
-    }
-  }
+    buffer+=decoder.decode();if(buffer)processLine(buffer);emitEvent();
+  }finally{reader.releaseLock()}
+  if(onStage)onStage('completed');
   return answer;
 }
-async function callApi(prompt,onRetry,key,onStage){
-  lastPrompt=prompt;
-  const useS=key?sess[key]:null;
+async function callApi(prompt,onRetry,key,onStage,onDelta){
+  lastPrompt=prompt;const useS=key?sess[key]:null;
   for(let attempt=0;attempt<2;attempt++){
     try{
-      if(onStage) onStage('sending');
-      const response=await fetch(CHAT_API_URL,{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},
-        body:JSON.stringify({prompt,sessionId:useS||null}),
-        signal:AbortSignal.timeout(300000)
-      });
-      if(onStage) onStage('waiting');
+      if(onStage)onStage('sending');
+      const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({prompt,sessionId:useS||null}),signal:AbortSignal.timeout(300000)});
+      if(onStage)onStage('waiting');
       const type=response.headers.get('content-type')||'';
       if(!response.ok){
         let detail='تعذّر تنفيذ الطلب.';
-        if(type.includes('application/json')){
-          const data=await response.json().catch(()=>({}));
-          detail=data?.error||data?.message||detail;
-        }else{
-          detail=(await response.text().catch(()=>''))||detail;
-        }
-        const error=new Error(String(detail).slice(0,300));
-        error.status=response.status;
-        throw error;
+        if(type.includes('application/json')){const data=await response.json().catch(()=>({}));detail=data?.error||data?.message||detail}
+        else detail=(await response.text().catch(()=>''))||detail;
+        const error=new Error(String(detail).slice(0,300));error.status=response.status;throw error;
       }
       let answer='';
-      if(type.includes('text/event-stream')){
-        answer=await readNvidiaStream(response,onStage);
-      }else{
+      if(type.includes('text/event-stream'))answer=await readNvidiaStream(response,onStage,onDelta);
+      else{
         const data=await response.json().catch(()=>({}));
-        if(data?.success===false) throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
+        if(data?.success===false)throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
         answer=data?.result?.message||data?.response||data?.text||'';
+        if(typeof answer==='string'&&answer){if(onStage)onStage('first_token');if(onStage)onStage('streaming');if(onDelta)onDelta(answer,answer)}
         if(key&&data?.sessionId){sess[key]=data.sessionId;putSess()}
+        if(onStage)onStage('completed');
       }
-      if(onStage) onStage('parsed');
-      if(typeof answer==='string'&&answer.trim()) return {ok:true,text:answer};
+      if(typeof answer==='string'&&answer.trim()){if(onStage)onStage('parsed');return {ok:true,text:answer}}
       throw new Error('أعاد مزود الذكاء الاصطناعي استجابة فارغة.');
     }catch(error){
-      const status=error?.status||0;
-      const detail=String(error?.message||'');
-      if(attempt===0&&(status===429||status>=500||!status)){
-        if(onRetry) onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');
-        continue;
-      }
-      if(status===401||status===403) return {ok:false,msg:'مفتاح مزود الذكاء الاصطناعي غير صحيح أو لا يملك صلاحية الاستخدام.'};
-      if(status===429) return {ok:false,msg:'تم تجاوز حد الطلبات لدى مزود الذكاء الاصطناعي. انتظر قليلاً ثم أعد المحاولة.'};
-      if(status===400) return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب: '+detail.slice(0,220)};
-      if(status===503) return {ok:false,msg:detail||'لم يتم ضبط أي مفتاح API في إعدادات Vercel.'};
-      if(error?.name==='TimeoutError'||error?.name==='AbortError') return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.'};
+      const status=error?.status||0,detail=String(error?.message||'');
+      if(attempt===0&&(status===429||status>=500||!status)){if(onRetry)onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');continue}
+      if(onStage)onStage('failed');
+      if(status===401||status===403)return {ok:false,msg:'مفتاح مزود الذكاء الاصطناعي غير صحيح أو لا يملك صلاحية الاستخدام.'};
+      if(status===429)return {ok:false,msg:'تم تجاوز حد الطلبات لدى مزود الذكاء الاصطناعي. انتظر قليلاً ثم أعد المحاولة.'};
+      if(status===400)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب: '+detail.slice(0,220)};
+      if(status===503)return {ok:false,msg:detail||'لم يتم ضبط أي مفتاح API في إعدادات Vercel.'};
+      if(error?.name==='TimeoutError'||error?.name==='AbortError')return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.'};
       return {ok:false,msg:'تعذّر الاتصال بالخادم: '+detail.slice(0,220)};
     }
   }
+  if(onStage)onStage('failed');
   return {ok:false,msg:'تعذّر إكمال الطلب بعد إعادة المحاولة.'};
 }
 async function build(text){
@@ -1118,17 +1100,22 @@ async function build(text){
   if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
   else $('#load').classList.add('on');
   $('#brief').hidden=true;
-  const t0=Date.now(),PH=['يكتب الأقسام','يضبط الألوان والخطوط','يضيف التفاعلات','يضيف اللمسات الأخيرة'];let stage='plan',tb=0,brief='';
-  $('#lp').textContent=(!html&&pref.plan!=='0')?'يخطّط وَرَّاق للصفحة':'يكتب وَرَّاق صفحتك';
-  const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث';if(stage==='build')$('#lp').textContent=PH[Math.min(PH.length-1,Math.floor((Date.now()-tb)/9000))]},1000);
+  const t0=Date.now();let brief='';
+  $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
+  const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  const buildStage=stage=>{
+    const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
+    if(labels[stage])$('#lp').textContent=labels[stage];
+  };
+  const buildDelta=(piece,total)=>{$('#lp').textContent='استقبال النص من النموذج · '+total.length.toLocaleString('en-US')+' حرفًا'};
   if(!html&&pref.plan!=='0'){
-    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m));
+    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
   }
   stage='build';tb=Date.now();
   let prompt=wrap(text,html,brief);
   if(prompt.length>29900) prompt=wrap(text,html,'');
-  const r=await callApi(prompt,m=>setMsg(m));
+  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta);
   clearInterval(tick);$('#lt').textContent='';
   if(!r.ok){setMsg(r.msg,true);$('#frame').classList.remove('preview-loading')}
   else{
@@ -1137,7 +1124,7 @@ async function build(text){
       $('#lp').textContent='يُصحّح وَرَّاق الرد';
       const sfx='\n\nIMPORTANT: your previous reply contained no valid HTML. Reply again with ONLY the complete page inside one ```html fenced code block.';
       const rp=wrap(text,html,brief)+sfx;
-      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m));if(r2.ok) pr=parseReply(r2.text);}
+      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta);if(r2.ok) pr=parseReply(r2.text);}
     }
     if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -1263,19 +1250,21 @@ let studioProgressStarted=0,studioProgressDone=false,studioProgressIndex=0,studi
 let studioActiveStepsRoot=null,studioActiveThinkingWrap=null,studioActiveThinkingDetails=null,studioActiveThinkingStatus=null;
 function makeStudioSteps(request,kind='studio'){
  if(kind==='chat')return [
-  ['استقبال الطلب','تم استلام رسالتك وتجهيزها للإرسال.'],
-  ['إرسال الطلب','يتم إرسال رسالتك إلى خدمة الذكاء الاصطناعي.'],
-  ['انتظار استجابة الخدمة','الخدمة تعالج الطلب. الواجهة الحالية لا تستقبل تحديثات تفصيلية من النموذج أثناء هذه المرحلة.'],
-  ['استلام الرد','وصلت استجابة الخدمة إلى Paper.'],
-  ['تجهيز الرد للعرض','يتم تنسيق الرد وعرضه في المحادثة.']
+  ['استلام الطلب','تم استلام رسالتك وتجهيزها للإرسال.'],
+  ['إرسال الطلب','تم إرسال الطلب إلى واجهة Paper API.'],
+  ['وصول أول جزء','بانتظار أول جزء نصي من استجابة النموذج.'],
+  ['استقبال النص تدريجيًا','سيظهر هنا تقدم الاستجابة الفعلي مع وصول أجزاء النص.'],
+  ['اكتمال تدفق الرد','لم يكتمل تدفق النص بعد.'],
+  ['تجهيز الرد للعرض','سيتم تجهيز الرد بعد اكتمال استقبال النص.']
  ];
  return [
   ['تجهيز سياق الصفحة','قراءة نسخة الصفحة الحالية وتجهيزها مع طلبك.'],
-  ['إرسال الطلب','إرسال تعليمات التعديل إلى خدمة الذكاء الاصطناعي.'],
-  ['انتظار استجابة الخدمة','الخدمة تعالج الطلب. الواجهة الحالية لا تستقبل تحديثات تفصيلية من النموذج أثناء هذه المرحلة.'],
-  ['استلام النتيجة','وصل رد الخدمة، ويجري تحليله واستخراج النتيجة.'],
-  ['تطبيق التعديل','تحديث مشروع الصفحة بالنتيجة الصالحة.'],
-  ['تجهيز المعاينة','تحميل الصفحة المحدّثة في نافذة المعاينة.']
+  ['إرسال الطلب','تم إرسال تعليمات التعديل إلى واجهة Paper API.'],
+  ['وصول أول جزء','بانتظار أول جزء نصي من استجابة النموذج.'],
+  ['استقبال النص تدريجيًا','سيظهر هنا تقدم الاستجابة الفعلي مع وصول أجزاء النص.'],
+  ['اكتمال تدفق الرد','لم يكتمل تدفق النص بعد.'],
+  ['تحليل النتيجة','سيتم تحليل الرد بعد اكتمال استقبال النص.'],
+  ['تطبيق التعديل','سيتم تحديث الصفحة بعد التحقق من HTML الناتج.']
  ];
 }
 function updateActiveThinkingText(){
@@ -1308,8 +1297,25 @@ function advanceStudioProgress(i){
  renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot);
 }
 function advanceStudioApiStage(stage){
- const map=studioProgressKind==='chat'?{sending:1,waiting:2,received:3,parsed:4}:{sending:1,waiting:2,received:3,parsed:3};
- if(Object.prototype.hasOwnProperty.call(map,stage))advanceStudioProgress(map[stage]);
+ const map=studioProgressKind==='chat'
+  ?{sending:1,waiting:1,first_token:2,streaming:3,completed:4,parsed:5}
+  :{sending:1,waiting:1,first_token:2,streaming:3,completed:4,parsed:5,applied:6};
+ if(Object.prototype.hasOwnProperty.call(map,stage)){
+  const index=map[stage];
+  if(stage==='waiting'&&studioProgressSteps[1])studioProgressSteps[1][1]='تم استلام رد HTTP من الخادم، ويجري استقبال المحتوى.';
+  if(stage==='first_token'&&studioProgressSteps[index])studioProgressSteps[index][1]='وصل أول جزء من النص من مزود الذكاء الاصطناعي.';
+  if(stage==='completed'&&studioProgressSteps[index])studioProgressSteps[index][1]='أغلق مزود الذكاء الاصطناعي تدفق SSE بعد إرسال الاستجابة.';
+  if(stage==='parsed'&&studioProgressSteps[index])studioProgressSteps[index][1]='اكتمل استقبال النص، ويجري تجهيز الرد أو تحليل HTML.';
+  if(stage==='applied'&&studioProgressSteps[index])studioProgressSteps[index][1]='تم استخراج صفحة HTML وتحديث مشروع المعاينة.';
+  advanceStudioProgress(index);
+ }
+}
+function updateStudioStreamProgress(total){
+ if(studioProgressDone)return;
+ const index=3,received=String(total||'').length;
+ if(studioProgressSteps[index])studioProgressSteps[index][1]='استقبلت الواجهة '+received.toLocaleString('en-US')+' حرفًا حتى الآن من تدفق النموذج.';
+ if(studioProgressIndex<index)studioProgressIndex=index;
+ renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot);
 }
 function finishStudioProgress(status='complete'){
  if(status==='interrupted'||status==='stopped'||status==='failed'){
@@ -1372,7 +1378,7 @@ function appendStudioPreview(container){
  const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  container.appendChild(card);
 }
-setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start][data-kind="chat"]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';const labels=thinkingPhrases.chat,label=c.parentElement.querySelector('.thinking-label'),next=labels[Math.floor(elapsed/2300)%labels.length];if(label&&label.textContent!==next)label.textContent=next;})},350);
+setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';})},1000);
 function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;createThinkingToggle(element,entry,false)}
 function renderChat(animateLast=false){
   slog.innerHTML='';
@@ -1388,10 +1394,10 @@ async function sendChat(text){
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingSteps:studioProgressSteps.slice(),thinkingStatus:'failed'});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
-  const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage);
+  const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,(piece,total)=>updateStudioStreamProgress(total));
   const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
-  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
+  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   if(!chatLog[chatLog.length-1]?.previewReady&&r.ok&&studioProgressSteps.length)studioProgressSteps[studioProgressSteps.length-1]=['إنهاء الطلب','اكتمل استلام الرد دون تحديث المعاينة'];
@@ -1739,7 +1745,7 @@ function crender(animateLast=false){
 let chatThinkingStarted=0;
 async function csend(text){
   text=text.trim();if(!text||cbusy)return;cbusy=true;chatThinkingStarted=Date.now();startStudioProgress(text,'chat');$('#cgo').disabled=true;cq.value='';cq.style.height='auto';gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
-  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat',advanceStudioApiStage);
+  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat',advanceStudioApiStage,(piece,total)=>updateStudioStreamProgress(total));
   const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r);
   const entry={r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration};
   finishStudioProgress(status);entry.thinkingSteps=studioProgressSteps.slice();entry.thinkingStatus=status;gchat.push(entry);
