@@ -91,38 +91,65 @@ dialog textarea{direction:rtl;text-align:right;min-height:64px;resize:vertical}
 .sform textarea{flex:1;background:var(--paper);color:var(--pink);border:0;border-radius:12px;padding:10px 14px;font:inherit;max-height:140px;resize:none;outline:0}
 .sform .go{padding:12px 14px}.sform .go svg{transform:scaleX(-1)}
 
-/* Chat composer: compact dark assistant-style input surface. */
-.sform{
-  display:flex;flex-direction:column;align-items:stretch;gap:8px;
-  margin:12px 0 4px;padding:13px 15px 12px!important;
-  background:#202124;border:1px solid #35373d;border-radius:26px;
-  box-shadow:0 5px 18px rgba(0,0,0,.2);
+/* Full-screen conversation layout: this view behaves like a chat app, not a landing page. */
+body.chat-mode{overflow:hidden;min-height:100dvh;background:var(--bg)}
+body.chat-mode>.wrap{display:none}
+body.chat-mode #v-chat{
+  position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;
+  width:100%;height:100dvh;max-width:none;margin:0;padding:
+    calc(12px + env(safe-area-inset-top,0px)) 16px
+    calc(10px + env(safe-area-inset-bottom,0px));
+  background:var(--bg);overflow:hidden;
+}
+body.chat-mode #v-chat[hidden]{display:none!important}
+body.chat-mode .cv-h{
+  flex:none;min-height:52px;padding:2px 0 12px;
+  border-bottom:1px solid var(--line);align-items:center;
+}
+body.chat-mode .cv-h h2{font-size:1.35rem}
+body.chat-mode .clog{
+  flex:1;min-height:0;max-height:none;height:auto;
+  padding:18px 2px;overscroll-behavior:contain;
+}
+body.chat-mode .sform{
+  display:flex;flex-direction:column;align-items:stretch;gap:3px;
+  flex:none;width:100%;margin:10px 0 2px;padding:9px 12px 8px!important;
+  background:var(--paper);color:var(--pink);
+  border:1px solid rgba(20,32,63,.24);border-radius:20px;
+  box-shadow:0 5px 18px rgba(0,0,0,.17);
   transition:border-color .2s,box-shadow .2s;
 }
-.sform:focus-within{border-color:#555a64;box-shadow:0 0 0 2px rgba(170,177,190,.08),0 7px 22px rgba(0,0,0,.24)}
-.sform textarea{
-  display:block;width:100%;min-height:68px;max-height:150px;flex:none;
-  padding:7px 5px 3px;background:transparent!important;
+body.chat-mode .sform:focus-within{
+  border-color:rgba(20,32,63,.48);
+  box-shadow:0 0 0 2px rgba(240,178,74,.12),0 6px 20px rgba(0,0,0,.18)
+}
+body.chat-mode .sform textarea{
+  display:block;width:100%;min-height:48px;max-height:112px;flex:none;
+  padding:4px 5px 2px;background:transparent!important;
   border:0!important;border-radius:0!important;outline:0;
-  color:#f1f1f2!important;font:400 1rem/1.7 var(--sans);
+  color:var(--pink)!important;font:400 .96rem/1.65 var(--sans);
   resize:none;direction:rtl;text-align:right;
 }
-.sform textarea::placeholder{color:#9699a2;opacity:1}
-.sform-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr;min-height:48px}
-.sform-hint{color:#777b85;font-size:.75rem;direction:rtl}
-.sform .go{
-  display:grid;place-items:center;flex:none;width:50px;height:50px;
-  padding:0!important;border:0;border-radius:50%;
-  background:#e7e8eb;color:#17191e;
-  box-shadow:none;transition:transform .16s,background .16s,opacity .2s;
+body.chat-mode .sform textarea::placeholder{color:#7a7f95;opacity:1}
+body.chat-mode .sform-tools{
+  display:flex;align-items:center;justify-content:flex-start;
+  gap:8px;direction:rtl;min-height:38px;
 }
-.sform .go svg{width:23px;height:23px;transform:none!important}
-.sform .go:active{transform:scale(.94)}
-.sform .go:disabled{background:#858891;color:#27292e;opacity:.55}
+body.chat-mode .sform .go{
+  display:grid;place-items:center;flex:none;width:42px;height:42px;
+  padding:0!important;border:0;border-radius:13px;
+  background:var(--saf);color:var(--pink);
+  box-shadow:none;transition:transform .16s,opacity .2s;
+}
+body.chat-mode .sform .go svg{width:20px;height:20px;transform:none!important}
+body.chat-mode .sform .go:active{transform:scale(.94)}
+body.chat-mode .sform .go:disabled{opacity:.55}
 @media(max-width:600px){
-  .sform{margin:10px 0 5px;padding:12px 13px 11px!important;border-radius:25px}
-  .sform textarea{min-height:72px;font-size:16px!important}
-  .sform .go{width:52px;height:52px}
+  body.chat-mode #v-chat{padding-inline:13px}
+  body.chat-mode .cv-h h2{font-size:1.2rem}
+  body.chat-mode .sform{margin:8px 0 2px;padding:8px 10px 7px!important;border-radius:18px}
+  body.chat-mode .sform textarea{min-height:46px;max-height:100px;font-size:16px!important}
+  body.chat-mode .sform .go{width:40px;height:40px}
 }
 
 .prev{padding:14px;background:var(--bg2);align-items:center}
@@ -489,7 +516,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <section class="cv" id="v-chat" hidden>
   <div class="cv-h"><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
   <div class="clog" id="clog" aria-live="polite"></div>
-  <form class="sform" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><span class="sform-hint">Enter للإرسال</span><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+  <form class="sform" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
 </section>
 <section id="v-lib" hidden style="padding-top:18px">
   <div class="rb"><div class="tabs" role="tablist"><button class="tab" data-l="comp" aria-selected="true">المكونات</button><button class="tab" data-l="icons" aria-selected="false">الأيقونات</button><button class="tab" data-l="prom" aria-selected="false">الأوامر</button></div></div>
@@ -854,7 +881,7 @@ let lastPrompt='';
 const esc2=x=>x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
 async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-function view(v){['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build')fit();if(v==='chat')crender()}
+function view(v){['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build')fit();if(v==='chat')crender()}
 $('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view(b.dataset.v);history.replaceState(null,'',b.dataset.v==='build'?location.pathname+location.search:'#'+b.dataset.v)};
 function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
 
@@ -1042,7 +1069,7 @@ async function csend(text){
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
 $('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;entry.feedback={type:action,note:$('#feedbackNote').value.trim(),at:new Date().toISOString()};gsave();save();try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note:entry.feedback.note,message:entry.t.slice(0,500),at:entry.feedback.at,source:store===gchat?'chat':'studio'});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
-cq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();csend(cq.value)}});
+
 cq.addEventListener('input',()=>{cq.style.height='auto';cq.style.height=Math.min(cq.scrollHeight,140)+'px'});
 $('#cnew').onclick=()=>{gchat=[];gsave();delete sess.chat;putSess();crender()};
 clog.addEventListener('click',e=>{
