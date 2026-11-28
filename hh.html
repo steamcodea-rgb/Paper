@@ -1123,7 +1123,7 @@ let studioActiveStepsRoot=null;
 function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,done=studioProgressDone,targetRoot=null){
  (targetRoot?[targetRoot]:document.querySelectorAll('.studio-thinking-steps')).forEach(root=>{
   const target=Math.min(index,steps.length-1);
-  while(root.children.length<=target&&root.children.length<studioProgressSteps.length){
+  while(root.children.length<=target&&root.children.length<steps.length){
    const i=root.children.length,[title,description]=steps[i],li=document.createElement('li');li.dataset.step=String(i);
    li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><small class="step-description"></small></div>';
    li.querySelector('strong').textContent=title;li.querySelector('.step-description').textContent=description;
@@ -1171,14 +1171,15 @@ async function sendChat(text){
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
-  const r=await callApi(prompt,()=>{},'studio');
+  if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:Date.now()-studioThinkingStarted,thinkingSteps:studioProgressSteps.slice()});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   advanceStudioProgress(1);
+  const r=await callApi(prompt,()=>{},'studio');
   const duration=Date.now()-studioThinkingStarted;advanceStudioProgress(2);
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
   else{const pr=parseReply(r.text);if(pr.html){advanceStudioProgress(3);html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
+  if(!chatLog[chatLog.length-1]?.previewReady&&studioProgressSteps.length)studioProgressSteps[studioProgressSteps.length-1]=['إنهاء الطلب','اكتمل استلام الرد دون تحديث المعاينة'];
   advanceStudioProgress(studioProgressSteps.length-1);finishStudioProgress();
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a')chatLog[chatLog.length-1].thinkingSteps=studioProgressSteps.slice();
   sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
