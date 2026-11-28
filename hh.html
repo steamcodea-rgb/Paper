@@ -918,8 +918,25 @@ function renderComp(){
     t.querySelector('b').textContent=c[0];t.querySelector('p').textContent=c[1];d.append(f,t);g.appendChild(d)});
 }
 function renderIcons(f){
-  const n=Object.keys(ICONS).filter(k=>k.includes((f||'').toLowerCase().trim()));
-  $('#igrid').innerHTML=n.map(k=>'<button class="ic" data-n="'+k+'" title="'+k+'">'+SVG(ICONS[k])+'<span>'+k+'</span></button>').join('')||'<p class="n">لا نتائج.</p>';
+  const grid=$('#igrid');
+  const names=Object.keys(ICONS).filter(k=>k.includes((f||'').toLowerCase().trim()));
+  grid.replaceChildren();
+  if(!names.length){const empty=document.createElement('p');empty.className='n';empty.textContent='لا نتائج.';grid.appendChild(empty);return}
+  const ns='http://www.w3.org/2000/svg';
+  names.forEach(name=>{
+    const button=document.createElement('button');
+    button.type='button';button.className='ic';button.dataset.n=name;button.title=name;
+    const svg=document.createElementNS(ns,'svg');
+    svg.setAttribute('viewBox','0 0 24 24');
+    svg.setAttribute('width','32');svg.setAttribute('height','32');
+    svg.setAttribute('fill','none');svg.setAttribute('stroke','#ffd27d');
+    svg.setAttribute('stroke-width','1.8');svg.setAttribute('stroke-linecap','round');
+    svg.setAttribute('stroke-linejoin','round');svg.setAttribute('aria-hidden','true');
+    const path=document.createElementNS(ns,'path');
+    path.setAttribute('d',ICONS[name]);svg.appendChild(path);
+    const label=document.createElement('span');label.textContent=name;
+    button.append(svg,label);grid.appendChild(button);
+  });
 }
 function renderProm(){
   const box=$('#l-prom');box.innerHTML='';
