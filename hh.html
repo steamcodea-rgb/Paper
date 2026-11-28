@@ -926,14 +926,14 @@ function renderChat(animateLast=false){
   }
   chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
 }
-async function setThinkingIndicator(element,label){
+function setThinkingIndicator(element,label){
   element.classList.add('thinking');
   element.setAttribute('role','status');
   element.setAttribute('aria-live','polite');
   element.innerHTML='<span class="thinking-orb" aria-hidden="true"><i></i></span><span class="thinking-copy"><b class="thinking-label"></b><small class="thinking-caption">جارٍ تنفيذ طلبك</small></span><span class="thinking-wave" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="thinking-clock">0 ث</span>';
   element.querySelector('.thinking-label').textContent=label;
 }
-function sendChat(text){
+async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
   sbusy=true;$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
