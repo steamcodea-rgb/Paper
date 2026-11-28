@@ -490,6 +490,28 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 /* Keep the thinking control visually plain, without a button surface. */
 .studio .slog .studio-progress-status,.studio .slog button.studio-progress-status,.studio .slog .studio-progress-status:focus,.studio .slog .studio-progress-status:focus-visible,.studio .slog .studio-progress-status:active{appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;width:max-content!important;max-width:100%!important;min-height:0!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;box-shadow:none!important;outline:none!important;text-decoration:none!important}
+/* Thinking is rendered as inline assistant text, never as a button surface. */
+.studio .slog .studio-thinking-wrap,
+.studio .slog .studio-progress-status,
+.studio .slog button.studio-progress-status,
+.studio .slog .studio-progress-status:hover,
+.studio .slog .studio-progress-status:focus,
+.studio .slog .studio-progress-status:focus-visible,
+.studio .slog .studio-progress-status:active{
+  appearance:none!important;-webkit-appearance:none!important;
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  width:max-content!important;max-width:100%!important;min-width:0!important;
+  min-height:0!important;height:auto!important;margin:3px 0 8px!important;padding:0!important;
+  border:0!important;border-radius:0!important;outline:0!important;
+  background:transparent!important;background-color:transparent!important;box-shadow:none!important;
+  text-decoration:none!important;color:var(--mute)!important;cursor:pointer!important;
+  font:400 .82rem/1.65 var(--sans)!important;text-align:right!important;
+}
+.studio .slog .studio-thinking-wrap{display:block!important;width:100%!important}
+.studio .slog .studio-progress-status::before,
+.studio .slog .studio-progress-status::after{content:none!important;display:none!important}
+.studio .slog .studio-progress-status .thinking-chevron{color:inherit!important;background:none!important}
+.studio .slog .studio-progress-status:focus-visible{outline:0!important}
 /* Fresh studio thinking status and expandable progress sheet */
 .studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:0;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
 .studio-progress-status .thinking-chevron{display:inline-block;margin-inline-start:4px;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
@@ -547,6 +569,12 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio .studio-chat-layout .conversation-composer .sform-tools{display:flex;align-items:center;justify-content:flex-start;gap:8px;direction:ltr;min-height:38px}
 .studio .studio-chat-layout .conversation-composer .go{display:grid;place-items:center;flex:none;width:42px;height:42px;padding:0!important;border:0;border-radius:13px;background:var(--saf);color:var(--pink)}
 .studio .studio-preview-view{flex:1;min-height:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px;padding:12px;background:var(--bg2);overflow:auto}
+/* One continuous desktop-sized preview canvas; no split preview panels. */
+.studio .studio-preview-view{align-items:stretch;gap:0;padding:0;overflow:hidden}
+.studio .studio-preview-toolbar{flex:none;padding:10px 14px;background:var(--bg2)}
+.studio .studio-preview-view .sframe{flex:1 1 auto;width:100%;height:100%;min-height:0;max-height:none;max-width:none;margin:0;border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important}
+.studio .studio-preview-view .sframe iframe{border:0!important;border-radius:0!important;outline:0!important;box-shadow:none!important}
+
 .studio-preview-toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;width:100%;flex:none}
 .studio-preview-toolbar button,.studio-code-tabs button{border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--tx);padding:6px 10px;font:400 .78rem var(--sans);cursor:pointer}
 .studio-preview-toolbar button:disabled{opacity:.4;cursor:default}
@@ -1243,6 +1271,8 @@ const studioDevicePresets={
   '100%':[1440,900],'1100px':[1280,800],'900px':[1024,768],
   '768px':[768,1024],'430px':[430,932],'390px':[390,844],'360px':[360,800]
 };
+// Start every new studio session with a single desktop preview canvas.
+$('#sfr')._devicePreset=studioDevicePresets['100%'];
 function fitStudioDevice(){
   const frame=$('#sfr'),preview=$('#spv'),parent=frame&&frame.parentElement;
   if(!frame||!preview||!parent)return;
