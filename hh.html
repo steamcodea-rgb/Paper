@@ -90,6 +90,41 @@ dialog textarea{direction:rtl;text-align:right;min-height:64px;resize:vertical}
 .sform{display:flex;gap:8px;align-items:flex-end;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
 .sform textarea{flex:1;background:var(--paper);color:var(--pink);border:0;border-radius:12px;padding:10px 14px;font:inherit;max-height:140px;resize:none;outline:0}
 .sform .go{padding:12px 14px}.sform .go svg{transform:scaleX(-1)}
+
+/* Chat composer: compact dark assistant-style input surface. */
+.sform{
+  display:flex;flex-direction:column;align-items:stretch;gap:8px;
+  margin:12px 0 4px;padding:13px 15px 12px!important;
+  background:#202124;border:1px solid #35373d;border-radius:26px;
+  box-shadow:0 5px 18px rgba(0,0,0,.2);
+  transition:border-color .2s,box-shadow .2s;
+}
+.sform:focus-within{border-color:#555a64;box-shadow:0 0 0 2px rgba(170,177,190,.08),0 7px 22px rgba(0,0,0,.24)}
+.sform textarea{
+  display:block;width:100%;min-height:68px;max-height:150px;flex:none;
+  padding:7px 5px 3px;background:transparent!important;
+  border:0!important;border-radius:0!important;outline:0;
+  color:#f1f1f2!important;font:400 1rem/1.7 var(--sans);
+  resize:none;direction:rtl;text-align:right;
+}
+.sform textarea::placeholder{color:#9699a2;opacity:1}
+.sform-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;direction:ltr;min-height:48px}
+.sform-hint{color:#777b85;font-size:.75rem;direction:rtl}
+.sform .go{
+  display:grid;place-items:center;flex:none;width:50px;height:50px;
+  padding:0!important;border:0;border-radius:50%;
+  background:#e7e8eb;color:#17191e;
+  box-shadow:none;transition:transform .16s,background .16s,opacity .2s;
+}
+.sform .go svg{width:23px;height:23px;transform:none!important}
+.sform .go:active{transform:scale(.94)}
+.sform .go:disabled{background:#858891;color:#27292e;opacity:.55}
+@media(max-width:600px){
+  .sform{margin:10px 0 5px;padding:12px 13px 11px!important;border-radius:25px}
+  .sform textarea{min-height:72px;font-size:16px!important}
+  .sform .go{width:52px;height:52px}
+}
+
 .prev{padding:14px;background:var(--bg2);align-items:center}
 .sframe{width:100%;height:100%;background:#fff;border-radius:6px;overflow:hidden;transition:width .25s}
 .sframe.m{width:390px;max-width:100%}
@@ -454,7 +489,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <section class="cv" id="v-chat" hidden>
   <div class="cv-h"><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
   <div class="clog" id="clog" aria-live="polite"></div>
-  <form class="sform" id="cf" style="padding-inline:0"><textarea id="cq" rows="1" maxlength="8000" placeholder="اسأل عن التصميم أو البرمجة أو أي شيء" aria-label="رسالتك"></textarea><button class="go" id="cgo" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button></form>
+  <form class="sform" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><span class="sform-hint">Enter للإرسال</span><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
 </section>
 <section id="v-lib" hidden style="padding-top:18px">
   <div class="rb"><div class="tabs" role="tablist"><button class="tab" data-l="comp" aria-selected="true">المكونات</button><button class="tab" data-l="icons" aria-selected="false">الأيقونات</button><button class="tab" data-l="prom" aria-selected="false">الأوامر</button></div></div>
