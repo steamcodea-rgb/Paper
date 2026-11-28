@@ -1065,7 +1065,7 @@ async function callApi(prompt,onRetry,key,onStage){
   lastPrompt=prompt;
   const nvidiaKey=String(NVIDIA_API_KEY||'').trim();
   const noxKey=String(NOX_API_KEY||'').trim();
-  const useNvidia=!!nvidiaKey;
+  const useNvidia=!!nvidiaKey&&nvidiaKey!=='ضع_مفتاح_NVIDIA_هنا';
   const useNox=!useNvidia&&!!noxKey;
   if(!useNvidia&&!useNox){
     return {ok:false,msg:'مفتاح NVIDIA غير مضبوط. افتح ملف hh.html وضع مفتاحك مكان النص: ضع_مفتاح_NVIDIA_هنا.'};
