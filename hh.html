@@ -494,9 +494,9 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-progress-top:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#aeb7c2;box-shadow:0 0 0 3px #aeb7c21c;animation:progressBlink 1.2s ease-in-out infinite}
 @keyframes progressBlink{50%{opacity:.35}}
 .studio-progress-skeleton{height:68px;padding:9px;border-radius:11px;background:linear-gradient(135deg,#18213a,#202b43);border:1px solid #35415b;display:grid;grid-template-columns:1fr 62px;gap:9px;align-items:center;overflow:hidden}
-.studio-progress-skeleton .sp-lines{display:grid;gap:6px}.studio-progress-skeleton i{display:block;height:6px;border-radius:6px;background:#35404e;animation:previewSkeletonPulse 1.55s ease-in-out infinite}
+.studio-progress-skeleton .sp-lines{display:grid;gap:6px}.studio-progress-skeleton i{display:block;height:6px;border-radius:6px;background:linear-gradient(100deg,#303c54 20%,#64728a 45%,#303c54 70%);background-size:240% 100%;animation:studioShimmer 1.25s linear infinite}
 .studio-progress-skeleton .sp-lines i:first-child{width:94%;height:8px}.studio-progress-skeleton .sp-lines i:nth-child(2){width:75%}.studio-progress-skeleton .sp-lines i:nth-child(3){width:48%}
-.studio-progress-skeleton .sp-art{height:40px;border-radius:7px;background:#35404e;animation:previewSkeletonPulse 1.55s ease-in-out infinite}
+.studio-progress-skeleton .sp-art{height:40px;border-radius:7px;background:linear-gradient(100deg,#303c54 20%,#64728a 45%,#303c54 70%);background-size:240% 100%;animation:studioShimmer 1.25s linear infinite}
 .studio-progress-status .progress-hint{font-size:.7rem;color:var(--mute);font-weight:400}
 .studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;align-items:stretch;gap:8px;width:176px;height:132px;box-sizing:border-box;margin:12px 0 16px;padding:9px;border:1px solid #4b5367;border-radius:13px;background:#111b38;color:var(--tx);text-align:right;cursor:pointer;overflow:hidden}
  .studio-preview-result .mini-page{width:100%;height:78px;flex:none;padding:5px;border:1px solid #46515e;border-radius:6px;background:#202a37;display:grid;grid-template-rows:5px 1fr 7px;gap:3px;overflow:hidden}
@@ -1087,7 +1087,7 @@ function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
     d.classList.add('md');const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
-    if(animate&&cls==='a')revealReply(content,text,slog).then(()=>messageActions(d,chatLog,entry));else content.innerHTML=md(text);
+    if(animate&&cls==='a')revealReply(content,text,slog).then(()=>{messageActions(d,chatLog,entry);if(entry?.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
   if(cls==='a'){addThinkingDuration(d,entry);if(!animate)messageActions(d,chatLog,entry);}
@@ -1122,7 +1122,7 @@ function renderChat(animateLast=false){
   if(chatLog.length)chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
   else slog.innerHTML='<div class="hint"><p>اطلب أي تعديل على صفحتك، أو اسأل عنها.</p><div class="chips"><button type="button" class="chip">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="chip">أضف قسماً لآراء العملاء</button><button type="button" class="chip">اشرح لي أقسام الصفحة</button></div></div>';
   if(sbusy)appendStudioProgress(slog);
-  else{const latest=[...chatLog].reverse().find(m=>m.r==='a'&&!m.e);if(latest?.previewReady)appendStudioPreview(slog);}
+  else if(!animateLast){const latest=[...chatLog].reverse().find(m=>m.r==='a'&&!m.e);if(latest?.previewReady)appendStudioPreview(slog);}
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
