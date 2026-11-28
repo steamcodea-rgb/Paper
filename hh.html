@@ -992,11 +992,11 @@ function normalizePreviewPath(value){
   raw=raw.split('#')[0].split('?')[0];
   if(!raw||raw==='/')return '/index.html';
   if(!raw.startsWith('/'))raw='/'+raw;
-  raw=raw.replace(/\\/g,'/').replace(/\\/+/g,'/');
+  raw=raw.replace(/\\/g,'/').replace(/\/+/g,'/');
   const parts=[];
   raw.split('/').forEach(p=>{if(!p||p==='.')return;if(p==='..')parts.pop();else parts.push(p)});
   raw='/'+parts.join('/');
-  if(!/\\.[a-z0-9]{1,8}$/i.test(raw))raw=raw.replace(/\\/$/,'')+'/index.html';
+  if(!/\.[a-z0-9]{1,8}$/i.test(raw))raw=raw.replace(/\/$/,'')+'/index.html';
   return raw;
 }
 function updatePreviewAddress(path){
@@ -1007,7 +1007,7 @@ function updatePreviewAddress(path){
 function openPreviewRoute(value){
   const path=normalizePreviewPath(value);
   previewPath=path;updatePreviewAddress(path);
-  const match=path.match(/\\/([^/]+)\\.html?$/i),id=path==='/index.html'?'index':(match&&match[1]);
+  const match=path.match(/\/([^/]+)\.html?$/i),id=path==='/index.html'?'index':(match&&match[1]);
   if(id){
     [pv,spv].forEach(frame=>{try{frame.contentWindow.postMessage({pbopen:id},'*')}catch(e){}});
     return;
