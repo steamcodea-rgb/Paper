@@ -158,6 +158,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   to{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0);filter:blur(0)}
 }
 @media(prefers-reduced-motion:reduce){.clog .b.a.ai-reveal,.slog .b.a.ai-reveal{animation:none}}
+.reply-fragment{display:block;white-space:pre-wrap;overflow-wrap:anywhere;animation:replyLineIn .28s ease both}
+@keyframes replyLineIn{from{opacity:0;transform:translateY(5px);filter:blur(1px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@media(prefers-reduced-motion:reduce){.reply-fragment{animation:none}}
 .clog .b.a.md,.slog .b.a.md{white-space:normal}
 .msg-actions{display:flex;align-items:center;gap:5px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line);direction:rtl}
 .msg-actions button{display:grid;place-items:center;width:32px;height:30px;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--mute);cursor:pointer;transition:.15s}
@@ -652,29 +655,54 @@ function onPage(h){
   if(vers[vers.length-1]!==h){vers.push(h);if(vers.length>12)vers.shift();}
   setDoc(spv,h);$('#ver').textContent='الإصدار '+vers.length;$('#sundo').disabled=vers.length<2;$('#studioBtn').hidden=false;saveWork(h);save();
 }
-function bubble(cls,text,ok,entry){
+const chatFollowState=new WeakMap();
+function chatFollow(scroller,force=false){
+  let state=chatFollowState.get(scroller);
+  if(!state){state={follow:true};chatFollowState.set(scroller,state);scroller.addEventListener('scroll',()=>{const gap=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop;state.follow=gap<=42;},{passive:true});}
+  if(force)state.follow=true;
+  if(state.follow)scroller.scrollTop=scroller.scrollHeight;
+}
+function revealReply(content,text,scroller){
+  const lines=String(text).split('\\n'),parts=[];
+  lines.forEach((line,index)=>{
+    const words=line.match(/\\S+\\s*/g)||[''];
+    for(let i=0;i<words.length;i+=12)parts.push({text:words.slice(i,i+12).join(''),breakAfter:false});
+    if(index<lines.length-1)parts.push({text:'',breakAfter:true});
+  });
+  let index=0;
+  const next=()=>{
+    if(index>=parts.length){content.innerHTML=md(text);chatFollow(scroller);return;}
+    const part=parts[index++],span=document.createElement('span');span.className='reply-fragment';span.textContent=part.text+(part.breakAfter?'\\n':'');content.appendChild(span);chatFollow(scroller);
+    setTimeout(next,part.breakAfter?45:95);
+  };
+  next();
+}
+function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
-  if(cls==='a'||cls==='a e'){d.classList.add('md');d.innerHTML=md(text);if(cls==='a')d.classList.add('ai-reveal')}else d.textContent=text;
+  if(cls==='a'||cls==='a e'){
+    d.classList.add('md');const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
+    if(animate&&cls==='a')revealReply(content,text,slog);else content.innerHTML=md(text);
+  }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
   if(cls==='a')messageActions(d,chatLog,entry);
-  slog.appendChild(d);slog.scrollTop=slog.scrollHeight;return d;
+  slog.appendChild(d);chatFollow(slog);return d;
 }
-function renderChat(){
+function renderChat(animateLast=false){
   slog.innerHTML='';
   if(!chatLog.length){
     slog.innerHTML='<div class="hint"><p>اطلب أي تعديل على صفحتك، أو اسأل عنها.</p><div class="chips"><button type="button" class="chip">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="chip">أضف قسماً لآراء العملاء</button><button type="button" class="chip">اشرح لي أقسام الصفحة</button></div></div>';
     return;
   }
-  chatLog.forEach(m=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m));
+  chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
   sbusy=true;$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
-  chatLog.push({r:'u',t:text});renderChat();
+  chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   const wait=bubble('a','يكتب وَرَّاق...');const t0=Date.now();
   wait.classList.add('thinking');wait.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يفحص الطلب ويجهّز التعديل</span><span class="thinking-clock">0 ث</span>';const waitLabel=wait.querySelector('.thinking-label'),waitClock=wait.querySelector('.thinking-clock');const tick=setInterval(()=>{waitClock.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){clearInterval(tick);chatLog.push({r:'a',t:TOO_BIG,e:1});save();renderChat();sbusy=false;$('#sgo').disabled=false;return}
+  if(prompt.length>29900){clearInterval(tick);chatLog.push({r:'a',t:TOO_BIG,e:1});save();renderChat(true);sbusy=false;$('#sgo').disabled=false;return}
   const r=await callApi(prompt,m=>{waitLabel.textContent=m},'studio');
   clearInterval(tick);
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1});
@@ -936,13 +964,22 @@ function openFeedback(store,entry,action){
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
   $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
-function cbub(role,text,err,entry){const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');if(role==='a'&&!err){d.innerHTML=md(text);d.classList.add('ai-reveal')}else d.textContent=text;if(role==='a'&&!err)messageActions(d,gchat,entry);clog.appendChild(d);clog.scrollTop=clog.scrollHeight;return d}
-function crender(){clog.innerHTML='';if(!gchat.length){clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';return}gchat.forEach(m=>cbub(m.r,m.t,m.e,m))}
+function cbub(role,text,err,entry,animate=false){
+  const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
+  if(role==='a'&&!err){const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog);else content.innerHTML=md(text);}
+  else d.textContent=text;
+  if(role==='a'&&!err)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
+}
+function crender(animateLast=false){
+  clog.innerHTML='';
+  if(!gchat.length){clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';return}
+  gchat.forEach((m,i)=>cbub(m.r,m.t,m.e,m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
+}
 async function csend(text){
   text=text.trim();if(!text||cbusy)return;cbusy=true;$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
-  gchat.push({r:'u',t:text});crender();const w=cbub('a','',0);w.classList.add('thinking');w.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يجهّز الإجابة</span><span class="thinking-clock">0 ث</span>';const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);const w=cbub('a','',0);w.classList.add('thinking');w.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يجهّز الإجابة</span><span class="thinking-clock">0 ث</span>';const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',m=>{wl.textContent=m},'chat');clearInterval(tick);
-  gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});gsave();crender();cbusy=false;$('#cgo').disabled=false;
+  gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});gsave();crender(true);cbusy=false;$('#cgo').disabled=false;
 }
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
 $('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;entry.feedback={type:action,note:$('#feedbackNote').value.trim(),at:new Date().toISOString()};gsave();save();try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note:entry.feedback.note,message:entry.t.slice(0,500),at:entry.feedback.at,source:store===gchat?'chat':'studio'});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
