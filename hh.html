@@ -165,6 +165,50 @@ body.chat-mode .sform .go:disabled{opacity:.55}
 .sframe{width:100%;height:100%;background:#fff;border-radius:6px;overflow:hidden;transition:width .25s}
 .sframe.m{width:390px;max-width:100%}
 .seg{display:none}
+
+/* Studio workspace navigation, menu and composer */
+.studio .tools{display:flex;align-items:center;gap:10px}
+.studio-tabs{display:flex;gap:4px;padding:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.studio-tabs button{padding:7px 13px;border:0;border-radius:8px;background:transparent;color:var(--mute);font:inherit;cursor:pointer}
+.studio-tabs button[aria-pressed="true"]{background:var(--saf);color:var(--pink)}
+.studio-menu{position:relative}
+.studio-menu>summary{list-style:none;cursor:pointer}
+.studio-menu>summary::-webkit-details-marker{display:none}
+.studio-menu>summary svg{width:22px;height:22px}
+.studio-menu-list{position:absolute;top:calc(100% + 9px);inset-inline-end:0;z-index:80;width:230px;padding:7px;background:var(--bg2);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 35px #0005;display:flex;flex-direction:column;gap:3px}
+.studio-menu-list>button,.device-menu>button,.device-submenu button{width:100%;padding:10px 12px;text-align:right;border:0;border-radius:9px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.studio-menu-list button:hover,.device-submenu button:hover{background:var(--paper);color:var(--pink)}
+.studio-menu-list button:disabled{opacity:.35;cursor:default}
+.device-menu{position:relative}
+.device-menu>button{display:flex;justify-content:space-between;align-items:center}
+.device-menu>button span{font-size:1.3rem}
+.device-submenu{display:none;position:absolute;top:0;inset-inline-end:calc(100% + 7px);width:170px;max-height:65vh;overflow:auto;padding:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0005}
+.device-menu.open .device-submenu{display:block}
+.sbody{grid-template-columns:minmax(280px,410px) 1fr}
+.sbody .pane.prev{display:flex}
+.sbody[data-pane="chat"] .prev,.sbody[data-pane="prev"] .chatp{display:none}
+.sbody[data-pane="chat"]{grid-template-columns:1fr}
+.sbody[data-pane="prev"]{grid-template-columns:1fr}
+.sbody[data-view="code"] .sframe iframe{display:none}
+#studioCode{width:100%;height:100%;margin:0;padding:18px;overflow:auto;background:#10131c;color:#e7eaf2;font:13px/1.65 ui-monospace,monospace;white-space:pre;tab-size:2}
+.studio-composer{display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+.studio-composer textarea{width:100%;min-height:48px;max-height:120px;flex:none;padding:5px 4px;background:transparent!important;border:0!important;color:var(--tx)!important;font:400 16px/1.65 var(--sans);resize:none;outline:0;direction:rtl;text-align:right}
+.studio-send-row{display:flex;justify-content:flex-start;direction:ltr}
+.studio-composer .go{display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:13px;background:var(--saf);color:var(--pink)}
+.studio-composer .go svg{width:20px;height:20px;transform:none}
+.sframe{position:relative;max-width:100%;margin:auto}
+.sframe iframe{width:100%;height:100%;border:0;background:#fff}
+.sframe.device-sized{width:var(--device-width);max-width:100%;height:100%;box-shadow:0 0 0 1px var(--line);border-radius:10px}
+@media(max-width:860px){
+ .sbody{grid-template-columns:1fr}
+ .studio .seg{display:none!important}
+ .studio-tabs{gap:2px}
+ .studio-tabs button{padding:7px 10px;font-size:.85rem}
+ .studio-composer{padding-bottom:calc(9px + env(safe-area-inset-bottom,0px))}
+ .sbody[data-pane="chat"] .chatp,.sbody[data-pane="prev"] .prev{display:flex}
+ .sbody[data-pane="chat"] .prev,.sbody[data-pane="prev"] .chatp{display:none}
+}
+
 .ib:disabled{opacity:.35;cursor:default}
 @media (max-width:860px){
  .sbody{grid-template-columns:1fr}
@@ -559,22 +603,32 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
     <button class="ib" id="sback" aria-label="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
     <div class="st">ورشة الصفحة<small id="ver"></small></div>
     <div class="tools">
-      <button class="ib" id="sundo" aria-label="تراجع عن آخر تعديل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
-      <button class="ib" id="sdev" aria-label="تبديل حجم المعاينة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></button>
-      <button class="ib" id="sdl" aria-label="تحميل الصفحة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg></button>
+      <div class="studio-tabs" role="group" aria-label="التنقل بين الورشة"><button type="button" id="p1" aria-pressed="true">المحادثة</button><button type="button" id="p2" aria-pressed="false">المعاينة</button></div>
+      <details class="studio-menu" id="studioMenu"><summary class="ib" aria-label="المزيد من الخيارات" title="المزيد"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></summary><div class="studio-menu-list">
+        <button type="button" id="menuUndo" disabled>رجوع للإصدار السابق</button>
+        <button type="button" id="menuRedo" disabled>تقدم للإصدار الأحدث</button>
+        <button type="button" id="menuCopy">نسخ الكود</button>
+        <button type="button" id="menuPreview">المعاينة</button>
+        <button type="button" id="menuCode">الكود (قراءة فقط)</button>
+        <div class="device-menu"><button type="button" id="deviceMenuToggle">حجم الشاشة <span>‹</span></button><div class="device-submenu">
+          <button type="button" data-size="100%" data-label="كمبيوتر">كمبيوتر</button>
+          <button type="button" data-size="1100px" data-label="لابتوب">لابتوب</button>
+          <button type="button" data-size="900px" data-label="تابلت أفقي">تابلت أفقي</button>
+          <button type="button" data-size="768px" data-label="تابلت عمودي">تابلت عمودي</button>
+          <button type="button" data-size="430px" data-label="هاتف كبير">هاتف كبير</button>
+          <button type="button" data-size="390px" data-label="هاتف">هاتف</button>
+          <button type="button" data-size="360px" data-label="هاتف صغير">هاتف صغير</button>
+        </div></div>
+      </div></details>
     </div>
   </div>
-  <div class="sbody" id="sbody" data-pane="chat">
+  <div class="sbody" id="sbody" data-pane="chat" data-view="preview">
     <div class="pane chatp">
       <div class="slog" id="slog" aria-live="polite"></div>
-      <form class="sform" id="sf">
-        <textarea id="sq" rows="1" maxlength="8000" placeholder="اطلب تعديلاً أو اسأل عن صفحتك" aria-label="رسالتك"></textarea>
-        <button class="go" id="sgo" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
-      </form>
+      <form class="sform studio-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="studio-send-row"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
     </div>
-    <div class="pane prev"><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe></div></div>
+    <div class="pane prev"><div class="sframe" id="sfr"><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
   </div>
-  <div class="seg"><button id="p1" aria-pressed="true">المحادثة</button><button id="p2" aria-pressed="false">المعاينة</button></div>
 </section>
 
 <div id="toast" popover="manual" role="status"></div>
@@ -719,9 +773,15 @@ const studio=$('#studio'),slog=$('#slog'),sq=$('#sq'),spv=$('#spv');
 let vers=[],chatLog=[],sbusy=false;
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 function save(){try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
+let redoVersions=[];
+function updateVersionControls(){
+  $('#menuUndo').disabled=vers.length<2;
+  $('#menuRedo').disabled=!redoVersions.length;
+  $('#ver').textContent='الإصدار '+vers.length;
+}
 function onPage(h){
-  if(vers[vers.length-1]!==h){vers.push(h);if(vers.length>12)vers.shift();}
-  setDoc(spv,h);$('#ver').textContent='الإصدار '+vers.length;$('#sundo').disabled=vers.length<2;$('#studioBtn').hidden=false;saveWork(h);save();
+  if(vers[vers.length-1]!==h){redoVersions=[];vers.push(h);if(vers.length>12)vers.shift();}
+  setDoc(spv,h);$('#studioCode').textContent=h;updateVersionControls();$('#studioBtn').hidden=false;saveWork(h);save();
 }
 const chatFollowState=new WeakMap();
 function chatFollow(scroller,force=false){
@@ -805,21 +865,28 @@ async function sendChat(text){
     if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1});}
     else chatLog.push({r:'a',t:pr.say||'...'});
   }
-  save();renderChat();sbusy=false;$('#sgo').disabled=false;
+  save();renderChat(true);sbusy=false;$('#sgo').disabled=false;
 }
 function syncStudio(){
   const on=location.hash==='#studio'&&!!html;
   studio.hidden=!on;document.body.style.overflow=on?'hidden':'';
-  if(on){renderChat();setDoc(spv,html);}
+  if(on){renderChat();setDoc(spv,html);$('#studioCode').textContent=html;}
 }
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
 $('#sback').onclick=()=>{location.hash=''};
-$('#sundo').onclick=()=>{if(vers.length<2)return;vers.pop();html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تراجعت إلى الإصدار السابق.'});save();renderChat();};
-$('#sdev').onclick=()=>$('#sfr').classList.toggle('m');
-$('#sdl').onclick=()=>$('#dl').click();
-$('#p1').onclick=()=>{$('#sbody').dataset.pane='chat';$('#p1').setAttribute('aria-pressed',true);$('#p2').setAttribute('aria-pressed',false)};
-$('#p2').onclick=()=>{$('#sbody').dataset.pane='prev';$('#p2').setAttribute('aria-pressed',true);$('#p1').setAttribute('aria-pressed',false)};
+function setStudioPane(pane){$('#sbody').dataset.pane=pane;$('#p1').setAttribute('aria-pressed',pane==='chat');$('#p2').setAttribute('aria-pressed',pane==='prev')}
+function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classList.remove('open')}
+$('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();updateVersionControls();closeStudioMenu()};
+$('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();updateVersionControls();closeStudioMenu()};
+$('#menuCopy').onclick=()=>{copy(html);closeStudioMenu()};
+$('#menuPreview').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu()};
+$('#menuCode').onclick=()=>{$('#sbody').dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;setStudioPane('prev');closeStudioMenu()};
+$('#deviceMenuToggle').onclick=()=>$('.device-menu').classList.toggle('open');
+document.querySelectorAll('.device-submenu [data-size]').forEach(b=>b.onclick=()=>{const frame=$('#sfr');if(b.dataset.size==='100%'){frame.classList.remove('device-sized');frame.style.removeProperty('--device-width')}else{frame.classList.add('device-sized');frame.style.setProperty('--device-width',b.dataset.size)}$('#deviceMenuToggle').firstChild.textContent='حجم الشاشة: '+b.dataset.label;closeStudioMenu()});
+$('#p1').onclick=()=>setStudioPane('chat');
+$('#p2').onclick=()=>{$('#sbody').dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')};
+document.addEventListener('click',e=>{if(!e.target.closest('#studioMenu'))closeStudioMenu()});
 $('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
 sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
 sq.addEventListener('input',()=>{sq.style.height='auto';sq.style.height=Math.min(sq.scrollHeight,140)+'px'});
