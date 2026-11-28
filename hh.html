@@ -829,8 +829,8 @@ function cbub(role,text,err){const d=document.createElement('div');d.className='
 function crender(){clog.innerHTML='';if(!gchat.length){clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';return}gchat.forEach(m=>cbub(m.r,m.t,m.e))}
 async function csend(text){
   text=text.trim();if(!text||cbusy)return;cbusy=true;$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
-  gchat.push({r:'u',t:text});crender();const w=cbub('a','',0);w.classList.add('thinking');w.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يجهّز الإجابة</span><span class="thinking-clock">0 ث</span>';const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock');
-  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',m=>{wl.textContent=m},'chat');
+  gchat.push({r:'u',t:text});crender();const w=cbub('a','',0);w.classList.add('thinking');w.innerHTML='<span class="thinking-dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="thinking-label">يجهّز الإجابة</span><span class="thinking-clock">0 ث</span>';const wl=w.querySelector('.thinking-label'),wc=w.querySelector('.thinking-clock'),t0=Date.now();const tick=setInterval(()=>{wc.textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',m=>{wl.textContent=m},'chat');clearInterval(tick);
   gchat.push({r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1});gsave();crender();cbusy=false;$('#cgo').disabled=false;
 }
 $('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
