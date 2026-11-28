@@ -489,7 +489,9 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 }
 
 /* Compact step-by-step progress and inline preview skeleton for studio thinking */
-.studio .thinking-studio{align-self:stretch;max-width:100%;width:100%;padding:13px 14px 12px;background:#111820;border:1px solid #303946;border-radius:15px;color:var(--tx);white-space:normal}
+.studio .slog .thinking-studio{display:flex;flex-direction:column;align-self:stretch!important;flex:0 0 auto;width:100%;max-width:100%;min-width:0;box-sizing:border-box;position:relative;inset:auto;clear:both;margin:0;padding:13px 14px 12px;background:#111820;border:1px solid #303946;border-radius:15px;color:var(--tx);white-space:normal;overflow:visible}
+.studio .slog .thinking-studio .thinking-steps{display:flex;position:static;float:none;width:100%;min-width:0;box-sizing:border-box}
+.studio .slog .thinking-studio .thinking-mini-preview{position:relative;inset:auto;float:none;max-width:calc(100% - 31px);box-sizing:border-box}
 .studio .thinking-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .studio .thinking-head .thinking-copy{gap:9px}
 .studio .thinking-steps{list-style:none;padding:8px 0 4px;margin:0;display:flex;flex-direction:column;gap:0}
@@ -1117,7 +1119,7 @@ function syncStudio(){
 }
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
-$('#sback').onclick=()=>{location.hash=''};
+$('#sback').onclick=()=>{if(studio.dataset.pane==='prev'){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('chat');return}location.hash=''};
 function setStudioPane(pane){studio.dataset.pane=pane;if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
 function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classList.remove('open')}
 $('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();updateVersionControls();closeStudioMenu()};
