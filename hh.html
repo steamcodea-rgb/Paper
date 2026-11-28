@@ -685,24 +685,6 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .thinking-dots i{width:4px;height:4px;border-radius:50%;background:#aeb2b9;animation:thinkingDot 1.05s ease-in-out infinite}
 .thinking-dots i:nth-child(2){animation-delay:.15s}.thinking-dots i:nth-child(3){animation-delay:.3s}
 @keyframes thinkingDot{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-/* Builder preview loading overlay */
-#frame{position:relative}
-#frame .builder-preview-skeleton{display:none;position:absolute;inset:0;z-index:8;box-sizing:border-box;padding:22px;background:#e7e8ea;overflow:hidden;pointer-events:none}
-#frame.preview-loading .builder-preview-skeleton{display:flex;flex-direction:column;gap:26px}
-.builder-preview-skeleton .bps-top{height:38px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #c9cbd0;padding-bottom:12px}
-.builder-preview-skeleton i{display:block;border-radius:7px;background:#c4c7cc;animation:skeletonSoft 1.65s ease-in-out infinite}
-.builder-preview-skeleton .bps-top i{width:48px;height:8px}.builder-preview-skeleton .bps-top i:last-child{margin-inline-start:auto;width:90px}
-.builder-preview-skeleton .bps-hero{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;align-items:center;min-height:170px}
-.builder-preview-skeleton .bps-lines{display:grid;gap:12px}
-.builder-preview-skeleton .bps-lines i{height:10px}.builder-preview-skeleton .bps-lines i:first-child{height:20px;width:76%}.builder-preview-skeleton .bps-lines i:nth-child(2){width:96%}.builder-preview-skeleton .bps-lines i:nth-child(3){width:82%}.builder-preview-skeleton .bps-lines i:last-child{height:32px;width:42%;margin-top:8px}
-.builder-preview-skeleton .bps-art{height:145px;border-radius:12px}
-.builder-preview-skeleton .bps-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.builder-preview-skeleton .bps-cards i{height:78px;border-radius:9px}
-#frame.preview-loading #stage iframe{visibility:hidden}
-@keyframes skeletonSoft{0%,100%{opacity:.55}50%{opacity:.95}}
-@media(max-width:600px){#frame .builder-preview-skeleton{padding:13px;gap:18px}.builder-preview-skeleton .bps-hero{min-height:115px;gap:10px}.builder-preview-skeleton .bps-art{height:100px}.builder-preview-skeleton .bps-cards i{height:54px}}
-@media(prefers-reduced-motion:reduce){.thinking-dots i,.builder-preview-skeleton i,.preview-skeleton i,.preview-skeleton-art{animation:none!important}}
-
 </style>
 </head>
 <body>
