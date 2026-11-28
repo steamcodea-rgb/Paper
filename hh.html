@@ -488,6 +488,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
+/* Keep the thinking control visually plain, without a button surface. */
+.studio .slog .studio-progress-status,.studio .slog button.studio-progress-status{appearance:none!important;-webkit-appearance:none!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;box-shadow:none!important;outline-offset:4px}
 /* Fresh studio thinking status and expandable progress sheet */
 .studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
 .studio-progress-status .thinking-chevron{display:inline-block;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
@@ -495,8 +497,9 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-progress-status .progress-pulse{width:6px;height:6px;border-radius:50%;background:var(--saf);animation:progressBlink 1.2s ease-in-out infinite}
 @keyframes progressBlink{50%{opacity:.35}}
 .studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:min(196px,calc(100vw - 44px));box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg2)!important;color:var(--tx)!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:none}
-.studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
-.studio-preview-result .mini-page iframe{position:absolute;top:0;right:0;left:auto;width:430px;height:620px;border:0;transform:scale(.405);transform-origin:top right;pointer-events:none;background:transparent}
+.studio-preview-result .mini-page{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:2px;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.studio-preview-result .mini-page iframe{position:relative;display:block;width:430px;height:620px;min-width:0;border:0;transform:scale(.2025);transform-origin:top right;pointer-events:none;background:transparent}
+.studio-preview-result .mini-page iframe+iframe{margin-right:-215px}
 .studio-preview-result .preview-result-copy{display:flex;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
 .studio-preview-result strong{font-size:.8rem;font-weight:600;color:var(--tx)}
 .studio-preview-result small{font-size:.67rem;color:#aeb8ca}
@@ -1153,7 +1156,7 @@ function finishStudioProgress(){studioProgressIndex=studioProgressSteps.length-1
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div'),status=document.createElement('button');wrap.className='studio-thinking-wrap';status.type='button';status.className='studio-progress-status';status.setAttribute('aria-expanded','false');
- status.innerHTML=(active?'<span class="progress-pulse"></span>':'')+'<span class="studio-progress-label"></span><span class="thinking-chevron" aria-hidden="true">‹</span>';
+ status.innerHTML=(active?'<span class="progress-pulse"></span>':'')+'<span class="studio-progress-label"></span> <span class="thinking-chevron" aria-hidden="true">‹</span>';
  status.querySelector('.studio-progress-label').textContent=active?'يتم التفكير...':formatThinkingDuration(entry.thinkingDurationMs);
  const details=document.createElement('div');details.className='studio-thinking-details';details.hidden=true;const list=document.createElement('ol');list.className='studio-thinking-steps';details.appendChild(list);
  const savedSteps=Array.isArray(entry?.thinkingSteps)?entry.thinkingSteps:null;
@@ -1179,7 +1182,7 @@ function appendStudioProgress(container){createThinkingToggle(container,null,tru
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
- const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة مصغرة للصفحة');card.querySelector('.mini-page').appendChild(frame);setDoc(frame,html);
+ for(let i=0;i<2;i++){const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title',i?'النصف الثاني من المعاينة':'النصف الأول من المعاينة');card.querySelector('.mini-page').appendChild(frame);setDoc(frame,html)}
  const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  container.appendChild(card);
 }
@@ -1199,11 +1202,11 @@ async function sendChat(text){
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:Date.now()-studioThinkingStarted,thinkingSteps:studioProgressSteps.slice()});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
-  advanceStudioProgress(1);
-  const r=await callApi(prompt,()=>{},'studio');
-  const duration=Date.now()-studioThinkingStarted;advanceStudioProgress(2);
+  const progressRun=(async()=>{for(let i=1;i<studioProgressSteps.length;i++){await new Promise(resolve=>setTimeout(resolve,850));advanceStudioProgress(i)}})();
+  const [r]=await Promise.all([callApi(prompt,()=>{},'studio'),progressRun]);
+  const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
-  else{const pr=parseReply(r.text);if(pr.html){advanceStudioProgress(3);html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
+  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   if(!chatLog[chatLog.length-1]?.previewReady&&studioProgressSteps.length)studioProgressSteps[studioProgressSteps.length-1]=['إنهاء الطلب','اكتمل استلام الرد دون تحديث المعاينة'];
