@@ -531,7 +531,7 @@ function parseReply(raw){
 const extract=t=>parseReply(t).html;
 function show(h){
   onPage(h);collectPreviewFiles(h);previewPath='/index.html';$('#currentPath').textContent=previewPath;$('#currentPath').title=previewPath;
-  errs.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
+  errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
   $('#lbl').textContent='ماذا تريد أن تعدّل؟';
   q.placeholder='مثال: غيّر اللون الرئيسي إلى الأخضر وأضف قسم آراء العملاء.';
   $('#gl').textContent='طبّق التعديل'; $('#fresh').hidden=false;
@@ -800,7 +800,7 @@ function analyzeCurrentCode(){
   doc.querySelectorAll('a[href^="#"]').forEach(a=>{const id=decodeURIComponent((a.getAttribute('href')||'').slice(1));if(id&&!ids.has(id))report('warning','رابط داخلي غير موجود','الرابط يشير إلى #'+id+' ولا يوجد عنصر بهذا المعرّف.',a.outerHTML.slice(0,100))});
   doc.querySelectorAll('img').forEach(img=>{if(!img.hasAttribute('alt'))report('warning','صورة بلا وصف بديل','أضف alt للصورة لتحسين إمكانية الوصول.',img.outerHTML.slice(0,100))});
   doc.querySelectorAll('button').forEach(btn=>{if(!(btn.textContent||'').trim()&&!btn.hasAttribute('aria-label')&&!btn.hasAttribute('title'))report('warning','زر بلا اسم واضح','أضف نصاً أو aria-label حتى تتمكن التقنيات المساعدة من وصف الزر.',btn.outerHTML.slice(0,100))});
-  doc.querySelectorAll('input:not([type="hidden"]),select,textarea').forEach(el=>{const id=el.id,hasLabel=(id&&doc.querySelector('label[for="'+CSS.escape(id)+'"]'))||el.closest('label')||el.hasAttribute('aria-label')||el.hasAttribute('aria-labelledby');if(!hasLabel)report('warning','حقل إدخال بلا تسمية','اربط الحقل بعنصر label أو أضف aria-label.',el.outerHTML.slice(0,100))});
+  doc.querySelectorAll('input:not([type="hidden"]),select,textarea').forEach(el=>{const id=el.id,hasLabel=(id&&Array.from(doc.querySelectorAll('label[for]')).some(label=>label.htmlFor===id))||el.closest('label')||el.hasAttribute('aria-label')||el.hasAttribute('aria-labelledby');if(!hasLabel)report('warning','حقل إدخال بلا تسمية','اربط الحقل بعنصر label أو أضف aria-label.',el.outerHTML.slice(0,100))});
   doc.querySelectorAll('script:not([src])').forEach((script,index)=>{
     const type=(script.getAttribute('type')||'').toLowerCase(),code=script.textContent||'';
     if(!code.trim()||type==='application/json'||type==='application/ld+json')return;
@@ -826,6 +826,7 @@ function analyzeCurrentCode(){
   if(!doc.querySelector('title'))report('warning','عنوان الصفحة مفقود','أضف عنصر title داخل head لتحسين عنوان الصفحة.');
   if(!/<!doctype\s+html/i.test(source))addAnalysisFinding('warning','DOCTYPE غير موجود','أضف <!DOCTYPE html> لتجنب وضع العرض القديم في المتصفح.');
   if(!analysisFindings.length)addAnalysisFinding('info','اجتاز الفحص الأساسي','لم تظهر أخطاء بنيوية أو أخطاء صياغة JavaScript في الفحوص المتاحة. هذا لا يثبت خلو الصفحة من جميع الأخطاء المنطقية.');
+  $('#errBtn').textContent='السجل ('+(analysisFindings.length+errs.length)+')';
   return analysisFindings;
 }
 $('#runAnalysis').onclick=()=>{analyzeCurrentCode();renderAnalysisLog()};
