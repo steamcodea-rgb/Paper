@@ -517,8 +517,10 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-thinking-steps li{position:relative;display:flex;gap:10px;min-height:42px;padding:0 0 10px;color:var(--mute)}
 .studio-thinking-steps li:not(:last-child):before{content:"";position:absolute;right:9px;top:19px;width:2px;height:calc(100% - 10px);background:var(--saf);transform-origin:top;transform:scaleY(0);transition:transform .55s cubic-bezier(.2,.7,.2,1)}
 .studio-thinking-steps li.line-drawing:not(:last-child):before,.studio-thinking-steps li.line-drawn:not(:last-child):before{transform:scaleY(1)}
+.studio-thinking-steps li.line-drawing:not(:last-child):before{transition-delay:.82s}
 .studio-thinking-steps .step-circle{position:relative;z-index:1;width:20px;height:20px;flex:none;border:1.5px solid var(--mute);border-radius:50%;background:var(--bg);display:grid;place-items:center;transform:scale(.72);opacity:.35}
-.studio-thinking-steps li.circle-drawn .step-circle{animation:studioCircleDraw .38s cubic-bezier(.2,.8,.2,1) both}
+.studio-thinking-steps li.circle-drawn .step-circle{animation:studioCircleDraw .38s .28s cubic-bezier(.2,.8,.2,1) both}
+.studio-thinking-steps li.has-connector.circle-drawn .step-circle{animation-delay:1.38s}
 @keyframes studioCircleDraw{to{transform:scale(1);opacity:1;border-color:var(--saf)}}
 .studio-thinking-steps li.active .step-circle{border-color:var(--saf);box-shadow:0 0 0 4px rgba(240,178,74,.12)}
 .studio-thinking-steps li.done .step-circle{background:var(--saf);border-color:var(--saf);animation:studioSuccessFill .28s .52s both}
@@ -527,7 +529,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @keyframes studioCheckDraw{to{clip-path:inset(0 0 0 0)}}
 .studio-thinking-steps .step-copy{min-width:0;display:flex;flex-direction:column;gap:1px;opacity:0;filter:blur(5px);transform:translateY(4px);transition:opacity .35s,filter .4s,transform .35s}
 .studio-thinking-steps li.revealed .step-copy{opacity:1;filter:blur(0);transform:none}
-.studio-thinking-steps li .step-copy{transition-delay:.48s}
+.studio-thinking-steps li .step-copy{transition-delay:.68s}
+.studio-thinking-steps li.has-connector .step-copy{transition-delay:1.78s}
 .studio-thinking-steps strong{font-size:.8rem;font-weight:550;color:var(--tx)}
 .studio-thinking-steps .step-description{display:none;color:var(--mute);font-size:.73rem;line-height:1.55}
 .studio-thinking-steps li.description-open .step-description{display:block}
@@ -1149,7 +1152,7 @@ function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,d
    li.innerHTML='<span class="step-circle" aria-hidden="true"></span><div class="step-copy"><button type="button" class="step-title" aria-expanded="false"><strong></strong></button><small class="step-description"></small></div>';
    li.querySelector('strong').textContent=title;li.querySelector('.step-description').textContent=description;
    li.querySelector('.step-title').addEventListener('click',()=>{const open=li.classList.toggle('description-open');li.querySelector('.step-title').setAttribute('aria-expanded',String(open))});
-   root.appendChild(li);if(i>0){const previous=root.children[i-1];previous.classList.remove('line-drawn');previous.classList.add('line-drawing');previous.classList.add('done');}requestAnimationFrame(()=>requestAnimationFrame(()=>{li.classList.add('circle-drawn');li.classList.add('revealed')}));
+   root.appendChild(li);if(i>0){li.classList.add('has-connector');const previous=root.children[i-1];previous.classList.remove('line-drawn');previous.classList.add('line-drawing');previous.classList.add('done');}requestAnimationFrame(()=>requestAnimationFrame(()=>{li.classList.add('circle-drawn');li.classList.add('revealed')}));
   }
   [...root.children].forEach((li,i)=>{li.classList.toggle('done',done||i<target);li.classList.toggle('active',!done&&i===target);if(i<target)li.classList.add('line-drawn')});
  });
@@ -1206,7 +1209,7 @@ async function sendChat(text){
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:Date.now()-studioThinkingStarted,thinkingSteps:studioProgressSteps.slice()});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
-  const progressRun=(async()=>{for(let i=1;i<studioProgressSteps.length;i++){await new Promise(resolve=>setTimeout(resolve,850));advanceStudioProgress(i)}})();
+  const progressRun=(async()=>{for(let i=1;i<studioProgressSteps.length;i++){await new Promise(resolve=>setTimeout(resolve,1900));advanceStudioProgress(i)}})();
   const [r]=await Promise.all([callApi(prompt,()=>{},'studio'),progressRun]);
   const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
