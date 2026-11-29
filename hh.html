@@ -892,9 +892,9 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @media(min-width:1025px){#load .preview-skeleton{min-height:540px!important}.preview-skeleton{padding:30px!important;gap:30px!important}.preview-skeleton-top{height:58px!important}.preview-skeleton-hero{grid-template-columns:1.15fr .85fr!important;min-height:245px!important}.preview-skeleton-art{height:220px!important}.preview-skeleton-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}.preview-skeleton-cards i{height:125px!important}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i,.preview-skeleton-art{animation:none!important;background:#252b34!important}}
 /* First-generation skeleton lives inside the actual preview viewport. */
-#frame.first-build-loading .starter-scan{display:flex}
-#frame.first-build-loading .preview-skeleton{display:none!important}
-#frame .starter-scan{display:none;position:absolute;inset:0;z-index:9;box-sizing:border-box;flex-direction:column;justify-content:center;gap:12px;padding:clamp(14px,2.5vw,28px);overflow:hidden;background:#292f39}
+#stage.first-build-loading .starter-scan{display:flex}
+#stage.first-build-loading iframe{visibility:hidden}
+#stage .starter-scan{display:none;position:absolute;inset:0;z-index:20;box-sizing:border-box;flex-direction:column;justify-content:center;gap:12px;padding:clamp(14px,2.5vw,28px);overflow:hidden;background:#292f39}
 .starter-scan-window{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;padding:clamp(16px,3vw,30px);display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.4vw,26px);border:1px solid #414a57;border-radius:12px;background:#303743}
 .starter-scan-window:after{content:"";position:absolute;z-index:5;inset:-20% auto -20% -42%;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(190,199,211,.035) 20%,rgba(190,199,211,.2) 50%,rgba(190,199,211,.045) 80%,transparent 100%);filter:blur(10px);transform:skewX(-12deg);animation:starterScanPass 2.4s cubic-bezier(.45,0,.35,1) infinite}
 .starter-scan-nav{height:clamp(30px,5vw,48px);flex:none;display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #454e5b}
@@ -914,9 +914,9 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .starter-scan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px);flex:none}
 .starter-scan-cards i{height:clamp(58px,11vw,112px);background:linear-gradient(155deg,#46515f,#39424f);border-color:#515c6b}
 .starter-scan-caption{flex:none;text-align:center;color:#aeb7c4;font-size:.8rem;letter-spacing:.01em}
-@keyframes starterScanPass{0%{left:-42%;opacity:0}12%{opacity:1}85%{opacity:.9}100%{left:112%;opacity:0}}
+@keyframes starterScanPass{0%{transform:translateX(0) skewX(-12deg);opacity:0}12%{opacity:1}85%{opacity:.9}100%{transform:translateX(470%) skewX(-12deg);opacity:0}}
 @media(max-width:600px){#frame .starter-scan{padding:10px;gap:8px}.starter-scan-window{padding:13px;gap:12px}.starter-scan-hero{grid-template-columns:1fr;gap:12px}.starter-scan-art{height:clamp(90px,22vw,145px);min-height:90px}.starter-scan-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.starter-scan-cards i{height:clamp(48px,13vw,70px)}.starter-scan-caption{font-size:.74rem}}
-@media(prefers-reduced-motion:reduce){.starter-scan-window:after{animation:none;left:35%;opacity:.45}}
+@media(prefers-reduced-motion:reduce){.starter-scan-window:after{animation:none;left:35%;transform:skewX(-12deg);opacity:.45}}
 </style>
 <style id="nox-builder-prompt-card-match">
 .studio .conversation-composer{
@@ -1120,7 +1120,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     </div>
   </div>
   <div class="build-thinking-slot" id="frameThinkingSlot"></div>
-  <div class="frame" id="frame"><div class="starter-scan" id="starterScan" aria-label="جاري تجهيز معاينة الصفحة" aria-hidden="true"><div class="starter-scan-window"><div class="starter-scan-nav"><i></i><i></i><i></i><span></span><b></b></div><div class="starter-scan-hero"><div class="starter-scan-copy"><i></i><i></i><i></i><i></i><b></b></div><div class="starter-scan-art"></div></div><div class="starter-scan-cards"><i></i><i></i><i></i></div></div><div class="starter-scan-caption">يتم تجهيز معاينة الصفحة</div></div><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe><div class="starter-scan" id="starterScan" aria-label="جاري تجهيز معاينة الصفحة" aria-hidden="true"><div class="starter-scan-window"><div class="starter-scan-nav"><i></i><i></i><i></i><span></span><b></b></div><div class="starter-scan-hero"><div class="starter-scan-copy"><i></i><i></i><i></i><i></i><b></b></div><div class="starter-scan-art"></div></div><div class="starter-scan-cards"><i></i><i></i><i></i></div></div><div class="starter-scan-caption">يتم تجهيز معاينة الصفحة</div></div></div></div>
   <pre id="code"></pre>
 </section>
 
@@ -1234,7 +1234,7 @@ function parseReply(raw){
 }
 const extract=t=>parseReply(t).html;
 function show(h){
-  $('#load').classList.remove('on');$('#frame').classList.remove('first-build-loading');$('#frame').classList.add('preview-loading');
+  $('#load').classList.remove('on');$('#stage').classList.remove('first-build-loading');$('#frame').classList.add('preview-loading');
   onPage(h);previewPath='/index.html';updatePreviewAddress(previewPath);
   errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
   $('#lbl').textContent='ماذا تريد أن تعدّل؟';
@@ -1386,7 +1386,7 @@ async function build(text){
     $('#res').classList.add('on');
     tab(1);
     $('#frame').classList.remove('preview-loading');
-    $('#frame').classList.add('first-build-loading');
+    $('#stage').classList.add('first-build-loading');
   }
   if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
   else $('#load').classList.add('on');
