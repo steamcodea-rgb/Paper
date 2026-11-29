@@ -1,6 +1,6 @@
 // Vercel Serverless Function — NVIDIA primary, Nox optional fallback.
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-const DEFAULT_MODEL = 'nvidia/nemotron-3.5-lightning-30b-a3b';
+const DEFAULT_MODEL = 'moonshotai/kimi-k3.1-pro';
 const NOX_URL = 'https://nox.bmg-inc.web.id/api/v1/ai/chatgpt';
 const MAX_PROMPT_LENGTH = 30000;
 const TIMEOUT_MS = 300000;
@@ -49,11 +49,12 @@ module.exports = async function handler(req, res) {
           Accept: 'text/event-stream'
         },
         body: JSON.stringify({
-          model: process.env.NVIDIA_MODEL || DEFAULT_MODEL,
+          model: DEFAULT_MODEL,
           messages: [{ role: 'user', content: prompt }],
           temperature: 0.7,
           top_p: 0.9,
-          max_tokens: 8192,
+          max_tokens: 16384,
+          reasoning_effort: 'high',
           stream: true
         }),
         signal: controller.signal
@@ -74,6 +75,8 @@ module.exports = async function handler(req, res) {
       res.setHeader('Cache-Control', 'no-cache, no-transform');
       res.setHeader('Connection', 'keep-alive');
       res.setHeader('X-Accel-Buffering', 'no');
+      res.socket?.setNoDelay?.(true);
+      res.flushHeaders?.();
       if (!upstream.body) return sendJson(res, 502, { success: false, error: 'NVIDIA returned an empty stream.' });
 
       const reader = upstream.body.getReader();
