@@ -1114,7 +1114,7 @@ async function build(text){
     const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
-  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?'Kimi يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
+  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?'GLM-5.3-Flash يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
   if(!html&&pref.plan!=='0'){
     const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
@@ -1259,7 +1259,7 @@ function makeStudioSteps(request,kind='studio'){
  if(kind==='chat')return [
   ['استلام الطلب','تم استلام رسالتك وتجهيزها للإرسال.'],
   ['إرسال الطلب','تم إرسال الطلب إلى NVIDIA API.'],
-  ['تفكير النموذج','بانتظار أجزاء reasoning_content من Kimi.'],
+  ['تفكير النموذج','بانتظار أجزاء reasoning_content من GLM-5.3-Flash.'],
   ['توليد الرد','سيبدأ عرض نص الإجابة عند وصول content.'],
   ['اكتمال التدفق','بانتظار إشارة اكتمال SSE.'],
   ['تجهيز الرد','سيتم تجهيز الإجابة بعد اكتمال التدفق.']
@@ -1267,7 +1267,7 @@ function makeStudioSteps(request,kind='studio'){
  return [
   ['تجهيز سياق الصفحة','قراءة نسخة الصفحة الحالية وتجهيزها مع طلبك.'],
   ['إرسال الطلب','تم إرسال تعليمات التعديل إلى NVIDIA API.'],
-  ['تفكير النموذج','بانتظار أجزاء reasoning_content من Kimi.'],
+  ['تفكير النموذج','بانتظار أجزاء reasoning_content من GLM-5.3-Flash.'],
   ['توليد النتيجة','سيظهر محتوى الإجابة تدريجيًا عند وصول content.'],
   ['اكتمال التدفق','بانتظار إشارة اكتمال SSE.'],
   ['تحليل النتيجة','سيتم تحليل الرد بعد اكتمال استقبال النص.'],
@@ -1309,7 +1309,7 @@ function advanceStudioApiStage(stage){
  const descriptions={
   waiting:'اتصل الخادم بالمزود، ويجري انتظار أول حدث من التدفق.',
   first_token:'وصل أول حدث من النموذج عبر SSE.',
-  reasoning:'يصل الآن reasoning_content من Kimi جزءًا بجزء.',
+  reasoning:'يصل الآن reasoning_content من GLM-5.3-Flash جزءًا بجزء.',
   answer_start:'انتهى طور التفكير وبدأ النموذج إرسال content.',
   completed:'وصلت إشارة اكتمال تدفق SSE.',
   parsed:'اكتمل استقبال النص ويجري تجهيز النتيجة.',

@@ -1,6 +1,6 @@
 // Vercel Serverless Function — NVIDIA primary, Nox optional fallback.
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-const DEFAULT_MODEL = 'moonshotai/kimi-k3.1-pro';
+const DEFAULT_MODEL = 'z-ai/glm-5.3-flash';
 const NOX_URL = 'https://nox.bmg-inc.web.id/api/v1/ai/chatgpt';
 const MAX_PROMPT_LENGTH = 30000;
 const TIMEOUT_MS = 300000;
