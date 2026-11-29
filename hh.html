@@ -495,6 +495,12 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
+/* GPT status: plain inline text and model mark, with no bubble or toggle. */
+.gpt-thinking-status{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:2px 0 10px;direction:rtl;text-align:start;color:#9299a8;font:500 .82rem/1.6 var(--sans)}
+.gpt-thinking-status img{width:19px;height:19px;object-fit:contain;border-radius:5px;flex:none}
+.gpt-thinking-status span{display:inline-block}
+.gpt-thinking-status .is-thinking{animation:gptThinkingPulse 1.35s ease-in-out infinite}
+@keyframes gptThinkingPulse{0%,100%{opacity:.55}50%{opacity:1}}
 /* Persistent model-aware reasoning display. */
 .studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 10px;direction:rtl;text-align:start;order:0}
 .studio-thinking-label{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:0 0 5px;padding:0;border:0;background:transparent;color:#9299a8;font:500 .82rem/1.6 var(--sans);text-align:start;direction:rtl;cursor:default}
@@ -1235,9 +1241,10 @@ async function revealReply(content,text,scroller){
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
-    d.classList.add('md');if(entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
+    d.classList.add('md');if(entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
     if(animate&&cls==='a')revealReply(content,text,slog).then(()=>{messageActions(d,chatLog,entry);if(entry?.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else content.innerHTML=md(text);
   }else d.textContent=text;
+  if(cls==='a e'&&entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
   if(cls==='a'){if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
@@ -1296,7 +1303,19 @@ function createStudioThinkingIndicator(container,entry,active=false){
  else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
  label.append(icon,caption);wrap.append(label);container.appendChild(wrap);return wrap;
 }
-function appendStudioProgress(container,studioMode=false){if(studioThinkingModel==='minimax')createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);chatFollow(container)}
+function createGPTThinkingStatus(container,entry,active=false){
+ const wrap=document.createElement('div');wrap.className='gpt-thinking-status';
+ const icon=document.createElement('img');icon.src=thinkingModelImage('gpt-6');icon.alt='';
+ const caption=document.createElement('span');
+ caption.textContent=active?'يفكر...':'استغرق تفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
+ if(active)caption.classList.add('is-thinking');
+ wrap.append(icon,caption);container.appendChild(wrap);return wrap;
+}
+function appendStudioProgress(container,studioMode=false){
+ if(studioThinkingModel==='minimax')createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);
+ else createGPTThinkingStatus(container,null,true);
+ chatFollow(container)
+}
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
@@ -1697,9 +1716,10 @@ function openFeedback(store,entry,action){
 }
 function cbub(role,text,err,entry,animate=false){
   const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
-  if(role==='a'&&!err){if(entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
+  if(role==='a'&&!err){if(entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
   else d.textContent=text;
   if(role==='a'&&err&&entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);
+  if(role==='a'&&err&&entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);
   if(role==='a'&&!err&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
 }
 function crender(animateLast=false){
