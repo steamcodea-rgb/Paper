@@ -745,6 +745,38 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .thinking-dots i:nth-child(2){animation-delay:.15s}.thinking-dots i:nth-child(3){animation-delay:.3s}
 @keyframes thinkingDot{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
 </style>
+
+<style id="gold-preview-frame">
+/* A precise gold bezel around the actual desktop preview in both builders. */
+#frame,
+#sfr{
+  box-sizing:border-box;
+  padding:5px;
+  border:1px solid #d9a84d;
+  border-radius:12px;
+  background:linear-gradient(145deg,#ffe3a0 0%,#c18a35 24%,#f0b24a 52%,#a87329 78%,#ffdc8b 100%);
+  box-shadow:0 0 0 1px rgba(240,178,74,.2),0 9px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.55);
+  overflow:hidden;
+}
+#frame #stage,
+#frame .preview-skeleton,
+#sfr > iframe,
+#sfr > .preview-skeleton,
+#sfr > #studioCode{
+  border-radius:6px;
+  overflow:hidden;
+}
+#frame iframe,
+#sfr > iframe{
+  display:block;
+  width:100%;
+  height:100%;
+  border:0;
+  border-radius:6px;
+  background:#fff;
+}
+</style>
+
 </head>
 <body>
 <div class="wrap">
