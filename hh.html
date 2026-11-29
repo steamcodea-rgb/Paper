@@ -1725,16 +1725,32 @@ function fitStudioDevice(){
   if(!availableWidth)return;
   const width=studioPreviewWidth||1440,height=studioPreviewHeight||900;
   const scale=Math.min(1,availableWidth/width)*studioPreviewZoom;
-  frame.style.width=Math.round(width*scale)+'px';
-  frame.style.height=Math.round(height*scale)+'px';
+  const scaledWidth=Math.round(width*scale),scaledHeight=Math.round(height*scale);
+  // Lock the outer frame to the exact scaled device dimensions; do not let flex/max-width rewrite them.
+  frame.style.flex='none';
+  frame.style.width=scaledWidth+'px';
+  frame.style.minWidth=scaledWidth+'px';
+  frame.style.maxWidth='none';
+  frame.style.height=scaledHeight+'px';
+  frame.style.minHeight=scaledHeight+'px';
+  frame.style.maxHeight='none';
   frame.style.position='relative';
   frame.style.overflow='hidden';
+  frame.style.boxSizing='border-box';
+  // The iframe keeps the selected device's real CSS viewport, then scales as one unit inside its frame.
+  preview.style.display='block';
   preview.style.position='absolute';
   preview.style.left='0';
   preview.style.top='0';
   preview.style.width=width+'px';
-  preview.style.height=height+'px';
+  preview.style.minWidth=width+'px';
   preview.style.maxWidth='none';
+  preview.style.height=height+'px';
+  preview.style.minHeight=height+'px';
+  preview.style.maxHeight='none';
+  preview.style.margin='0';
+  preview.style.padding='0';
+  preview.style.boxSizing='border-box';
   preview.style.transformOrigin='0 0';
   preview.style.transform='scale('+scale+')';
 }
