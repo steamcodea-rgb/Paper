@@ -1019,11 +1019,21 @@ async function readNvidiaStream(response,onStage,onDelta){
   while(true){
    const {value,done}=await reader.read();if(done)break;
    buffer+=decoder.decode(value,{stream:true});
-   const lines=buffer.split(/\r?\n/);buffer=lines.pop()||'';
+   const lines=buffer.split(/\r\n|\r|\n/);buffer=lines.pop()||'';
    for(const line of lines)processLine(line);
   }
   buffer+=decoder.decode();if(buffer)processLine(buffer);emitEvent();
  }finally{reader.releaseLock()}
+ /* Some NVIDIA NIM serving configurations place reasoning inside content
+    using MiniMax's <mm:think> markers instead of a separate delta field. */
+ if(!reasoning&&answer.includes('<mm:think>')){
+  const blocks=[...answer.matchAll(/<mm:think>([\s\S]*?)<\/mm:think>/gi)];
+  if(blocks.length){
+   reasoning=blocks.map(match=>match[1].trim()).filter(Boolean).join('\n\n');
+   answer=answer.replace(/<mm:think>[\s\S]*?<\/mm:think>/gi,'').trim();
+   if(reasoning&&onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning});
+  }
+ }
  if(onStage)onStage('completed');
  return {text:answer,reasoning};
 }
