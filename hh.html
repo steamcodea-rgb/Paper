@@ -1698,7 +1698,7 @@ async function csend(text){
  let liveContent='';
  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat',advanceStudioApiStage,event=>{
   if(event.type==='reasoning'){updateStudioStreamProgress(event);return}
-  if(event.type==='content'&&!studioAnswerStarted){studioAnswerStarted=true;const thinkingWrap=studioActiveThinkingReasoning?.parentElement;if(thinkingWrap&&!studioThinkingExpanded)thinkingWrap.hidden=true}
+  if(event.type==='content'&&!studioAnswerStarted)studioAnswerStarted=true;
   /* Buffer answer chunks. Do not render them until the provider stream has fully closed. */
   if(event.type==='content')liveContent=event.total||'';
  },chatModel,chatAbortController.signal);
