@@ -1319,7 +1319,7 @@ async function sendChat(text){
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
+  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
   let partialAnswer='';const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,event=>{if(event.type==='content')partialAnswer=event.total||'';updateStudioStreamProgress(event)},selectedBuildModel,studioAbortController.signal);
   const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg==='تم إيقاف الاستجابة.'&&partialAnswer?partialAnswer:r.msg,e:r.msg==='تم إيقاف الاستجابة.'&&partialAnswer?0:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:getThinkingStatus(r),thinkingReasoning:studioReasoningText});
