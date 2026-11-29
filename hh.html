@@ -528,7 +528,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-thinking-live-reasoning table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
 .studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:min(196px,calc(100vw - 44px));box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg2)!important;color:var(--tx)!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:none}
 .studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
-.studio-preview-result .mini-page iframe{position:absolute;top:0;right:0;width:1200px;height:760px;border:0;transform:scale(.15);transform-origin:top right;pointer-events:none;background:transparent}
+.studio-preview-result .mini-page iframe{position:absolute;top:0;right:0;width:1200px!important;min-width:1200px!important;max-width:none!important;height:760px!important;border:0;transform-origin:top right;pointer-events:none;background:transparent}
 .studio-preview-result .preview-result-copy{display:flex;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
 .studio-preview-result:focus-visible{outline:2px solid #d9ad55!important;outline-offset:3px}
 #versionAutoTrim{width:auto;flex:none}
@@ -1361,7 +1361,7 @@ function appendStudioProgress(container,studioMode=false){
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
- const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة سطح المكتب المصغرة');card.querySelector('.mini-page').appendChild(frame);setDoc(frame,html);
+ const viewport=card.querySelector('.mini-page');const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة سطح المكتب المصغرة');frame.style.setProperty('width','1200px','important');frame.style.setProperty('min-width','1200px','important');frame.style.setProperty('max-width','none','important');frame.style.setProperty('height','760px','important');const fitMiniDesktop=()=>{const scale=viewport.clientWidth/1200;frame.style.transform='scale('+scale+')';};viewport.appendChild(frame);fitMiniDesktop();if('ResizeObserver'in window)new ResizeObserver(fitMiniDesktop).observe(viewport);setDoc(frame,html);
  const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  container.appendChild(card);
 }
