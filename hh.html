@@ -1695,14 +1695,12 @@ async function csend(text){
  text=text.trim();if(!text||cbusy)return;
  cbusy=true;chatAbortController=new AbortController();const chatModel=selectedBuildModel;chatThinkingStarted=Date.now();startStudioProgress(chatModel);setStopButton($('#cgo'),true);cq.value='';cq.style.height='auto';
  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
- let liveReply=null,liveContent='';
+ let liveContent='';
  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat',advanceStudioApiStage,event=>{
   if(event.type==='reasoning'){updateStudioStreamProgress(event);return}
   if(event.type==='content'&&!studioAnswerStarted){studioAnswerStarted=true;const thinkingWrap=studioActiveThinkingReasoning?.parentElement;if(thinkingWrap&&!studioThinkingExpanded)thinkingWrap.hidden=true}
-  liveContent=event.total||'';
-  if(!liveReply){liveReply=document.createElement('div');liveReply.className='b a md';liveReply.innerHTML='<div class="reply-content"></div>';clog.appendChild(liveReply)}
-  liveReply.querySelector('.reply-content').innerHTML=md(liveContent);
-  chatFollow(clog);
+  /* Buffer answer chunks. Do not render them until the provider stream has fully closed. */
+  if(event.type==='content')liveContent=event.total||'';
  },chatModel,chatAbortController.signal);
  const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r),stopped=status==='stopped';
  const partial=liveContent.trim();
