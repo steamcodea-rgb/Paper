@@ -1278,7 +1278,8 @@ async function build(text){
   const thinkingText=$('#buildThinkingText');
   const thinkingToggle=$('#buildThinkingToggle');
   const thinkingSlot=html?$('#frameThinkingSlot'):$('#load');
-  thinkingSlot.insertBefore(thinkingPanel,thinkingSlot.firstChild);
+  if(html)thinkingSlot.appendChild(thinkingPanel);
+  else{const loadHead=thinkingSlot.querySelector('.load-head');if(loadHead)loadHead.insertAdjacentElement('afterend',thinkingPanel);else thinkingSlot.appendChild(thinkingPanel);}
   thinkingPanel.hidden=!['stepfun','minimax'].includes(activeModel);
   thinkingPanel.classList.remove('is-expanded');
   thinkingToggle.setAttribute('aria-expanded','false');
