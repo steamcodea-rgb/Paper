@@ -649,7 +649,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .build-steps-chevron,.build-plan-chevron{width:17px;height:17px;flex:none;transition:transform .2s}
 .build-steps-toggle[aria-expanded="true"] .build-steps-chevron,.build-plan-toggle[aria-expanded="true"] .build-plan-chevron{transform:rotate(90deg)}
 .build-plan{margin-top:8px;border-top:1px solid var(--line)}
-.build-plan-window{max-height:76px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:max-height .2s}
+.build-plan-window{max-height:0;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none;transition:max-height .2s}
 .build-plan-window::-webkit-scrollbar{display:none}
 .build-plan.is-expanded .build-plan-window{max-height:230px}
 .build-plan-toggle{color:var(--saf2)}
