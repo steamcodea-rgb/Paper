@@ -1125,19 +1125,20 @@ async function build(text){
   else $('#load').classList.add('on');
   $('#brief').hidden=true;
   const t0=Date.now();let brief='';
+  const activeModel=selectedBuildModel;
+  const modelLabel=activeModel==='stepfun'?'Step 5 Preview':activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
   const thinkingPanel=$('#buildThinking');
   $('#load').insertBefore(thinkingPanel,$('#load').querySelector('.preview-skeleton'));
-  thinkingPanel.hidden=true;$('#buildThinkingText').innerHTML='';
+  $('#buildThinkingText').innerHTML='';
   $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
-  $('#buildThinkingLabel').textContent=(selectedBuildModel==='stepfun'?'Step 5 Preview':selectedBuildModel==='minimax'?'MiniMax M3.1':'GPT-6')+' · يفكر';
+  $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
+  thinkingPanel.hidden=!['stepfun','minimax'].includes(activeModel);
   $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const buildStage=stage=>{
     const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
-  const activeModel=selectedBuildModel;
-  const modelLabel=activeModel==='stepfun'?'Step 5 Preview':activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
   const buildDelta=event=>{
     if(event.type==='reasoning'){
       thinkingPanel.hidden=false;
