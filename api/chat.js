@@ -1,6 +1,6 @@
-// Vercel Serverless Function — NVIDIA primary, Nox optional fallback.
+// Vercel Serverless Function — explicit model routing: MiniMax via NVIDIA, GPT-6 via Nox.
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
-const DEFAULT_MODEL = 'deepseek-ai/deepseek-v4.1-flash';
+const MINIMAX_MODEL = 'minimaxai/minimax-m3.1-flash';
 const NOX_URL = 'https://nox.bmg-inc.web.id/api/v1/ai/chatgpt';
 const MAX_PROMPT_LENGTH = 30000;
 const TIMEOUT_MS = 300000;
@@ -19,7 +19,9 @@ module.exports = async function handler(req, res) {
   }
 
   const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt : '';
-  const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId.slice(0, 200) : '';
+  const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId.slice(0, 12000) : '';
+  const requestedModel = req.body?.model === 'minimax' ? 'minimax' : 'gpt-6';
+
   if (!prompt.trim()) return sendJson(res, 400, { success: false, error: 'الطلب فارغ.' });
   if (prompt.length > MAX_PROMPT_LENGTH) {
     return sendJson(res, 413, { success: false, error: 'تجاوز الطلب الحد الأقصى البالغ 30000 حرف.' });
@@ -27,20 +29,17 @@ module.exports = async function handler(req, res) {
 
   const nvidiaKey = String(process.env.NVIDIA_API_KEY || '').trim();
   const noxKey = String(process.env.NOX_API_KEY || '').trim();
-  const useNvidia = Boolean(nvidiaKey);
-  const useNox = !useNvidia && Boolean(noxKey);
-
-  if (!useNvidia && !useNox) {
-    return sendJson(res, 503, {
-      success: false,
-      error: 'لم يتم ضبط NVIDIA_API_KEY أو NOX_API_KEY في Vercel Environment Variables.'
-    });
+  if (requestedModel === 'minimax' && !nvidiaKey) {
+    return sendJson(res, 503, { success: false, error: 'اخترت MiniMax M3.1، لكن NVIDIA_API_KEY غير مضبوط في إعدادات Vercel.' });
+  }
+  if (requestedModel === 'gpt-6' && !noxKey) {
+    return sendJson(res, 503, { success: false, error: 'اخترت GPT-6، لكن NOX_API_KEY غير مضبوط في إعدادات Vercel.' });
   }
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    if (useNvidia) {
+    if (requestedModel === 'minimax') {
       const upstream = await fetch(NVIDIA_URL, {
         method: 'POST',
         headers: {
@@ -49,7 +48,7 @@ module.exports = async function handler(req, res) {
           Accept: 'text/event-stream'
         },
         body: JSON.stringify({
-          model: DEFAULT_MODEL,
+          model: MINIMAX_MODEL,
           messages: [{ role: 'user', content: prompt }],
           temperature: 0.7,
           top_p: 0.9,
@@ -70,6 +69,7 @@ module.exports = async function handler(req, res) {
         return sendJson(res, upstream.status, { success: false, error: String(message).slice(0, 500) });
       }
 
+      if (!upstream.body) return sendJson(res, 502, { success: false, error: 'NVIDIA returned an empty stream.' });
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache, no-transform');
@@ -77,7 +77,6 @@ module.exports = async function handler(req, res) {
       res.setHeader('X-Accel-Buffering', 'no');
       res.socket?.setNoDelay?.(true);
       res.flushHeaders?.();
-      if (!upstream.body) return sendJson(res, 502, { success: false, error: 'NVIDIA returned an empty stream.' });
 
       const reader = upstream.body.getReader();
       try {
@@ -106,7 +105,11 @@ module.exports = async function handler(req, res) {
         'Content-Type': 'application/json',
         Accept: 'application/json'
       },
-      body: JSON.stringify({ message: prompt, ...(sessionId ? { sessionId } : {}) }),
+      body: JSON.stringify({
+        message: prompt,
+        model: 'default',
+        ...(sessionId ? { sessionId } : {})
+      }),
       signal: controller.signal
     });
     const data = await upstream.json().catch(() => ({}));

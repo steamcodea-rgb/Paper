@@ -33,6 +33,12 @@ header{display:flex;align-items:center;justify-content:space-between;padding:16p
 .composer label{display:block;font-family:var(--ruq);font-weight:700;font-size:1.35rem;margin-bottom:2px}
 textarea#q{width:100%;background:none;border:0;outline:0;resize:none;color:var(--pink);font:inherit;font-size:1.05rem;min-height:104px;max-height:260px}
 textarea#q::placeholder{color:#7a7f95}
+.model-picker{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:9px 0 5px}
+.model-picker-label{font-size:.82rem;color:#5b6180;font-weight:500}
+.model-choice{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:5px 11px;border:1px solid rgba(20,32,63,.24);border-radius:10px;background:transparent;color:var(--pink);font:inherit;font-size:.86rem;cursor:pointer;transition:background .18s,border-color .18s}
+.model-choice[aria-pressed="true"]{background:rgba(20,32,63,.09);border-color:var(--pink);box-shadow:inset 0 0 0 1px var(--pink)}
+.model-choice img{width:23px;height:23px;object-fit:contain;border-radius:6px;flex:none}
+@media(max-width:480px){.model-picker{gap:6px}.model-choice{padding:5px 8px;font-size:.8rem}}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid rgba(20,32,63,.2);padding-top:12px;margin-top:6px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:none;color:var(--pink);border:1px solid rgba(20,32,63,.3);border-radius:8px;padding:4px 12px;font:inherit;font-size:.85rem;cursor:pointer;transition:background .2s}
@@ -748,6 +754,11 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <form class="composer" id="f">
   <label for="q" id="lbl">ما الصفحة التي تريدها؟</label>
   <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea>
+  <div class="model-picker" id="buildModelPicker" role="group" aria-label="نموذج الذكاء الاصطناعي">
+    <span class="model-picker-label">النموذج:</span>
+    <button type="button" class="model-choice" data-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt="">GPT-6</button>
+    <button type="button" class="model-choice" data-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt="">MiniMax M3.1</button>
+  </div>
   <details class="opts"><summary>خيارات التصميم: الطابع واللون واللغة</summary><div class="ctl">
     <div class="grp" data-k="style" role="group" aria-label="الطابع"><span class="gl">الطابع</span><button type="button" class="opt on" data-v="">تلقائي</button><button type="button" class="opt" data-v="luxurious and elegant">فاخر</button><button type="button" class="opt" data-v="minimal and airy">بسيط</button><button type="button" class="opt" data-v="bold and expressive">جريء</button><button type="button" class="opt" data-v="classic and traditional">كلاسيكي</button><button type="button" class="opt" data-v="playful and colorful">مرح</button></div>
     <div class="grp" data-k="color" role="group" aria-label="اللون الرئيسي"><span class="gl">اللون</span><button type="button" class="dot on" data-v="" aria-label="تلقائي" style="background:conic-gradient(#f0b24a,#d6456b,#7a4fd1,#2f7be0,#1f9d7a,#f0b24a)"></button><button type="button" class="dot" data-v="saffron gold #f0b24a" aria-label="ذهبي" style="background:#f0b24a"></button><button type="button" class="dot" data-v="emerald green #1f9d7a" aria-label="أخضر" style="background:#1f9d7a"></button><button type="button" class="dot" data-v="rose #d6456b" aria-label="وردي" style="background:#d6456b"></button><button type="button" class="dot" data-v="azure blue #2f7be0" aria-label="أزرق" style="background:#2f7be0"></button><button type="button" class="dot" data-v="violet #7a4fd1" aria-label="بنفسجي" style="background:#7a4fd1"></button><button type="button" class="dot" data-v="graphite monochrome #3b3f4a" aria-label="رمادي" style="background:#3b3f4a"></button></div>
@@ -994,12 +1005,12 @@ async function readNvidiaStream(response,onStage,onDelta){
  return {text:answer,reasoning};
 }
 
-async function callApi(prompt,onRetry,key,onStage,onDelta){
+async function callApi(prompt,onRetry,key,onStage,onDelta,model){
  lastPrompt=prompt;const useS=key?sess[key]:null;
  for(let attempt=0;attempt<2;attempt++){
   try{
    if(onStage)onStage('sending');
-   const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({prompt,sessionId:useS||null}),signal:AbortSignal.timeout(300000)});
+   const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({prompt,sessionId:useS||null,model:model||"gpt-6"}),signal:AbortSignal.timeout(300000)});
    if(onStage)onStage('waiting');
    const type=response.headers.get('content-type')||'';
    if(!response.ok){
@@ -1016,7 +1027,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta){
     const data=await response.json().catch(()=>({}));
     if(data?.success===false)throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
     const message=data?.choices?.[0]?.message||data?.message||{};
-    reasoning=typeof message.reasoning_content==='string'?message.reasoning_content:'';
+    reasoning=typeof message.reasoning_content==='string'?message.reasoning_content:(typeof data?.result?.think==='string'?data.result.think:'');
     answer=data?.result?.message||data?.response||data?.text||message.content||'';
     if(reasoning){if(onStage)onStage('first_token');if(onStage)onStage('reasoning');if(onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning})}
     if(typeof answer==='string'&&answer){if(onStage)onStage('first_token');if(onStage)onStage('answer_start');if(onStage)onStage('streaming');if(onDelta)onDelta({type:'content',text:answer,total:answer})}
@@ -1055,15 +1066,17 @@ async function build(text){
     const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
-  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?'DeepSeek V4.1 Flash يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
+  const activeModel=selectedBuildModel;
+  const modelLabel=activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
+  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
   if(!html&&pref.plan!=='0'){
-    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta);
+    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
   }
   stage='build';tb=Date.now();
   let prompt=wrap(text,html,brief);
   if(prompt.length>29900) prompt=wrap(text,html,'');
-  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta);
+  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta,activeModel);
   clearInterval(tick);$('#lt').textContent='';
   if(!r.ok){setMsg(r.msg,true);$('#frame').classList.remove('preview-loading')}
   else{
@@ -1072,7 +1085,7 @@ async function build(text){
       $('#lp').textContent='يُصحّح وَرَّاق الرد';
       const sfx='\n\nIMPORTANT: your previous reply contained no valid HTML. Reply again with ONLY the complete page inside one ```html fenced code block.';
       const rp=wrap(text,html,brief)+sfx;
-      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta);if(r2.ok) pr=parseReply(r2.text);}
+      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta,activeModel);if(r2.ok) pr=parseReply(r2.text);}
     }
     if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
@@ -1343,6 +1356,19 @@ $('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').text
 /* ===== تطوير الواجهة: الأعمال، الأفكار، الخيارات، تحسين الوصف ===== */
 let pid=Date.now().toString(36);
 const pref={style:'',color:'',lang:'',plan:'1'};
+let selectedBuildModel='gpt-6';
+try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='gpt-6')selectedBuildModel=savedModel}catch(e){}
+function syncBuildModelPicker(){
+  document.querySelectorAll('#buildModelPicker [data-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===selectedBuildModel?'true':'false'));
+}
+$('#buildModelPicker').addEventListener('click',e=>{
+  const button=e.target.closest('[data-model]');
+  if(!button)return;
+  selectedBuildModel=button.dataset.model;
+  try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}
+  syncBuildModelPicker();
+});
+syncBuildModelPicker();
 function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
 function works(){try{return JSON.parse(localStorage.getItem('pb_works')||'[]')}catch(e){return[]}}
 function putWorks(a){try{localStorage.setItem('pb_works',JSON.stringify(a))}catch(e){try{localStorage.setItem('pb_works',JSON.stringify(a.slice(0,3)))}catch(x){}}}
