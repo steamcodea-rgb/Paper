@@ -973,9 +973,10 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 
 /* Studio device presets are visible as screen icons, matching the creator page. */
-#studioDevs{display:flex;flex:1 1 100%;width:100%;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;order:1}
-#studioDevs .dv{flex:1;width:auto;height:42px;border:0;border-radius:0;background:transparent;color:var(--tx);display:grid;place-items:center;padding:0}
-#studioDevs .dv+.dv{border-inline-start:1px solid var(--line)}
+#studioDevs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));flex:1 1 100%;width:100%;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;order:1}
+#studioDevs .dv{min-width:0;width:auto;height:42px;border:0;border-radius:0;background:transparent;color:var(--tx);display:grid;place-items:center;padding:0}
+#studioDevs .dv:nth-child(n+7){border-top:1px solid var(--line)}
+#studioDevs .dv:not(:nth-child(6n+1)){border-inline-start:1px solid var(--line)}
 #studioDevs .dv.on{background:var(--saf);color:#14203f}
 #studioDevs .dv svg{width:19px;height:19px;display:block}
 #dinfo{order:2;margin-inline-end:auto}
@@ -1963,9 +1964,19 @@ $('#errBtn').onclick=()=>{$('#more').open=false;renderAnalysisLog();$('#edlg').s
 $('#eclose').onclick=()=>$('#edlg').close();
 $('#pinsp').onclick=()=>{$('#more').open=false;$('#pre').textContent=lastPrompt||'لا يوجد طلب بعد.';$('#pdlg').showModal()};
 $('#pclose').onclick=()=>$('#pdlg').close();$('#pcopy').onclick=()=>copy(lastPrompt);
-const DEV=[['computer',1280,800,'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>'],['tablet',768,1024,'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M11 18.5h2"/>'],['phone',390,844,'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>']];
+const DEV=[
+ ['computer',1280,800,'<path d="M3 5h18v12H3zM8 21h8M12 17v4"/>','كمبيوتر'],
+ ['tablet',768,1024,'<rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M11 18.5h2"/>','تابلت'],
+ ['phone',390,844,'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>','هاتف'],
+ ['phoneSmall',360,800,'<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18.5h2"/>','هاتف صغير'],
+ ['phoneWide',844,390,'<rect x="2" y="7" width="20" height="10" rx="2"/><path d="M18.5 11v2"/>','هاتف أفقي'],
+ ['tabletWide',1024,768,'<rect x="2.5" y="5" width="19" height="14" rx="2"/><path d="M18.5 11v2"/>','تابلت أفقي'],
+ ['laptop',1366,768,'<path d="M4 4h16v13H4zM2 20h20l-2-3H4z"/>','لابتوب'],
+ ['desktop',1440,900,'<rect x="3" y="3" width="18" height="15" rx="1"/><path d="M12 18v3M8 21h8"/>','كمبيوتر 1440'],
+ ['wide',1920,1080,'<rect x="2" y="4" width="20" height="14" rx="1"/><path d="M12 18v3M8 21h8"/>','شاشة عريضة']
+];
 const dv={full:true,w:390,h:844,selected:''},stg=$('#stage'),devs=$('#studioDevs');
-devs.innerHTML=DEV.map(d=>'<button type="button" class="dv" data-device="'+d[0]+'" title="'+({computer:'كمبيوتر',tablet:'تابلت',phone:'هاتف'}[d[0]])+'" aria-label="'+({computer:'كمبيوتر',tablet:'تابلت',phone:'هاتف'}[d[0]])+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d[3]+'</svg></button>').join('');
+devs.innerHTML=DEV.map(d=>'<button type="button" class="dv" data-device="'+d[0]+'" title="'+d[4]+'" aria-label="'+d[4]+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d[3]+'</svg></button>').join('');
 function fit(){
   const avail=$('#frame').clientWidth;if(!avail)return;
   const w=dv.full?avail:dv.w,h=dv.full?Math.round(Math.min(innerHeight*.72,720)):dv.h,sc=Math.min(1,avail/w);
