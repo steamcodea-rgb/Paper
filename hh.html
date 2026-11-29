@@ -1260,7 +1260,7 @@ async function sendChat(text){
   
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a')chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;
   finishStudioProgress(getThinkingStatus(r));
-  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1]chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText}
+  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText}
   sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
@@ -1615,7 +1615,7 @@ async function csend(text){
  });
  const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r);
  const entry={r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText};
- finishStudioProgress(status);entryentry.thinkingStatus=status;gchat.push(entry);
+ finishStudioProgress(status);entry.thinkingStatus=status;gchat.push(entry);
  cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
 
