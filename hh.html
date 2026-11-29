@@ -747,33 +747,18 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 </style>
 
 <style id="gold-preview-frame">
-/* A precise gold bezel around the actual desktop preview in both builders. */
-#frame,
-#sfr{
+/* Gold framing belongs only to the compact desktop preview shown under AI replies. */
+.studio-preview-result .mini-page{
   box-sizing:border-box;
-  padding:5px;
-  border:1px solid #d9a84d;
-  border-radius:12px;
-  background:linear-gradient(145deg,#ffe3a0 0%,#c18a35 24%,#f0b24a 52%,#a87329 78%,#ffdc8b 100%);
-  box-shadow:0 0 0 1px rgba(240,178,74,.2),0 9px 24px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.55);
-  overflow:hidden;
+  border:1px solid #d9a84d!important;
+  border-radius:8px!important;
+  background:linear-gradient(145deg,#ffe3a0 0%,#c18a35 24%,#f0b24a 52%,#a87329 78%,#ffdc8b 100%)!important;
+  padding:2px;
+  box-shadow:0 1px 4px rgba(0,0,0,.16),inset 0 1px 0 rgba(255,255,255,.5);
 }
-#frame #stage,
-#frame .preview-skeleton,
-#sfr > iframe,
-#sfr > .preview-skeleton,
-#sfr > #studioCode{
-  border-radius:6px;
-  overflow:hidden;
-}
-#frame iframe,
-#sfr > iframe{
-  display:block;
-  width:100%;
-  height:100%;
-  border:0;
-  border-radius:6px;
-  background:#fff;
+.studio-preview-result .mini-page iframe{
+  border:0!important;
+  border-radius:5px!important;
 }
 </style>
 
