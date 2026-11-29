@@ -885,6 +885,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
         <button type="button" id="menuHistory">سجل الإصدارات</button>
         <button type="button" id="menuVersionSettings">إعدادات الإصدارات</button>
         <button type="button" id="menuCopy">نسخ الكود</button>
+        <button type="button" id="menuExportZip">تصدير المشروع ZIP</button>
+        <button type="button" id="menuSeoAudit">فحص SEO والكود</button>
         <button type="button" id="menuPreview">المعاينة</button>
         <button type="button" id="menuCode">الكود (قراءة فقط)</button>
         <div class="device-menu"><button type="button" id="deviceMenuToggle">حجم الشاشة <span>‹</span></button><div class="device-submenu">
@@ -1389,6 +1391,34 @@ function closeStudioMenu(){$('#studioMenu').open=false;$('.device-menu').classLi
 $('#menuUndo').onclick=()=>{if(vers.length<2)return;redoVersions.push(vers.pop());html=vers[vers.length-1];show(html);chatLog.push({r:'a',t:'تم الرجوع إلى الإصدار السابق.'});save();renderChat();recordVersionSnapshot('استعادة إصدار سابق');updateVersionControls();closeStudioMenu()};
 $('#menuRedo').onclick=()=>{if(!redoVersions.length)return;html=redoVersions.pop();vers.push(html);show(html);chatLog.push({r:'a',t:'تم التقدم إلى الإصدار الأحدث.'});save();renderChat();recordVersionSnapshot('استعادة إصدار أحدث');updateVersionControls();closeStudioMenu()};
 $('#menuCopy').onclick=()=>{copy(html);closeStudioMenu()};
+function exportProjectZip(){
+  if(!html||!html.trim())return toast('أنشئ صفحة أولاً');
+  try{
+    const encoder=new TextEncoder(),files=[
+      {name:'index.html',data:encoder.encode(html)},
+      {name:'README.txt',data:encoder.encode('مشروع وَرَّاق\\r\\n\\r\\nالملف الرئيسي: index.html\\r\\n\\r\\nملاحظة: الصور والخطوط والمكتبات المشار إليها بعناوين خارجية تظل خارج ملف ZIP وتحتاج اتصالاً بالإنترنت.\\r\\n')}
+    ];
+    const crcTable=new Uint32Array(256);
+    for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crcTable[i]=c>>>0}
+    const crc32=data=>{let c=0xffffffff;for(let i=0;i<data.length;i++)c=crcTable[(c^data[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
+    const now=new Date(),dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2)),dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+    const locals=[],centrals=[];let offset=0;
+    for(const file of files){
+      const name=encoder.encode(file.name),data=file.data,crc=crc32(data);
+      const local=new Uint8Array(30+name.length+data.length),lv=new DataView(local.buffer);
+      lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,dosTime,true);lv.setUint16(12,dosDate,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);local.set(data,30+name.length);locals.push(local);
+      const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
+      cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,dosTime,true);cv.setUint16(14,dosDate,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);central.set(name,46);centrals.push(central);offset+=local.length;
+    }
+    const centralSize=centrals.reduce((sum,x)=>sum+x.length,0),end=new Uint8Array(22),ev=new DataView(end.buffer);
+    ev.setUint32(0,0x06054b50,true);ev.setUint16(4,0,true);ev.setUint16(6,0,true);ev.setUint16(8,files.length,true);ev.setUint16(10,files.length,true);ev.setUint32(12,centralSize,true);ev.setUint32(16,offset,true);ev.setUint16(20,0,true);
+    const blob=new Blob([...locals,...centrals,end],{type:'application/zip'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='warraq-project.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('تم تجهيز ملف ZIP');
+  }catch(error){toast('تعذّر إنشاء ملف ZIP على هذا الجهاز')}
+}
+$('#menuExportZip').onclick=()=>{closeStudioMenu();exportProjectZip()};
+$('#menuSeoAudit').onclick=()=>{closeStudioMenu();analyzeCurrentCode();renderAnalysisLog();$('#edlg').showModal()};
+
 $('#menuPreview').onclick=()=>{studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu()};
 $('#menuCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html');setStudioPane('prev');closeStudioMenu()};
 $('#deviceMenuToggle').onclick=()=>$('.device-menu').classList.toggle('open');
@@ -1610,6 +1640,24 @@ function analyzeCurrentCode(){
       });
     }
   });
+  const title=doc.querySelector('title')?.textContent.trim()||'';
+  const description=doc.querySelector('meta[name="description" i]')?.getAttribute('content')?.trim()||'';
+  const htmlEl=doc.documentElement;
+  const h1s=doc.querySelectorAll('h1');
+  const viewport=doc.querySelector('meta[name="viewport" i]');
+  const canonical=doc.querySelector('link[rel~="canonical" i]');
+  const ogTitle=doc.querySelector('meta[property="og:title" i]');
+  const ogDescription=doc.querySelector('meta[property="og:description" i]');
+  if(!htmlEl?.getAttribute('lang'))report('warning','لغة الصفحة غير محددة','أضف lang إلى عنصر html حتى تتعرف محركات البحث والتقنيات المساعدة على لغة المحتوى.','<html');
+  if(!description)report('warning','وصف SEO مفقود','أضف meta description موجزاً وفريداً يلخص محتوى الصفحة.');
+  else if(description.length<70||description.length>170)addAnalysisFinding('info','طول وصف SEO','الوصف الحالي '+description.length+' حرفاً؛ اجعله واضحاً وموجزاً، وغالباً ما يناسبه نطاق تقريبي من 70 إلى 170 حرفاً.');
+  if(title&&(title.length<20||title.length>65))addAnalysisFinding('info','طول عنوان SEO','العنوان الحالي '+title.length+' حرفاً؛ راجع وضوحه وطوله في نتائج البحث.');
+  if(!h1s.length)report('warning','العنوان الرئيسي H1 مفقود','أضف عنوان H1 واضحاً يعبّر عن موضوع الصفحة.');
+  else if(h1s.length>1)addAnalysisFinding('warning','أكثر من عنوان H1','وجد الفحص '+h1s.length+' عناوين H1؛ استخدم عنواناً رئيسياً واحداً واضحاً عند ملاءمة بنية الصفحة.');
+  if(!viewport)report('warning','إعداد عرض الجوال مفقود','أضف meta viewport لتحسين عرض الصفحة على الهواتف.');
+  if(!canonical)addAnalysisFinding('info','الرابط الأساسي Canonical غير محدد','إذا كانت الصفحة منشورة ولها عنوان عام ثابت، أضف canonical لتحديد النسخة الأساسية.');
+  if(!ogTitle)addAnalysisFinding('info','وسم Open Graph title مفقود','أضف og:title لتحسين عنوان معاينة الرابط عند مشاركته.');
+  if(!ogDescription)addAnalysisFinding('info','وسم Open Graph description مفقود','أضف og:description لوصف الصفحة عند مشاركتها على الشبكات الاجتماعية.');
   if(!doc.querySelector('title'))report('warning','عنوان الصفحة مفقود','أضف عنصر title داخل head لتحسين عنوان الصفحة.');
   if(!/<!doctype\s+html/i.test(source))addAnalysisFinding('warning','DOCTYPE غير موجود','أضف <!DOCTYPE html> لتجنب وضع العرض القديم في المتصفح.');
   if(!analysisFindings.length)addAnalysisFinding('info','اجتاز الفحص الأساسي','لم تظهر أخطاء بنيوية أو أخطاء صياغة JavaScript في الفحوص المتاحة. هذا لا يثبت خلو الصفحة من جميع الأخطاء المنطقية.');
