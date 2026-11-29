@@ -31,7 +31,7 @@ module.exports = async function handler(req, res) {
   const nvidiaKey = String(process.env.NVIDIA_API_KEY || '').trim();
   const noxKey = String(process.env.NOX_API_KEY || '').trim();
   if (['minimax', 'stepfun'].includes(requestedModel) && !nvidiaKey) {
-    return sendJson(res, 503, { success: false, error: 'اخترت MiniMax M3.1، لكن NVIDIA_API_KEY غير مضبوط في إعدادات Vercel.' });
+    return sendJson(res, 503, { success: false, error: 'اخترت نموذج NVIDIA، لكن NVIDIA_API_KEY غير مضبوط في إعدادات Vercel.' });
   }
   if (requestedModel === 'gpt-6' && !noxKey) {
     return sendJson(res, 503, { success: false, error: 'اخترت GPT-6، لكن NOX_API_KEY غير مضبوط في إعدادات Vercel.' });
