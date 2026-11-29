@@ -981,21 +981,29 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 
 .studio-device-menu{position:relative}
-.studio-device-menu>button{width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 12px;text-align:right;border:0;border-radius:9px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
-.studio-device-menu>button:hover{background:var(--paper);color:var(--pink)}
-.studio-device-submenu{display:none;position:absolute;top:0;inset-inline-end:calc(100% + 7px);z-index:100;width:220px;max-height:min(72vh,520px);overflow:auto;padding:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px #0005}
+.studio-device-menu>.studio-preview-menu-row{display:flex;align-items:center;gap:3px}
+.studio-device-menu>.studio-preview-menu-row #menuPreview{flex:1;text-align:right}
+.studio-device-menu>.studio-preview-menu-row #studioDeviceToggle{
+ width:100%;display:block;padding:10px 12px;text-align:right;border:0;border-radius:9px;
+ background:var(--bg2);color:var(--tx);font:inherit;cursor:pointer
+}
+.studio-device-menu>.studio-preview-menu-row #studioDeviceToggle:hover{background:var(--paper);color:var(--pink)}
+.studio-device-submenu{
+ display:none;position:absolute;top:0;inset-inline-end:calc(100% + 7px);z-index:100;
+ width:230px;max-width:calc(100vw - 28px);max-height:min(72vh,520px);overflow:auto;
+ padding:6px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+ box-shadow:0 12px 30px #0005
+}
 .studio-device-menu.open .studio-device-submenu{display:grid;gap:2px}
 .studio-device-submenu button{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:8px;width:100%;padding:9px 8px;border:0;border-radius:8px;background:transparent;color:var(--tx);text-align:right;font:inherit;cursor:pointer}
 .studio-device-submenu button:hover,.studio-device-submenu button.active{background:var(--paper);color:var(--pink)}
 .studio-device-submenu svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .studio-device-submenu small{color:var(--mute);font-size:.68rem;direction:ltr}
-@media(max-width:520px){.studio-device-submenu{position:fixed;top:auto;inset-inline:14px;bottom:20px;width:auto;max-height:55vh}}
+@media(max-width:520px){
+ .studio-device-submenu{position:fixed;top:auto;inset-inline-start:14px;inset-inline-end:auto;bottom:20px;width:230px;max-width:calc(100vw - 28px);max-height:55vh}
+}
 
 
-.studio-preview-menu-row{display:flex;align-items:center;gap:3px}
-.studio-preview-menu-row #menuPreview{flex:1;text-align:right}
-.studio-preview-menu-row #studioDeviceToggle{width:34px;flex:none;padding:8px;text-align:center;border:0;border-radius:8px;background:transparent;color:var(--tx);cursor:pointer}
-.studio-preview-menu-row #studioDeviceToggle:hover{background:var(--paper);color:var(--pink)}
 
 </style>
 </head>
@@ -1142,7 +1150,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
         <button type="button" id="menuCopy">نسخ الكود</button>
         <button type="button" id="menuExportZip">تصدير المشروع ZIP</button>
         <button type="button" id="menuSeoAudit">فحص SEO والكود</button>
-        <div class="studio-device-menu" id="studioDeviceMenu"><div class="studio-preview-menu-row"><button type="button" id="menuPreview">المعاينة</button><button type="button" id="studioDeviceToggle" aria-label="اختيار أبعاد المعاينة" title="اختيار أبعاد المعاينة" aria-expanded="false">‹</button></div><div class="studio-device-submenu" id="studioDeviceChoices"><button type="button" data-studio-size="phoneSmall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>هاتف صغير</span><small>360 × 800</small></button><button type="button" data-studio-size="phone"> <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>هاتف</span><small>390 × 844</small></button><button type="button" data-studio-size="phoneWide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M11 14h2"/></svg><span>هاتف أفقي</span><small>844 × 390</small></button><button type="button" data-studio-size="tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg><span>تابلت</span><small>768 × 1024</small></button><button type="button" data-studio-size="tabletWide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M11 16h2"/></svg><span>تابلت أفقي</span><small>1024 × 768</small></button><button type="button" data-studio-size="laptop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="13" rx="1"/><path d="M2 19h20l-2-3H4z"/></svg><span>لابتوب</span><small>1366 × 768</small></button><button type="button" data-studio-size="desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span>كمبيوتر</span><small>1440 × 900</small></button><button type="button" data-studio-size="wide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="13" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span>شاشة عريضة</span><small>1920 × 1080</small></button></div></div>
+        <div class="studio-device-menu" id="studioDeviceMenu"><div class="studio-preview-menu-row"><button type="button" id="menuPreview">المعاينة</button></div><button type="button" id="studioDeviceToggle" aria-label="اختيار أبعاد المعاينة" title="اختيار أبعاد المعاينة" aria-expanded="false">أبعاد شاشة</button><div class="studio-device-submenu" id="studioDeviceChoices"><button type="button" data-studio-size="phoneSmall"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg><span>هاتف صغير</span><small>360 × 800</small></button><button type="button" data-studio-size="phone"> <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg><span>هاتف</span><small>390 × 844</small></button><button type="button" data-studio-size="phoneWide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="10" rx="2"/><path d="M11 14h2"/></svg><span>هاتف أفقي</span><small>844 × 390</small></button><button type="button" data-studio-size="tablet"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M11 18h2"/></svg><span>تابلت</span><small>768 × 1024</small></button><button type="button" data-studio-size="tabletWide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M11 16h2"/></svg><span>تابلت أفقي</span><small>1024 × 768</small></button><button type="button" data-studio-size="laptop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="13" rx="1"/><path d="M2 19h20l-2-3H4z"/></svg><span>لابتوب</span><small>1366 × 768</small></button><button type="button" data-studio-size="desktop"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span>كمبيوتر</span><small>1440 × 900</small></button><button type="button" data-studio-size="wide"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="4" width="22" height="13" rx="1"/><path d="M12 17v4M8 21h8"/></svg><span>شاشة عريضة</span><small>1920 × 1080</small></button></div></div>
         <button type="button" id="menuCode">الكود (قراءة فقط)</button>
       </div></details>
     </div>
