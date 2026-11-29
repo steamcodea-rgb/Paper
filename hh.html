@@ -891,31 +891,31 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @media(min-width:601px) and (max-width:1024px){#load .preview-skeleton{min-height:460px!important}.preview-skeleton{padding:22px!important;gap:23px!important}.preview-skeleton-hero{grid-template-columns:1fr 1fr!important;min-height:190px!important}.preview-skeleton-art{height:175px!important}.preview-skeleton-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}.preview-skeleton-cards i:last-child{display:none!important}}
 @media(min-width:1025px){#load .preview-skeleton{min-height:540px!important}.preview-skeleton{padding:30px!important;gap:30px!important}.preview-skeleton-top{height:58px!important}.preview-skeleton-hero{grid-template-columns:1.15fr .85fr!important;min-height:245px!important}.preview-skeleton-art{height:220px!important}.preview-skeleton-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}.preview-skeleton-cards i{height:125px!important}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i,.preview-skeleton-art{animation:none!important;background:#252b34!important}}
-/* Dedicated first-build scan skeleton: deep black and charcoal */
-#v-build .starter-scan{display:none;order:1;width:100%;margin-top:16px;box-sizing:border-box}
-#v-build.working .starter-scan{display:block}
-#v-build.working #load .preview-skeleton{display:none!important}
-.starter-scan-window{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;min-height:clamp(320px,58vw,590px);padding:clamp(16px,3vw,30px);display:flex;flex-direction:column;gap:clamp(18px,3vw,30px);border:1px solid #242832;border-radius:15px;background:#08090c}
-.starter-scan-window:after{content:"";position:absolute;z-index:5;inset:-20% auto -20% -45%;width:38%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(105,119,143,.02) 18%,rgba(126,143,171,.13) 48%,rgba(105,119,143,.035) 82%,transparent 100%);filter:blur(9px);transform:skewX(-12deg);animation:starterScanPass 2.25s cubic-bezier(.45,0,.35,1) infinite}
-.starter-scan-nav{height:clamp(34px,5vw,52px);flex:none;display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #1b1e25}
-.starter-scan-nav i,.starter-scan-nav span,.starter-scan-nav b,.starter-scan-copy i,.starter-scan-copy b,.starter-scan-art,.starter-scan-cards i{display:block;background:#171a21;border:1px solid #20242d;border-radius:7px}
+/* First-generation skeleton lives inside the actual preview viewport. */
+#frame.first-build-loading .starter-scan{display:flex}
+#frame.first-build-loading .preview-skeleton{display:none!important}
+#frame .starter-scan{display:none;position:absolute;inset:0;z-index:9;box-sizing:border-box;flex-direction:column;justify-content:center;gap:12px;padding:clamp(14px,2.5vw,28px);overflow:hidden;background:#292f39}
+.starter-scan-window{position:relative;isolation:isolate;overflow:hidden;box-sizing:border-box;width:100%;height:100%;min-height:0;max-height:100%;padding:clamp(16px,3vw,30px);display:flex;flex:1;flex-direction:column;justify-content:space-between;gap:clamp(14px,2.4vw,26px);border:1px solid #414a57;border-radius:12px;background:#303743}
+.starter-scan-window:after{content:"";position:absolute;z-index:5;inset:-20% auto -20% -42%;width:34%;pointer-events:none;background:linear-gradient(90deg,transparent 0%,rgba(190,199,211,.035) 20%,rgba(190,199,211,.2) 50%,rgba(190,199,211,.045) 80%,transparent 100%);filter:blur(10px);transform:skewX(-12deg);animation:starterScanPass 2.4s cubic-bezier(.45,0,.35,1) infinite}
+.starter-scan-nav{height:clamp(30px,5vw,48px);flex:none;display:flex;align-items:center;gap:10px;padding-bottom:11px;border-bottom:1px solid #454e5b}
+.starter-scan-nav i,.starter-scan-nav span,.starter-scan-nav b,.starter-scan-copy i,.starter-scan-copy b,.starter-scan-art,.starter-scan-cards i{display:block;background:#46505e;border:1px solid #515c6b;border-radius:7px}
 .starter-scan-nav i{width:clamp(28px,5vw,54px);height:8px}
 .starter-scan-nav span{margin-inline-start:auto;width:22%;height:8px}
-.starter-scan-nav b{width:9%;height:24px;background:#20242d}
-.starter-scan-hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(14px,3vw,30px);min-height:clamp(145px,25vw,245px)}
-.starter-scan-copy{display:flex;flex-direction:column;align-items:flex-start;gap:clamp(10px,1.5vw,15px)}
+.starter-scan-nav b{width:9%;height:24px;background:#566171}
+.starter-scan-hero{display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(14px,3vw,30px);min-height:0;flex:1}
+.starter-scan-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:clamp(10px,1.5vw,15px)}
 .starter-scan-copy i{width:82%;height:9px}
-.starter-scan-copy i:first-child{width:68%;height:clamp(19px,3vw,30px);background:#222630}
+.starter-scan-copy i:first-child{width:68%;height:clamp(19px,3vw,30px);background:#596575}
 .starter-scan-copy i:nth-child(2){width:94%}
 .starter-scan-copy i:nth-child(3){width:76%}
 .starter-scan-copy i:nth-child(4){width:58%}
-.starter-scan-copy b{width:28%;height:30px;margin-top:8px;background:#252a34}
-.starter-scan-art{height:100%;min-height:130px;background:linear-gradient(145deg,#11141a,#1b2029 55%,#0d0f14);border-color:#252a34;border-radius:12px}
-.starter-scan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px)}
-.starter-scan-cards i{height:clamp(76px,13vw,125px);background:linear-gradient(155deg,#151820,#0e1015);border-color:#20242c}
-.starter-scan-caption{padding:11px 4px 0;text-align:center;color:#777f8d;font-size:.82rem;letter-spacing:.01em}
-@keyframes starterScanPass{0%{left:-45%;opacity:0}12%{opacity:1}85%{opacity:.9}100%{left:115%;opacity:0}}
-@media(max-width:600px){.starter-scan-window{min-height:410px;padding:16px;gap:18px}.starter-scan-hero{grid-template-columns:1fr;gap:14px}.starter-scan-art{height:135px;min-height:135px}.starter-scan-cards{grid-template-columns:1fr;gap:9px}.starter-scan-cards i{height:48px}.starter-scan-caption{font-size:.78rem}}
+.starter-scan-copy b{width:28%;height:30px;margin-top:8px;background:#626f80}
+.starter-scan-art{height:100%;min-height:100px;background:linear-gradient(145deg,#3a424e,#505b6a 55%,#353d49);border-color:#566171;border-radius:12px}
+.starter-scan-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,20px);flex:none}
+.starter-scan-cards i{height:clamp(58px,11vw,112px);background:linear-gradient(155deg,#46515f,#39424f);border-color:#515c6b}
+.starter-scan-caption{flex:none;text-align:center;color:#aeb7c4;font-size:.8rem;letter-spacing:.01em}
+@keyframes starterScanPass{0%{left:-42%;opacity:0}12%{opacity:1}85%{opacity:.9}100%{left:112%;opacity:0}}
+@media(max-width:600px){#frame .starter-scan{padding:10px;gap:8px}.starter-scan-window{padding:13px;gap:12px}.starter-scan-hero{grid-template-columns:1fr;gap:12px}.starter-scan-art{height:clamp(90px,22vw,145px);min-height:90px}.starter-scan-cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.starter-scan-cards i{height:clamp(48px,13vw,70px)}.starter-scan-caption{font-size:.74rem}}
 @media(prefers-reduced-motion:reduce){.starter-scan-window:after{animation:none;left:35%;opacity:.45}}
 </style>
 <style id="nox-builder-prompt-card-match">
@@ -1086,18 +1086,6 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 <section class="gal" id="chips"><h2>أفكار للبدء</h2><div class="tiles"><button type="button" class="tile" data-p="صفحة هبوط لمقهى فاخر: قصة المكان، قائمة المشروبات مع الأسعار، معرض أجواء مرسوم بالتدرجات، الموقع وساعات العمل، ونموذج حجز طاولة."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></svg><b>مقهى</b><span>قائمة وحجز وقصة المكان</span></button><button type="button" class="tile" data-p="معرض أعمال شخصي لمصمم جرافيك: نبذة، شبكة مشاريع بتصفية حسب النوع، مهارات، وطريقة التواصل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>معرض أعمال</b><span>لمصمم أو مصور</span></button><button type="button" class="tile" data-p="صفحة بيع لمنتج ساعة يد: صور بديلة بالتدرجات، مزايا، مواصفات، تقييمات العملاء، أسئلة شائعة، وزر شراء ثابت."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg><b>منتج</b><span>صفحة بيع واحدة</span></button><button type="button" class="tile" data-p="موقع مطعم بقائمة طعام تفاعلية بتصنيفات وأسعار، أطباق مميزة، وحجز طاولة مع اختيار عدد الأشخاص."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg><b>مطعم</b><span>قائمة طعام تفاعلية</span></button><button type="button" class="tile" data-p="سيرة ذاتية تفاعلية لمطوّر ويب: نبذة، خط زمني للخبرات، مشاريع مختارة، مهارات، وزر تحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><b>سيرة ذاتية</b><span>مطوّر أو مصمم</span></button><button type="button" class="tile" data-p="صفحة هبوط لتطبيق جوال لتتبع العادات: مزايا، لقطات شاشة مرسومة بـ CSS، أسعار الاشتراك، وأزرار التحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>تطبيق جوال</b><span>صفحة هبوط</span></button><button type="button" class="tile" data-p="لوحة تحكم لمبيعات متجر: بطاقات أرقام رئيسية، رسوم بيانية بـ SVG، جدول طلبات، وشريط جانبي."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg><b>لوحة تحكم</b><span>أرقام ورسوم</span></button><button type="button" class="tile" data-p="دعوة زفاف أنيقة: أسماء العروسين، عدّ تنازلي، الموقع، برنامج الحفل، وتأكيد الحضور."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/></svg><b>دعوة</b><span>زفاف أو مناسبة</span></button></div></section>
 
-<section class="starter-scan" id="starterScan" aria-label="جاري تجهيز معاينة الصفحة" aria-hidden="true">
-  <div class="starter-scan-window">
-    <div class="starter-scan-nav"><i></i><i></i><i></i><span></span><b></b></div>
-    <div class="starter-scan-hero">
-      <div class="starter-scan-copy"><i></i><i></i><i></i><i></i><b></b></div>
-      <div class="starter-scan-art"></div>
-    </div>
-    <div class="starter-scan-cards"><i></i><i></i><i></i></div>
-  </div>
-  <div class="starter-scan-caption">يتم تجهيز معاينة صفحتك</div>
-</section>
-
 <section class="gal" id="quick" hidden><h2>تعديلات سريعة</h2><div class="qrow"><button type="button" class="qk">اجعل التصميم أبسط وأنظف</button><button type="button" class="qk">أضف قسم أسعار بثلاث باقات</button><button type="button" class="qk">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="qk">أضف وضعاً داكناً وفاتحاً</button><button type="button" class="qk">حسّن العرض على الجوال</button><button type="button" class="qk">أضف حركة دخول ناعمة للأقسام</button><button type="button" class="qk">حسّن SEO وأضف وسوم meta</button></div></section>
 
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
@@ -1132,7 +1120,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     </div>
   </div>
   <div class="build-thinking-slot" id="frameThinkingSlot"></div>
-  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="frame" id="frame"><div class="starter-scan" id="starterScan" aria-label="جاري تجهيز معاينة الصفحة" aria-hidden="true"><div class="starter-scan-window"><div class="starter-scan-nav"><i></i><i></i><i></i><span></span><b></b></div><div class="starter-scan-hero"><div class="starter-scan-copy"><i></i><i></i><i></i><i></i><b></b></div><div class="starter-scan-art"></div></div><div class="starter-scan-cards"><i></i><i></i><i></i></div></div><div class="starter-scan-caption">يتم تجهيز معاينة الصفحة</div></div><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
   <pre id="code"></pre>
 </section>
 
@@ -1246,7 +1234,7 @@ function parseReply(raw){
 }
 const extract=t=>parseReply(t).html;
 function show(h){
-  $('#load').classList.remove('on');$('#frame').classList.add('preview-loading');
+  $('#load').classList.remove('on');$('#frame').classList.remove('first-build-loading');$('#frame').classList.add('preview-loading');
   onPage(h);previewPath='/index.html';updatePreviewAddress(previewPath);
   errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
   $('#lbl').textContent='ماذا تريد أن تعدّل؟';
@@ -1393,7 +1381,13 @@ async function build(text){
   if(wrap(text,html).length>29900){setMsg(TOO_BIG,true);return}
   const hadPage=!!html;
   busy=true;go.disabled=true;setMsg('');
-  if(!hadPage)$('#v-build').classList.add('working');
+  if(!hadPage){
+    $('#v-build').classList.add('working');
+    $('#res').classList.add('on');
+    tab(1);
+    $('#frame').classList.remove('preview-loading');
+    $('#frame').classList.add('first-build-loading');
+  }
   if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
   else $('#load').classList.add('on');
   $('#brief').hidden=true;
@@ -1460,6 +1454,8 @@ async function build(text){
   thinkingPanel.hidden=true;
   thinkingText.textContent='';
   busy=false;go.disabled=false;$('#load').classList.remove('on');
+  $('#frame').classList.remove('first-build-loading');
+  if(!hadPage&&!html)$('#res').classList.remove('on');
   $('#v-build').classList.remove('working');
 }
 
