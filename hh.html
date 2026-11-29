@@ -623,7 +623,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 /* Builder composer: preserve textarea size and separate its controls with a divider */
 #v-build .composer{direction:rtl}
-#v-build textarea#q{direction:rtl!important;text-align:right!important;unicode-bidi:plaintext}
+#v-build textarea#q{min-height:160px!important;max-height:260px;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext}
 #v-build .builder-input-tools{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:0;width:100%;max-width:100%;box-sizing:border-box;margin:0;padding:10px 0 0;border-top:1px solid var(--line,rgba(255,255,255,.16))}
 #v-build .builder-input-tools .enhance-icon,
 #v-build .builder-input-tools .composer-fresh,
@@ -1129,6 +1129,12 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 <form class="composer" id="f">
   <label for="q" id="lbl">ما الصفحة التي تريدها؟</label>
   <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea>
+<div class="builder-input-tools">
+    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z"/></svg></button>
+    <div class="chat-model-picker builder-model-picker" id="buildModelPicker">
+      <button class="chat-model-toggle" id="buildModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="buildModelCurrentIcon" src="./images%20(1).png" alt=""><span id="buildModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button>
+      <div class="chat-model-menu" id="buildModelMenu" hidden><button type="button" data-build-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-build-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-build-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div>
+    </div>
 
   <details class="opts"><summary>خيارات التصميم: الطابع واللون واللغة</summary><div class="ctl">
     <div class="grp" data-k="style" role="group" aria-label="الطابع"><span class="gl">الطابع</span><button type="button" class="opt on" data-v="">تلقائي</button><button type="button" class="opt" data-v="luxurious and elegant">فاخر</button><button type="button" class="opt" data-v="minimal and airy">بسيط</button><button type="button" class="opt" data-v="bold and expressive">جريء</button><button type="button" class="opt" data-v="classic and traditional">كلاسيكي</button><button type="button" class="opt" data-v="playful and colorful">مرح</button></div>
@@ -1136,12 +1142,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     <div class="grp" data-k="lang" role="group" aria-label="لغة الصفحة"><span class="gl">اللغة</span><button type="button" class="opt on" data-v="">تلقائي</button><button type="button" class="opt" data-v="Arabic (RTL)">عربي</button><button type="button" class="opt" data-v="English (LTR)">English</button></div>
     <div class="grp" data-k="plan" role="group" aria-label="التخطيط"><span class="gl">التخطيط</span><button type="button" class="opt on" data-v="1">مع خطة مسبقة</button><button type="button" class="opt" data-v="0">مباشر</button></div>
   </div></details>
-  <div class="builder-input-tools">
-    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z"/></svg></button>
-    <div class="chat-model-picker builder-model-picker" id="buildModelPicker">
-      <button class="chat-model-toggle" id="buildModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="buildModelCurrentIcon" src="./images%20(1).png" alt=""><span id="buildModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button>
-      <div class="chat-model-menu" id="buildModelMenu" hidden><button type="button" data-build-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-build-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-build-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div>
-    </div>
+  
     <button type="button" class="btn sm composer-fresh" id="fresh" hidden>صفحة جديدة</button>
     <button class="go build-send" id="go" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </div>
