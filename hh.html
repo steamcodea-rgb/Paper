@@ -621,55 +621,23 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @media(max-width:600px){.preview-skeleton-top{height:34px}.preview-skeleton-hero{gap:10px;min-height:118px}.preview-skeleton-lines{gap:10px}.preview-skeleton-lines i:first-child{height:16px}.preview-skeleton-lines i:last-child{height:27px}.preview-skeleton-cards{gap:8px}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i{animation:none!important;opacity:.7}}
 
-/* Builder composer controls share one aligned action row */
-#v-build .composer{position:relative;padding-bottom:14px}
-#v-build textarea#q{direction:rtl;text-align:right;min-height:104px;padding-inline:0}
-#v-build .composer-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-#v-build .build-send{position:static;display:grid;place-items:center;flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:12px}
-#v-build .build-send svg{width:20px;height:20px}
-/* Builder input toolbar: send on the left, model selector on the right */
-#v-build .builder-input-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:8px 0 5px;direction:ltr}
-#v-build .builder-model-picker{margin-left:auto;direction:rtl}
-#v-build .builder-model-picker .chat-model-menu{right:0;bottom:calc(100% + 10px)}
-#v-build .build-send{position:static;display:grid;place-items:center;flex:none;width:40px;height:40px;min-height:40px;padding:0;border-radius:12px}
-#v-build .build-send svg{width:20px;height:20px}
-#v-build .enhance-icon{display:grid;place-items:center;width:44px;height:44px;min-width:44px;padding:0}
-#v-build .enhance-icon svg{width:22px;height:22px}
-#buildCardToggle{width:100%;display:flex;align-items:center;text-align:right;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;gap:11px}
-#load .load-head{margin-bottom:0}
-#buildCardToggle .load-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
-#buildCardToggle .load-chevron{font-size:1.35rem;transition:transform .2s}
-#load.is-expanded #buildCardToggle .load-chevron{transform:rotate(180deg)}
-.build-card-window{margin-top:12px;max-height:420px;overflow:hidden;overscroll-behavior:contain;text-align:right;transition:max-height .22s}
-.build-card-list{display:flex;flex-direction:column;gap:0}
-.build-card-item{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:4px 0 13px;font-size:.88rem;color:var(--mute);line-height:1.6}
-.build-card-item:not(:last-child):before{content:"";position:absolute;right:10px;top:25px;bottom:-1px;width:1px;background:color-mix(in srgb,var(--saf) 28%,var(--line))}
-.build-step-mark{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:21px;height:21px;margin-top:1px;border:1.5px solid #77808c;border-radius:50%;color:transparent;background:var(--bg2)}
-.build-card-item.is-done{color:var(--tx)}
-.build-card-item.is-done .build-step-mark{border-color:var(--saf);background:var(--saf);color:var(--bg)}
-.build-card-item.is-active .build-step-mark{border-color:var(--saf);box-shadow:0 0 0 3px color-mix(in srgb,var(--saf) 15%,transparent)}
-.build-step-mark svg{width:13px;height:13px}
-.build-card-details{display:none}
-#load.plan-ready .build-card-window{max-height:0;margin-top:0}
-#load.plan-ready.steps-open .build-card-window{max-height:420px;margin-top:10px}
-.build-steps-toggle,.build-plan-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border:0;background:transparent;color:var(--saf2);font:500 .88rem var(--sans);text-align:right;cursor:pointer}
-.build-steps-toggle{display:none}
-#load.plan-ready .build-steps-toggle{display:flex}
-.build-steps-chevron,.build-plan-chevron{width:17px;height:17px;flex:none;transition:transform .2s}
-.build-steps-toggle[aria-expanded="true"] .build-steps-chevron,.build-plan-toggle[aria-expanded="true"] .build-plan-chevron{transform:rotate(90deg)}
-.build-plan{margin-top:8px;border-top:1px solid var(--line)}
-.build-plan-window{max-height:0;overflow:hidden;overscroll-behavior:contain;scrollbar-width:none;transition:max-height .2s}
-.build-plan-window::-webkit-scrollbar{display:none}
-.build-plan.is-expanded .build-plan-window{max-height:230px}
-.build-plan-toggle{color:var(--saf2)}
-#brief{display:grid;gap:7px;padding:4px 0 8px}
-#brief .br{font-size:.82rem;line-height:1.65}
-#brief .br b{color:var(--saf2)}
-#brief .br span{color:var(--tx)}
-#brief .br i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline:3px;vertical-align:middle}
-.quick-preview-actions{margin-top:16px}
-.quick-preview-actions h2{font-size:1.05rem}
-@media(max-width:600px){#v-build .build-send{left:14px;bottom:14px;width:40px;height:40px}#v-build textarea#q{padding-inline-start:54px}}
+/* Builder composer: one compact toolbar below the description field */
+#v-build .composer{direction:rtl}
+#v-build textarea#q{display:block;width:100%;max-width:100%;box-sizing:border-box;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext;margin:0;padding:0!important;min-height:104px}
+#v-build .builder-input-tools{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:7px;width:100%;max-width:100%;box-sizing:border-box;margin:10px 0 4px;padding:0}
+#v-build .builder-input-tools .enhance-icon,
+#v-build .builder-input-tools .composer-fresh,
+#v-build .builder-input-tools .build-send{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:10px}
+#v-build .builder-input-tools .enhance-icon svg,
+#v-build .builder-input-tools .composer-fresh svg,
+#v-build .builder-input-tools .build-send svg{width:18px;height:18px}
+#v-build .builder-input-tools .builder-model-picker{flex:0 0 auto;margin:0;direction:rtl}
+#v-build .builder-input-tools .chat-model-toggle{min-height:36px;height:36px;padding:4px 8px;gap:5px;font-size:.78rem;border-radius:10px}
+#v-build .builder-input-tools .chat-model-toggle img{width:20px;height:20px}
+#v-build .builder-input-tools .chat-model-chevron{width:13px;height:13px}
+#v-build .builder-input-tools .chat-model-menu{right:0;bottom:calc(100% + 8px)}
+#v-build .builder-input-tools [hidden]{display:none!important}
+@media(max-width:420px){#v-build .builder-input-tools{gap:6px}#v-build .builder-input-tools .chat-model-toggle{padding-inline:6px;font-size:.73rem}}
 </style>
 <style>
 /* Browser-style local preview address bar */
@@ -1160,11 +1128,13 @@ body.chat-mode .sform.conversation-composer::before{display:block}
   <label for="q" id="lbl">ما الصفحة التي تريدها؟</label>
   <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea>
   <div class="builder-input-tools">
-    <button class="go build-send" id="go" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z"/></svg></button>
     <div class="chat-model-picker builder-model-picker" id="buildModelPicker">
       <button class="chat-model-toggle" id="buildModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="buildModelCurrentIcon" src="./images%20(1).png" alt=""><span id="buildModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button>
       <div class="chat-model-menu" id="buildModelMenu" hidden><button type="button" data-build-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-build-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-build-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div>
     </div>
+    <button type="button" class="btn sm composer-fresh" id="fresh" hidden aria-label="صفحة جديدة" title="صفحة جديدة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="go build-send" id="go" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   </div>
   <details class="opts"><summary>خيارات التصميم: الطابع واللون واللغة</summary><div class="ctl">
     <div class="grp" data-k="style" role="group" aria-label="الطابع"><span class="gl">الطابع</span><button type="button" class="opt on" data-v="">تلقائي</button><button type="button" class="opt" data-v="luxurious and elegant">فاخر</button><button type="button" class="opt" data-v="minimal and airy">بسيط</button><button type="button" class="opt" data-v="bold and expressive">جريء</button><button type="button" class="opt" data-v="classic and traditional">كلاسيكي</button><button type="button" class="opt" data-v="playful and colorful">مرح</button></div>
@@ -1172,12 +1142,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     <div class="grp" data-k="lang" role="group" aria-label="لغة الصفحة"><span class="gl">اللغة</span><button type="button" class="opt on" data-v="">تلقائي</button><button type="button" class="opt" data-v="Arabic (RTL)">عربي</button><button type="button" class="opt" data-v="English (LTR)">English</button></div>
     <div class="grp" data-k="plan" role="group" aria-label="التخطيط"><span class="gl">التخطيط</span><button type="button" class="opt on" data-v="1">مع خطة مسبقة</button><button type="button" class="opt" data-v="0">مباشر</button></div>
   </div></details>
-  <div class="bar">
-    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z"/></svg></button>
-    <div class="composer-actions">
-      <button type="button" class="btn sm" id="fresh" hidden>صفحة جديدة</button>
-    </div>
-  </div>
+
   <div id="msg" role="status"></div>
 </form>
 
