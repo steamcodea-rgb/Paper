@@ -993,7 +993,7 @@ async function readNvidiaStream(response,onStage,onDelta){
  if(!response.body||!response.body.getReader){
   const data=await response.json().catch(()=>({}));
   const message=data?.choices?.[0]?.message||{};
-  const reason=typeof message.reasoning_content==='string'?message.reasoning_content:'';
+  const reason=typeof message.reasoning==='string'?message.reasoning:(typeof message.reasoning_content==='string'?message.reasoning_content:'');
   const content=message.content;
   emit('reasoning',reason);
   emit('content',Array.isArray(content)?content.map(x=>typeof x==='string'?x:x?.text||'').join(''):(typeof content==='string'?content:''));
@@ -1060,7 +1060,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
     const data=await response.json().catch(()=>({}));
     if(data?.success===false)throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
     const message=data?.choices?.[0]?.message||data?.message||{};
-    reasoning=typeof message.reasoning_content==='string'?message.reasoning_content:(typeof data?.result?.think==='string'?data.result.think:'');
+    reasoning=typeof message.reasoning==='string'?message.reasoning:(typeof message.reasoning_content==='string'?message.reasoning_content:(typeof data?.result?.think==='string'?data.result.think:''));
     answer=data?.result?.message||data?.response||data?.text||message.content||'';
     if(reasoning){if(onStage)onStage('first_token');if(onStage)onStage('reasoning');if(onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning})}
     if(typeof answer==='string'&&answer){if(onStage)onStage('first_token');if(onStage)onStage('answer_start');if(onStage)onStage('streaming');if(onDelta)onDelta({type:'content',text:answer,total:answer})}
