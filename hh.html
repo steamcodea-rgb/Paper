@@ -631,12 +631,33 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 #buildCardToggle .load-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
 #buildCardToggle .load-chevron{font-size:1.35rem;transition:transform .2s}
 #load.is-expanded #buildCardToggle .load-chevron{transform:rotate(180deg)}
-.build-card-window{margin-top:12px;max-height:76px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;text-align:right;border-top:1px solid #343c49;padding-top:8px}
-.build-card-window::-webkit-scrollbar{display:none}
-#load.is-expanded .build-card-window{max-height:230px}
-.build-card-list{display:flex;flex-direction:column;gap:6px}
-.build-card-item{font-size:.82rem;color:var(--mute);padding:3px 8px;border-inline-start:2px solid #737b87;line-height:1.6}
-.build-card-details{font-size:.8rem;color:var(--tx);margin-top:7px}
+.build-card-window{margin-top:12px;max-height:420px;overflow:hidden;overscroll-behavior:contain;text-align:right;transition:max-height .22s}
+.build-card-list{display:flex;flex-direction:column;gap:0}
+.build-card-item{position:relative;display:flex;align-items:flex-start;gap:12px;min-height:48px;padding:4px 0 13px;font-size:.88rem;color:var(--mute);line-height:1.6}
+.build-card-item:not(:last-child):before{content:"";position:absolute;right:10px;top:25px;bottom:-1px;width:1px;background:color-mix(in srgb,var(--saf) 28%,var(--line))}
+.build-step-mark{position:relative;z-index:1;display:grid;place-items:center;flex:none;width:21px;height:21px;margin-top:1px;border:1.5px solid #77808c;border-radius:50%;color:transparent;background:var(--bg2)}
+.build-card-item.is-done{color:var(--tx)}
+.build-card-item.is-done .build-step-mark{border-color:var(--saf);background:var(--saf);color:var(--bg)}
+.build-card-item.is-active .build-step-mark{border-color:var(--saf);box-shadow:0 0 0 3px color-mix(in srgb,var(--saf) 15%,transparent)}
+.build-step-mark svg{width:13px;height:13px}
+.build-card-details{display:none}
+#load.plan-ready .build-card-window{max-height:0;margin-top:0}
+#load.plan-ready.steps-open .build-card-window{max-height:420px;margin-top:10px}
+.build-steps-toggle,.build-plan-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 2px;border:0;background:transparent;color:var(--saf2);font:500 .88rem var(--sans);text-align:right;cursor:pointer}
+.build-steps-toggle{display:none}
+#load.plan-ready .build-steps-toggle{display:flex}
+.build-steps-chevron,.build-plan-chevron{width:17px;height:17px;flex:none;transition:transform .2s}
+.build-steps-toggle[aria-expanded="true"] .build-steps-chevron,.build-plan-toggle[aria-expanded="true"] .build-plan-chevron{transform:rotate(90deg)}
+.build-plan{margin-top:8px;border-top:1px solid var(--line)}
+.build-plan-window{max-height:76px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;transition:max-height .2s}
+.build-plan-window::-webkit-scrollbar{display:none}
+.build-plan.is-expanded .build-plan-window{max-height:230px}
+.build-plan-toggle{color:var(--saf2)}
+#brief{display:grid;gap:7px;padding:4px 0 8px}
+#brief .br{font-size:.82rem;line-height:1.65}
+#brief .br b{color:var(--saf2)}
+#brief .br span{color:var(--tx)}
+#brief .br i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline:3px;vertical-align:middle}
 .quick-preview-actions{margin-top:16px}
 .quick-preview-actions h2{font-size:1.05rem}
 @media(max-width:600px){#v-build .build-send{left:14px;bottom:14px;width:40px;height:40px}#v-build textarea#q{padding-inline-start:54px}}
@@ -1153,11 +1174,11 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 <section class="gal" id="chips"><h2>أفكار للبدء</h2><div class="tiles"><button type="button" class="tile" data-p="صفحة هبوط لمقهى فاخر: قصة المكان، قائمة المشروبات مع الأسعار، معرض أجواء مرسوم بالتدرجات، الموقع وساعات العمل، ونموذج حجز طاولة."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></svg><b>مقهى</b><span>قائمة وحجز وقصة المكان</span></button><button type="button" class="tile" data-p="معرض أعمال شخصي لمصمم جرافيك: نبذة، شبكة مشاريع بتصفية حسب النوع، مهارات، وطريقة التواصل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>معرض أعمال</b><span>لمصمم أو مصور</span></button><button type="button" class="tile" data-p="صفحة بيع لمنتج ساعة يد: صور بديلة بالتدرجات، مزايا، مواصفات، تقييمات العملاء، أسئلة شائعة، وزر شراء ثابت."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg><b>منتج</b><span>صفحة بيع واحدة</span></button><button type="button" class="tile" data-p="موقع مطعم بقائمة طعام تفاعلية بتصنيفات وأسعار، أطباق مميزة، وحجز طاولة مع اختيار عدد الأشخاص."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg><b>مطعم</b><span>قائمة طعام تفاعلية</span></button><button type="button" class="tile" data-p="سيرة ذاتية تفاعلية لمطوّر ويب: نبذة، خط زمني للخبرات، مشاريع مختارة، مهارات، وزر تحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><b>سيرة ذاتية</b><span>مطوّر أو مصمم</span></button><button type="button" class="tile" data-p="صفحة هبوط لتطبيق جوال لتتبع العادات: مزايا، لقطات شاشة مرسومة بـ CSS، أسعار الاشتراك، وأزرار التحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>تطبيق جوال</b><span>صفحة هبوط</span></button><button type="button" class="tile" data-p="لوحة تحكم لمبيعات متجر: بطاقات أرقام رئيسية، رسوم بيانية بـ SVG، جدول طلبات، وشريط جانبي."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg><b>لوحة تحكم</b><span>أرقام ورسوم</span></button><button type="button" class="tile" data-p="دعوة زفاف أنيقة: أسماء العروسين، عدّ تنازلي، الموقع، برنامج الحفل، وتأكيد الحضور."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/></svg><b>دعوة</b><span>زفاف أو مناسبة</span></button></div></section>
 
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
-  <button type="button" class="load-head" id="buildCardToggle" aria-expanded="false"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></span><b id="lt" class="load-time"></b><span class="load-chevron" aria-hidden="true">⌄</span></button><div class="build-card-window" id="buildCardWindow"><div class="build-card-list" id="buildCardList" aria-live="polite"></div><div class="build-card-details" id="buildCardDetails">يتم تجهيز الطلب وإرساله إلى النموذج</div></div><div class="build-thinking" id="buildThinking" hidden>
+  <button type="button" class="load-head" id="buildCardToggle" aria-expanded="false"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></span><b id="lt" class="load-time"></b><span class="load-chevron" aria-hidden="true">⌄</span></button><div class="build-card-window" id="buildCardWindow"><div class="build-card-list" id="buildCardList" aria-live="polite"></div><div class="build-card-details" id="buildCardDetails" hidden></div></div><button type="button" class="build-steps-toggle" id="buildStepsToggle" aria-expanded="false"><span>عرض تفاصيل</span><svg class="build-steps-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button><div class="build-thinking" id="buildThinking" hidden>
     <div class="build-thinking-head"><button type="button" class="build-thinking-toggle" id="buildThinkingToggle" aria-expanded="false"><span class="build-thinking-title"><img id="buildThinkingIcon" src="./images%20(1).png" alt=""><b id="buildThinkingLabel">GPT-6 · يفكر</b></span><svg class="build-thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <div class="build-thinking-text md" id="buildThinkingText"></div>
   </div>
-  <div class="brief" id="brief" hidden></div>
+  <div class="build-plan" id="buildPlan" hidden><button type="button" class="build-plan-toggle" id="buildPlanToggle" aria-expanded="false"><span>خطة تصميم</span><svg class="build-plan-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button><div class="build-plan-window" id="buildPlanWindow"><div class="brief" id="brief"></div></div></div>
 </div>
 
 <section class="res" id="res">
@@ -1445,7 +1466,7 @@ async function build(text){
   if(wrap(text,html).length>29900){setMsg(TOO_BIG,true);return}
   const hadPage=!!html;
   busy=true;buildAbortController=new AbortController();setStopButton(go,true);setMsg('');
-  $('#buildCardList').innerHTML='';$('#buildCardList').dataset.last='';$('#buildCardDetails').textContent='يتم تجهيز الطلب وإرساله إلى النموذج';$('#buildCardToggle').setAttribute('aria-expanded','false');$('#load').classList.remove('is-expanded');
+  $('#buildCardList').innerHTML='';$('#buildCardList').dataset.last='';$('#buildCardDetails').textContent='';$('#buildCardToggle').setAttribute('aria-expanded','false');$('#load').classList.remove('is-expanded','plan-ready','steps-open');$('#buildPlan').hidden=true;$('#buildPlan').classList.remove('is-expanded');$('#buildPlanToggle').setAttribute('aria-expanded','false');
   if(!hadPage){
     $('#v-build').classList.add('working');
     $('#res').classList.add('on');
@@ -1454,7 +1475,7 @@ async function build(text){
   }
   if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
   else $('#load').classList.add('on');
-  $('#brief').hidden=true;
+  $('#brief').innerHTML='';
   const t0=Date.now();let brief='';
   const activeModel=selectedBuildModel;
   const modelLabel=activeModel==='stepfun'?'Step 5 Preview':activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
@@ -1478,9 +1499,42 @@ async function build(text){
   };
   $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
+  const stageOrder=['sending','waiting','first_token','streaming','completed','parsed'];
+  const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
   const buildStage=stage=>{
-    const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
-    if(labels[stage]){const label=labels[stage];$('#lp').textContent=label;$('#buildCardDetails').textContent=label;const list=$('#buildCardList');if(list.dataset.last!==stage){const item=document.createElement('div');item.className='build-card-item';item.textContent=label;list.appendChild(item);list.dataset.last=stage;list.scrollTop=list.scrollHeight;}}
+    if(!labels[stage])return;
+    $('#lp').textContent=labels[stage];
+    const list=$('#buildCardList');
+    if(stage==='failed'){
+      const item=document.createElement('div');item.className='build-card-item is-active';item.innerHTML='<span class="build-step-mark">!</span><span></span>';item.lastElementChild.textContent=labels.failed;list.appendChild(item);return;
+    }
+    const index=stageOrder.indexOf(stage);
+    if(index<0)return;
+    [...list.children].forEach((item,i)=>{
+      item.classList.toggle('is-done',i<index);
+      item.classList.toggle('is-active',i===index);
+      if(i<index)item.querySelector('.build-step-mark').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+    });
+    if(!list.children[index]){
+      const item=document.createElement('div');item.className='build-card-item is-active';
+      const mark=document.createElement('span');mark.className='build-step-mark';
+      const label=document.createElement('span');label.textContent=labels[stage];
+      item.append(mark,label);list.appendChild(item);
+    }
+    list.scrollIntoView({block:'nearest'});
+    if(stage==='parsed')$('#buildCardList').lastElementChild?.classList.add('is-done');
+  };
+  $('#buildCardToggle').onclick=()=>{
+    const expanded=$('#load').classList.toggle('is-expanded');
+    $('#buildCardToggle').setAttribute('aria-expanded',String(expanded));
+  };
+  $('#buildStepsToggle').onclick=()=>{
+    const expanded=$('#load').classList.toggle('steps-open');
+    $('#buildStepsToggle').setAttribute('aria-expanded',String(expanded));
+  };
+  $('#buildPlanToggle').onclick=()=>{
+    const expanded=$('#buildPlan').classList.toggle('is-expanded');
+    $('#buildPlanToggle').setAttribute('aria-expanded',String(expanded));
   };
   const buildDelta=event=>{
     if(event.type==='reasoning'&&['stepfun','minimax'].includes(activeModel)){
@@ -1496,7 +1550,7 @@ async function build(text){
   };
   if(!html&&pref.plan!=='0'){
     const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);
-    if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
+    if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief){showBrief(brief);$('#buildPlan').hidden=false;$('#load').classList.add('plan-ready');$('#buildStepsToggle').hidden=false;}}
   }
   stage='build';tb=Date.now();
   let prompt=wrap(text,html,brief);
