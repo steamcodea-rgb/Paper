@@ -494,9 +494,17 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
-/* DeepSeek reasoning stream: full-width Markdown, no synthetic stages. */
+/* Persistent model-aware reasoning display. */
 .studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 10px;direction:rtl;text-align:start}
-.studio-thinking-label{display:block;width:100%;margin:0 0 5px;color:var(--mute);font:400 .82rem/1.6 var(--sans)}
+.studio-thinking-label{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 7px;color:var(--mute);font:400 .82rem/1.6 var(--sans)}
+.studio-thinking-label img{width:19px;height:19px;object-fit:contain;border-radius:5px;flex:none}
+.studio-thinking-label span{display:inline-block}
+.build-thinking{width:100%;margin:12px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);direction:rtl;text-align:right}
+.build-thinking-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--mute);font-size:.84rem}
+.build-thinking-head img{width:22px;height:22px;object-fit:contain;border-radius:6px}
+.build-thinking-text{color:var(--mute);font-size:.84rem;line-height:1.8;overflow-wrap:anywhere}
+.build-thinking-text p{margin:0 0 8px}
+.build-thinking-text p:last-child{margin-bottom:0}
 .studio-thinking-live-reasoning{display:block;width:100%;min-width:0;margin:0;color:var(--mute);font-size:.82rem;line-height:1.8;white-space:normal;overflow-wrap:anywhere;direction:rtl;text-align:start}
 .studio-thinking-live-reasoning:empty{display:block;min-height:0}
 .studio-thinking-live-reasoning p{margin:0 0 9px}
@@ -781,6 +789,10 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
   <div class="load-head"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><div class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></div><b id="lt" class="load-time"></b></div>
+  <div class="build-thinking" id="buildThinking" hidden>
+    <div class="build-thinking-head"><img id="buildThinkingIcon" src="./images%20(1).png" alt=""><b id="buildThinkingLabel">GPT-6 · يفكر</b></div>
+    <div class="build-thinking-text md" id="buildThinkingText"></div>
+  </div>
   <div class="preview-skeleton" aria-hidden="true">
     <div class="preview-skeleton-top"><i></i><i></i><i></i></div>
     <div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div>
@@ -1060,6 +1072,11 @@ async function build(text){
   else $('#load').classList.add('on');
   $('#brief').hidden=true;
   const t0=Date.now();let brief='';
+  const thinkingPanel=$('#buildThinking');
+  $('#load').insertBefore(thinkingPanel,$('#load').querySelector('.preview-skeleton'));
+  thinkingPanel.hidden=true;$('#buildThinkingText').innerHTML='';
+  $('#buildThinkingIcon').src=activeBuildModelImage();
+  $('#buildThinkingLabel').textContent=(selectedBuildModel==='minimax'?'MiniMax M3.1':'GPT-6')+' · يفكر';
   $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const buildStage=stage=>{
@@ -1068,7 +1085,15 @@ async function build(text){
   };
   const activeModel=selectedBuildModel;
   const modelLabel=activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
-  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
+  const buildDelta=event=>{
+    if(event.type==='reasoning'){
+      thinkingPanel.hidden=false;
+      $('#buildThinkingIcon').src=activeBuildModelImage();
+      $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
+      $('#buildThinkingText').innerHTML=md(event.total||'');
+      $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    }else $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+  };
   if(!html&&pref.plan!=='0'){
     const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
@@ -1089,6 +1114,10 @@ async function build(text){
     }
     if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
+  }
+  if(!thinkingPanel.hidden){
+    $('#res').insertBefore(thinkingPanel,code);
+    $('#buildThinkingLabel').textContent=modelLabel+' · انتهى التفكير';
   }
   busy=false;go.disabled=false;$('#load').classList.remove('on');
 }
@@ -1208,8 +1237,10 @@ function bubble(cls,text,ok,entry,animate=false){
   slog.appendChild(d);chatFollow(slog);return d;
 }
 let studioProgressDone=false;
-let studioActiveThinkingReasoning=null,studioReasoningText='';
-function startStudioProgress(){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText=''}
+let studioActiveThinkingReasoning=null,studioReasoningText='',studioThinkingModel='gpt-6';
+function activeBuildModelImage(){return selectedBuildModel==='minimax'?'./minimax-color.webp':'./images%20(1).png'}
+function thinkingModelImage(model){return model==='minimax'?'./minimax-color.webp':'./images%20(1).png'}
+function startStudioProgress(model='gpt-6'){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText='';studioThinkingModel=model}
 function advanceStudioApiStage(){}
 function updateStudioStreamProgress(event){if(!event||studioProgressDone)return;if(event.type==='reasoning')updateStudioReasoning(event.total||'')}
 function updateStudioReasoning(total){
@@ -1229,18 +1260,21 @@ function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Ma
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
  const label=document.createElement('div');label.className='studio-thinking-label';
- if(active)label.textContent='التفكير';
- else if(entry?.thinkingStatus==='interrupted')label.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='stopped')label.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='failed')label.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else label.textContent=formatThinkingDuration(entry?.thinkingDurationMs||0);
+ const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||studioThinkingModel);icon.alt='';
+ const caption=document.createElement('span');
+ if(active)caption.textContent='يفكر الآن';
+ else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
+ else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
+ else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
+ else caption.textContent='انتهى التفكير · '+formatThinkingDuration(entry?.thinkingDurationMs||0);
+ label.append(icon,caption);
  const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';
  reasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):(active&&studioReasoningText?md(studioReasoningText):'');
  reasoning.hidden=false;
  if(active)studioActiveThinkingReasoning=reasoning;
  wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
 }
-function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
+function appendStudioProgress(container){createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);chatFollow(container)}
 function appendStudioPreview(container){
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
@@ -1259,21 +1293,21 @@ function renderChat(animateLast=false){
 }
 async function sendChat(text){
   text=text.trim(); if(!text||sbusy||!html) return;
-  sbusy=true;studioThinkingStarted=Date.now();startStudioProgress(text);$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
+  sbusy=true;studioThinkingStarted=Date.now();startStudioProgress(selectedBuildModel);$('#sgo').disabled=true;sq.value='';sq.style.height='auto';
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
   if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingStatus:'failed'});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
-  const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,event=>updateStudioStreamProgress(event));
+  const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,event=>updateStudioStreamProgress(event),selectedBuildModel);
   const duration=Date.now()-studioThinkingStarted;
-  if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
-  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
+  if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});
+  else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a')chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;
   finishStudioProgress(getThinkingStatus(r));
-  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText}
+  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;chatLog[chatLog.length-1].thinkingModel:selectedBuildModel}
   sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
@@ -1629,7 +1663,7 @@ function crender(animateLast=false){
 let chatThinkingStarted=0;
 async function csend(text){
  text=text.trim();if(!text||cbusy)return;
- cbusy=true;chatThinkingStarted=Date.now();startStudioProgress(text,'chat');$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
+ cbusy=true;chatThinkingStarted=Date.now();startStudioProgress('gpt-6');$('#cgo').disabled=true;cq.value='';cq.style.height='auto';
  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
  let liveReply=null,liveContent='';
  const r=await callApi(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',()=>{},'chat',advanceStudioApiStage,event=>{
@@ -1640,7 +1674,7 @@ async function csend(text){
   chatFollow(clog);
  });
  const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r);
- const entry={r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText};
+ const entry={r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText,thinkingModel:'gpt-6'};
  finishStudioProgress(status);entry.thinkingStatus=status;gchat.push(entry);
  cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
