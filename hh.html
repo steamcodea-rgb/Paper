@@ -974,7 +974,16 @@ pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 function squeeze(h){return h.replace(/<!-{2}[\s\S]*?-{2}>/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n').replace(/^[ \t]+/gm,'')}
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
-async function readNvidiaStream(response,onStage,onDelta){
+async function normalizeReasoning(source){
+ if(!source||typeof source!=='object')return '';
+ const direct=[source.reasoning,source.reasoning_content,source.thinking,source.thought];
+ for(const value of direct)if(typeof value==='string'&&value.trim())return value;
+ const details=source.reasoning_details;
+ if(Array.isArray(details))return details.map(item=>typeof item==='string'?item:(item?.text||item?.content||'')).filter(Boolean).join('\n');
+ if(typeof details==='string')return details;
+ return '';
+}
+function readNvidiaStream(response,onStage,onDelta){
  let answer='',reasoning='',firstEvent=false,reasoningStarted=false,answerStarted=false;
  const emit=(type,piece)=>{
   if(typeof piece!=='string'||!piece)return;
@@ -993,7 +1002,7 @@ async function readNvidiaStream(response,onStage,onDelta){
  if(!response.body||!response.body.getReader){
   const data=await response.json().catch(()=>({}));
   const message=data?.choices?.[0]?.message||{};
-  const reason=typeof message.reasoning==='string'?message.reasoning:(typeof message.reasoning_content==='string'?message.reasoning_content:'');
+  const reason=normalizeReasoning(message);
   const content=message.content;
   emit('reasoning',reason);
   emit('content',Array.isArray(content)?content.map(x=>typeof x==='string'?x:x?.text||'').join(''):(typeof content==='string'?content:''));
@@ -1009,7 +1018,7 @@ async function readNvidiaStream(response,onStage,onDelta){
   let item;try{item=JSON.parse(raw)}catch(e){return}
   if(item?.error){const detail=item.error.message||item.error;throw new Error(typeof detail==='string'?detail:'NVIDIA stream error')}
   const delta=item?.choices?.[0]?.delta||{};
-  const reason=typeof delta.reasoning_content==='string'?delta.reasoning_content:(typeof delta.reasoning==='string'?delta.reasoning:'');
+  const reason=normalizeReasoning(delta);
   const content=typeof delta.content==='string'?delta.content:Array.isArray(delta.content)?delta.content.map(x=>typeof x==='string'?x:x?.text||'').join(''):'';
   emit('reasoning',reason);
   emit('content',content);
@@ -1026,10 +1035,10 @@ async function readNvidiaStream(response,onStage,onDelta){
  }finally{reader.releaseLock()}
  /* Some NVIDIA NIM serving configurations place reasoning inside content
     using MiniMax's <mm:think> markers instead of a separate delta field. */
- if(!reasoning&&answer.includes('<mm:think>')){
+ if(answer.includes('<mm:think>')){
   const blocks=[...answer.matchAll(/<mm:think>([\s\S]*?)<\/mm:think>/gi)];
   if(blocks.length){
-   reasoning=blocks.map(match=>match[1].trim()).filter(Boolean).join('\n\n');
+   reasoning=[reasoning,...blocks.map(match=>match[1].trim()).filter(Boolean)].filter(Boolean).join('\n\n');
    answer=answer.replace(/<mm:think>[\s\S]*?<\/mm:think>/gi,'').trim();
    if(reasoning&&onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning});
   }
@@ -1050,7 +1059,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
     let detail='تعذّر تنفيذ الطلب.';
     if(type.includes('application/json')){const data=await response.json().catch(()=>({}));detail=data?.error||data?.message||detail}
     else detail=(await response.text().catch(()=>''))||detail;
-    const error=new Error(String(detail).slice(0,300));error.status=response.status;throw error;
+    const error=new Error(String(detail).slice(0,300));error.status=response.status;error.failureType=response.status>=500?'provider':'request';throw error;
    }
    let answer='',reasoning='';
    if(type.includes('text/event-stream')){
@@ -1060,7 +1069,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
     const data=await response.json().catch(()=>({}));
     if(data?.success===false)throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
     const message=data?.choices?.[0]?.message||data?.message||{};
-    reasoning=typeof message.reasoning==='string'?message.reasoning:(typeof message.reasoning_content==='string'?message.reasoning_content:(typeof data?.result?.think==='string'?data.result.think:''));
+    reasoning=normalizeReasoning(message)||(typeof data?.result?.think==='string'?data.result.think:'');
     answer=data?.result?.message||data?.response||data?.text||message.content||'';
     if(reasoning){if(onStage)onStage('first_token');if(onStage)onStage('reasoning');if(onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning})}
     if(typeof answer==='string'&&answer){if(onStage)onStage('first_token');if(onStage)onStage('answer_start');if(onStage)onStage('streaming');if(onDelta)onDelta({type:'content',text:answer,total:answer})}
@@ -1071,15 +1080,17 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
    throw new Error('أعاد مزود الذكاء الاصطناعي استجابة فارغة.');
   }catch(error){
    const status=error?.status||0,detail=String(error?.message||'');
-   if(signal?.aborted||error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.'};
+   if(signal?.aborted||error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
    if(attempt===0&&(status===429||status>=500||!status)){if(onRetry)onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');continue}
    if(onStage)onStage('failed');
-   if(status===401||status===403)return {ok:false,msg:'مفتاح مزود الذكاء الاصطناعي غير صحيح أو لا يملك صلاحية الاستخدام.'};
-   if(status===429)return {ok:false,msg:'تم تجاوز حد الطلبات لدى مزود الذكاء الاصطناعي. انتظر قليلاً ثم أعد المحاولة.'};
-   if(status===400)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب: '+detail.slice(0,220)};
-   if(status===503)return {ok:false,msg:detail||'لم يتم ضبط أي مفتاح API في إعدادات Vercel.'};
-   if(error?.name==='TimeoutError'||error?.name==='AbortError')return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.'};
-   return {ok:false,msg:'تعذّر الاتصال بالخادم: '+detail.slice(0,220)};
+   if(status===401||status===403)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي المصادقة: المفتاح غير صحيح أو لا يملك الصلاحية المطلوبة.',failureType:'provider'};
+   if(status===429)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب بسبب تجاوز حد الاستخدام. انتظر قليلاً ثم أعد المحاولة.',failureType:'provider'};
+   if(status===400)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب: '+detail.slice(0,220),failureType:'provider'};
+   if(status===503)return {ok:false,msg:detail||'الخدمة غير متاحة مؤقتاً من جهة الخادم أو المزوّد.',failureType:'provider'};
+   if(error?.name==='TimeoutError')return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.',failureType:'connection'};
+   if(error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
+   if(error instanceof TypeError||!status)return {ok:false,msg:'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.',failureType:'connection'};
+   return {ok:false,msg:'فشل طلب النموذج: '+detail.slice(0,220),failureType:error.failureType||'provider'};
   }
  }
  if(onStage)onStage('failed');
@@ -1256,7 +1267,7 @@ function bubble(cls,text,ok,entry,animate=false){
   }else d.textContent=text;
   if(cls==='a e'&&entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
-  if(cls==='a'){if(!animate)messageActions(d,chatLog,entry);}
+  if(cls==='a'||(cls==='a e'&&entry?.retryText)){if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
 }
 let studioProgressDone=false;
@@ -1277,7 +1288,8 @@ function getThinkingStatus(result){
  if(result?.ok)return 'complete';
  const message=String(result?.msg||'');
  if(/AbortError|تم إيقاف|إيقاف الاستجابة/i.test(message))return 'stopped';
- if(/انقطع الاتصال|تعذّر الاتصال|الاتصال بالخادم/i.test(message))return 'interrupted';
+ if(result?.failureType==='connection'||/انقطع الاتصال|تعذّر الاتصال|الاتصال بالخادم|انتهت مهلة الاتصال/i.test(message))return 'interrupted';
+ if(result?.failureType==='provider')return 'provider_error';
  return 'failed';
 }
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
@@ -1289,6 +1301,7 @@ function createThinkingToggle(container,entry,active=false){
  if(active){caption.textContent='يفكر...';caption.classList.add('is-thinking')}
  else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
+ else if(entry?.thinkingStatus==='provider_error')caption.textContent='رفض مزود النموذج الطلب · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
  else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
  const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.classList.add('studio-thinking-chevron');
@@ -1351,7 +1364,7 @@ async function sendChat(text){
   if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
   let partialAnswer='';const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,event=>{if(event.type==='content')partialAnswer=event.total||'';updateStudioStreamProgress(event)},selectedBuildModel,studioAbortController.signal);
   const duration=Date.now()-studioThinkingStarted;
-  if(!r.ok) chatLog.push({r:'a',t:r.msg==='تم إيقاف الاستجابة.'&&partialAnswer?partialAnswer:r.msg,e:r.msg==='تم إيقاف الاستجابة.'&&partialAnswer?0:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:getThinkingStatus(r),thinkingReasoning:studioReasoningText});
+  if(!r.ok) chatLog.push({r:'a',t:partialAnswer.trim()?partialAnswer+'\n\n'+(getThinkingStatus(r)==='stopped'?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg,e:partialAnswer.trim()?0:1,retryText:text,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:getThinkingStatus(r),thinkingReasoning:studioReasoningText});
   else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
@@ -1709,12 +1722,20 @@ $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZ
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
 $('#studioCodeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-codepart]');if(b)showStudioCodePart(b.dataset.codepart)});
 function messageActions(d,store,entry){
-  if(!entry||entry.r!=='a'||entry.e)return d;
+  if(!entry||entry.r!=='a'||(entry.e&&!entry.retryText))return d;
   const bar=document.createElement('div');bar.className='msg-actions';
-  const icons=[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']];
+  const icons=[...(entry.retryText?[['retry','إعادة المحاولة','<path d="M20 7v5h-5"/><path d="M4 17a8 8 0 0 0 13.7 1.7L20 15M4 9a8 8 0 0 1 13.7-1.7L20 10"/>']]:[]),...(!entry.e?[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']]:[])];
   icons.forEach(([action,label,path])=>{const b=document.createElement('button');b.type='button';b.dataset.action=action;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24">'+path+'</svg>';if(action!=='copy'&&entry.feedback?.type===(action==='like'?'like':'dislike'))b.setAttribute('aria-pressed','true');bar.appendChild(b)});
-  d.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}openFeedback(store,entry,b.dataset.action)});
+  d.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;if(b.dataset.action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}if(b.dataset.action==='retry'){retryMessage(store,entry);return}openFeedback(store,entry,b.dataset.action)});
     return d;
+}
+function retryMessage(store,entry){
+ if(!entry?.retryText||cbusy||sbusy)return;
+ const list=store===gchat?gchat:chatLog,index=list.indexOf(entry);
+ if(index<0)return;
+ const text=entry.retryText;
+ if(index>0&&list[index-1]?.r==='u')list.splice(index-1,2);else list.splice(index,1);
+ if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
 }
 let feedbackTarget=null;
 function openFeedback(store,entry,action){
@@ -1730,7 +1751,7 @@ function cbub(role,text,err,entry,animate=false){
   else d.textContent=text;
   if(role==='a'&&err&&entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);
   if(role==='a'&&err&&entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);
-  if(role==='a'&&!err&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
+  if(role==='a'&&(!err||entry?.retryText)&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
 }
 function crender(animateLast=false){
   clog.innerHTML='';
@@ -1753,7 +1774,7 @@ async function csend(text){
  },chatModel,chatAbortController.signal);
  const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r),stopped=status==='stopped';
  const partial=liveContent.trim();
- const entry={r:'a',t:r.ok?(r.text.trim()||'...'):(stopped&&partial?partial:r.msg),e:r.ok||(stopped&&partial)?0:1,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText,thinkingModel:chatModel,thinkingExpanded:studioThinkingExpanded,answerStarted:studioAnswerStarted};
+ const entry={r:'a',t:r.ok?(r.text.trim()||'...'):(partial?partial+'\n\n'+(stopped?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg),e:r.ok||!!partial?0:1,retryText:r.ok?null:text,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText,thinkingModel:chatModel,thinkingExpanded:studioThinkingExpanded,answerStarted:studioAnswerStarted};
  finishStudioProgress(status);entry.thinkingStatus=status;gchat.push(entry);
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(status==='stopped'?false:true);setStopButton($('#cgo'),false);
 }
