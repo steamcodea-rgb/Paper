@@ -1396,14 +1396,13 @@ let selectedBuildModel='gpt-6';
 try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='gpt-6')selectedBuildModel=savedModel}catch(e){}
 function syncBuildModelPicker(){
   document.querySelectorAll('#buildModelPicker [data-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===selectedBuildModel?'true':'false'));
-  if(typeof syncStudioModelPicker==='function')syncStudioModelPicker();
 }
 $('#buildModelPicker').addEventListener('click',e=>{
   const button=e.target.closest('[data-model]');
   if(!button)return;
   selectedBuildModel=button.dataset.model;
   try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}
-  syncBuildModelPicker();
+  syncBuildModelPicker();syncStudioModelPicker();
 });
 syncBuildModelPicker();
 function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
