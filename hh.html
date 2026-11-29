@@ -1128,15 +1128,10 @@ async function build(text){
   const activeModel=selectedBuildModel;
   const modelLabel=activeModel==='stepfun'?'Step 5 Preview':activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
   const thinkingPanel=$('#buildThinking');
-  /* Keep the thinking panel in a visible container when editing an existing page.
-     #load is intentionally hidden in that flow, so nesting the panel there hides
-     the model identity, reasoning text and image for the entire request. */
-  if(html)$('#res').insertBefore(thinkingPanel,code);
-  else $('#load').insertBefore(thinkingPanel,$('#load').querySelector('.preview-skeleton'));
-  $('#buildThinkingText').innerHTML='';
-  $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
-  $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
-  thinkingPanel.hidden=!['stepfun','minimax'].includes(activeModel);
+  /* The Builder receives the final answer only; reasoning remains hidden here. */
+  thinkingPanel.hidden=true;
+  $('#buildThinkingText').textContent='';
+  $('#lp').textContent='إرسال الطلب إلى النموذج واستقبال الرد النهائي';
   $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const buildStage=stage=>{
@@ -1144,20 +1139,9 @@ async function build(text){
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
   const buildDelta=event=>{
-    if(event.type==='reasoning'){
-      thinkingPanel.hidden=false;
-      $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
-      $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
-      $('#buildThinkingText').innerHTML=md(event.total||'');
-      $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
-    }else{
-      /* Keep the model identity and completed reasoning visible while answer tokens stream. */
-      if(['stepfun','minimax'].includes(activeModel)){
-        thinkingPanel.hidden=false;
-        $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
-        $('#buildThinkingLabel').textContent=modelLabel+' · يكتب الرد';
-      }
-      $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    /* Ignore reasoning deltas in Builder and expose only generated answer text. */
+    if(event.type==='content'){
+      $('#lp').textContent='استقبال الرد النهائي · '+event.total.length.toLocaleString('en-US')+' حرفًا';
     }
   };
   if(!html&&pref.plan!=='0'){
@@ -1181,10 +1165,8 @@ async function build(text){
     if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
   }
-  if(!thinkingPanel.hidden){
-    $('#res').insertBefore(thinkingPanel,code);
-    $('#buildThinkingLabel').textContent=modelLabel+' · انتهى التفكير';
-  }
+  thinkingPanel.hidden=true;
+  $('#buildThinkingText').textContent='';
   busy=false;go.disabled=false;$('#load').classList.remove('on');
 }
 
