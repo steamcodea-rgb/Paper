@@ -1303,7 +1303,7 @@ function show(h){
   errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
   $('#lbl').textContent='ماذا تريد أن تعدّل؟';
   q.placeholder='مثال: غيّر اللون الرئيسي إلى الأخضر وأضف قسم آراء العملاء.';
-  $('#gl').textContent='طبّق التعديل'; $('#fresh').hidden=false;
+  $('#fresh').hidden=false;
   $('#chips').style.display='none';$('#quick').hidden=false;$('#v-build').classList.add('working');
   if(!studio.hidden&&location.hash==='#studio'&&studio.dataset.view!=='code'){studio.classList.add('preview-loading');spv._allowSkeletonClear=true;setDoc(spv,h);$('#studioCode').textContent=h;requestAnimationFrame(fitStudioDevice);}
 }
