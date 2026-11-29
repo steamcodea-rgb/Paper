@@ -488,65 +488,26 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
  .studio-menu-list{top:calc(env(safe-area-inset-top,0px) + 54px);inset-inline-end:6px;width:min(184px,calc(100vw - 12px))}
 }
 
-/* Keep the thinking control visually plain, without a button surface. */
-.studio .slog .studio-progress-status,.studio .slog button.studio-progress-status,.studio .slog .studio-progress-status:focus,.studio .slog .studio-progress-status:focus-visible,.studio .slog .studio-progress-status:active{appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center!important;width:max-content!important;max-width:100%!important;min-height:0!important;padding:0!important;margin:5px 0 8px!important;border:0!important;border-radius:0!important;background:none!important;background-color:transparent!important;box-shadow:none!important;outline:none!important;text-decoration:none!important}
-/* Thinking is rendered as inline assistant text, never as a button surface. */
-.studio .slog .studio-thinking-wrap,
-.studio .slog .studio-progress-status,
-.studio .slog button.studio-progress-status,
-.studio .slog .studio-progress-status:hover,
-.studio .slog .studio-progress-status:focus,
-.studio .slog .studio-progress-status:focus-visible,
-.studio .slog .studio-progress-status:active{
-  appearance:none!important;-webkit-appearance:none!important;
-  display:inline-flex!important;align-items:center!important;gap:7px!important;
-  width:max-content!important;max-width:100%!important;min-width:0!important;
-  min-height:0!important;height:auto!important;margin:3px 0 8px!important;padding:0!important;
-  border:0!important;border-radius:0!important;outline:0!important;
-  background:transparent!important;background-color:transparent!important;box-shadow:none!important;
-  text-decoration:none!important;color:var(--mute)!important;cursor:pointer!important;
-  font:400 .82rem/1.65 var(--sans)!important;text-align:right!important;
-}
-.studio .slog .studio-thinking-wrap{display:block!important;width:100%!important}
-.studio .slog .studio-progress-status::before,
-.studio .slog .studio-progress-status::after{content:none!important;display:none!important}
-.studio .slog .studio-progress-status .thinking-chevron{color:inherit!important;background:none!important}
-.studio .slog .studio-progress-status:focus-visible{outline:0!important}
-/* Fresh studio thinking status and expandable progress sheet */
-.studio .slog .studio-progress-status{align-self:flex-start;display:inline-flex;align-items:center;gap:0;width:auto;max-width:100%;margin:5px 0 8px;padding:0;border:0;background:transparent!important;color:var(--mute)!important;appearance:none;box-shadow:none!important;cursor:pointer;text-align:right;font:400 .78rem/1.6 var(--sans)}
-.studio-progress-status .thinking-chevron{display:inline-block;margin-inline-start:4px;color:var(--saf);font-size:1.05rem;line-height:1;transition:transform .2s}
-.studio-progress-status[aria-expanded="true"] .thinking-chevron{transform:rotate(-90deg)}
-.studio-progress-status .progress-pulse{width:6px;height:6px;border-radius:50%;background:var(--saf);animation:progressBlink 1.2s ease-in-out infinite}
-@keyframes progressBlink{50%{opacity:.35}}
+/* DeepSeek reasoning stream: full-width Markdown, no synthetic stages. */
+.studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 10px;direction:rtl;text-align:start}
+.studio-thinking-label{display:block;width:100%;margin:0 0 5px;color:var(--mute);font:400 .82rem/1.6 var(--sans)}
+.studio-thinking-live-reasoning{display:block;width:100%;min-width:0;margin:0;color:var(--mute);font-size:.82rem;line-height:1.8;white-space:normal;overflow-wrap:anywhere;direction:rtl;text-align:start}
+.studio-thinking-live-reasoning:empty{display:block;min-height:0}
+.studio-thinking-live-reasoning p{margin:0 0 9px}
+.studio-thinking-live-reasoning h1,.studio-thinking-live-reasoning h2,.studio-thinking-live-reasoning h3,.studio-thinking-live-reasoning h4{margin:12px 0 6px;color:var(--tx);line-height:1.5}
+.studio-thinking-live-reasoning ul,.studio-thinking-live-reasoning ol{margin:5px 0 10px;padding-inline-start:1.5em}
+.studio-thinking-live-reasoning li{padding-inline-start:3px;margin:3px 0}
+.studio-thinking-live-reasoning blockquote{margin:8px 0;padding:2px 12px;border-inline-start:2px solid var(--line);color:var(--mute)}
+.studio-thinking-live-reasoning pre{max-width:100%;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg2)}
+.studio-thinking-live-reasoning code{overflow-wrap:anywhere}
+.studio-thinking-live-reasoning table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}
 .studio .slog .studio-preview-result{align-self:flex-start;display:flex;flex-direction:column;gap:7px;width:196px;height:196px;max-width:min(196px,calc(100vw - 44px));box-sizing:border-box;margin:12px 0 18px;padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--bg2)!important;color:var(--tx)!important;text-align:right;cursor:pointer;overflow:hidden;box-shadow:none}
 .studio-preview-result .mini-page{position:relative;display:block;width:100%;height:148px;flex:none;overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
 .studio-preview-result .mini-page iframe{position:absolute;top:0;right:0;width:1200px;height:760px;border:0;transform:scale(.15);transform-origin:top right;pointer-events:none;background:transparent}
 .studio-preview-result .preview-result-copy{display:flex;min-width:0;flex-direction:row;align-items:center;justify-content:space-between;gap:5px;padding:0 3px}
-.studio-preview-result strong{font-size:.8rem;font-weight:600;color:var(--tx)}
-.studio-preview-result small{font-size:.67rem;color:#aeb8ca}
 .studio-preview-result:focus-visible{outline:2px solid #d9ad55!important;outline-offset:3px}
-.studio-thinking-toggle{display:inline-flex;align-items:center;gap:7px;padding:0;margin:0 0 8px;border:0;background:none;color:var(--mute);font:400 .78rem/1.6 var(--sans);cursor:pointer;direction:rtl}
-.studio-thinking-toggle .thinking-chevron{display:inline-block;font-size:1.05rem;line-height:1;transform:rotate(180deg);transition:transform .24s ease;color:inherit;background:transparent}
-.studio-thinking-toggle[aria-expanded="true"] .thinking-chevron{transform:rotate(90deg)}
-.studio-thinking-details{margin:0 0 12px;padding:0;direction:rtl;max-height:0;opacity:0;overflow:hidden;transform:translateY(-5px);transition:max-height .32s ease,opacity .24s ease,transform .32s ease;will-change:max-height,opacity}
-.studio-thinking-details.is-open{max-height:900px;opacity:1;transform:translateY(0)}
-.studio-thinking-wrap{width:100%;min-width:0}
-.studio-progress-status{background:transparent!important;color:var(--mute)!important;box-shadow:none!important}
-.studio-progress-status .thinking-chevron{color:inherit;background:transparent;transform:rotate(180deg)}
-.studio-progress-status[aria-expanded="true"] .thinking-chevron{transform:rotate(90deg)}
-.studio-progress-status:focus-visible,.studio-thinking-toggle:focus-visible{outline:2px solid var(--saf);outline-offset:4px;border-radius:5px}
-.studio-thinking-steps{margin:0;color:var(--mute);font-size:.8rem;line-height:1.7}
-.studio-thinking-steps ol{margin:0;padding-inline-start:1.35rem;display:flex;flex-direction:column;gap:8px}
-.studio-thinking-steps li{padding-inline-start:3px}
-.studio-thinking-steps li::marker{color:var(--mute)}
-.studio-thinking-steps strong{font-size:.8rem;font-weight:600;color:var(--tx)}
-.studio-thinking-steps p{margin:2px 0 0;color:var(--mute);font-size:.73rem;line-height:1.55}
-.studio-thinking-live-reasoning{margin-top:9px;white-space:normal;color:var(--mute);font-size:.78rem;line-height:1.7;overflow-wrap:anywhere}
-.studio-thinking-live-reasoning:empty{display:none}
-.studio-thinking-live-reasoning p{margin:0 0 7px}
-@media(prefers-reduced-motion:reduce){.studio-thinking-steps *,.studio-thinking-toggle .thinking-chevron,.studio-progress-status .thinking-chevron,.studio-thinking-details{transition:none!important}.studio-thinking-details.is-open{max-height:none}.studio-thinking-details:not(.is-open){max-height:0}}
 #versionAutoTrim{width:auto;flex:none}
-.studio-thinking-steps li.revealed .step-copy{transition-delay:.5s}
+
 /* Studio conversation layout copied from chat page */
 .studio .studio-chat-layout{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);overflow:hidden}
 .studio .studio-chat-layout .clog{flex:1;min-height:0;max-height:none;height:auto;padding:18px 2px;overflow-y:auto;overscroll-behavior:contain}
@@ -758,26 +719,6 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .thinking-dots i{width:4px;height:4px;border-radius:50%;background:#aeb2b9;animation:thinkingDot 1.05s ease-in-out infinite}
 .thinking-dots i:nth-child(2){animation-delay:.15s}.thinking-dots i:nth-child(3){animation-delay:.3s}
 @keyframes thinkingDot{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
-/* Unified live thinking: plain text only, with a soft skeleton shimmer. */
-.studio-progress-status .progress-pulse{display:none!important}
-
-.clog .studio-thinking-wrap,.slog .studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 8px}
-.clog .studio-progress-status,.slog .studio-progress-status,.clog button.studio-progress-status,.slog button.studio-progress-status{appearance:none!important;-webkit-appearance:none!important;display:inline-flex!important;align-items:center;gap:5px;width:auto;max-width:100%;min-height:0;height:auto;margin:0 0 5px!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#aeb3bb!important;font:400 .82rem/1.6 var(--sans)!important;text-align:start;cursor:pointer}
-.clog .studio-progress-status:focus,.slog .studio-progress-status:focus,.clog .studio-progress-status:focus-visible,.slog .studio-progress-status:focus-visible{outline:none!important;box-shadow:none!important}
-.clog .studio-progress-status .thinking-chevron,.slog .studio-progress-status .thinking-chevron{color:inherit!important;font-size:1rem;transition:transform .2s}
-.clog .studio-progress-status[aria-expanded="true"] .thinking-chevron,.slog .studio-progress-status[aria-expanded="true"] .thinking-chevron{transform:rotate(-90deg)}
-.studio-thinking-current{display:flex;flex-direction:column;gap:2px;margin:0 0 8px;padding:0;background:none;border:0;border-radius:0}
-.studio-thinking-current-title{font-size:.84rem;font-weight:500;line-height:1.6}
-.studio-thinking-current-description{font-size:.82rem;line-height:1.7;color:#aeb3bb}
-.studio-thinking-current-description p{margin:0!important}
-.thinking-shimmer{color:#969ba4;background:linear-gradient(100deg,#858b94 0%,#858b94 38%,#e2e5e9 50%,#858b94 62%,#858b94 100%);background-size:220% 100%;background-position:100% 0;background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:paperThinkingShimmer 1.9s linear infinite}
-@keyframes paperThinkingShimmer{to{background-position:-120% 0}}
-.studio-thinking-details{margin:0 0 8px;padding:0;background:none;border:0;border-radius:0;direction:rtl}
-.studio-thinking-steps .step-description.md{display:block;color:#aeb3bb;font-size:.78rem;line-height:1.7;overflow-wrap:anywhere}
-.studio-thinking-steps .step-description.md p{margin:.15em 0!important}
-.studio-thinking-steps .step-description.md ul,.studio-thinking-steps .step-description.md ol{margin:.2em 0;padding-inline-start:1.35em}
-.studio-thinking-steps .step-description.md code{background:transparent;color:inherit;padding:0}
-@media(prefers-reduced-motion:reduce){.thinking-shimmer{animation:none;background:none;-webkit-text-fill-color:currentColor;color:#aeb3bb}}
 </style>
 </head>
 <body>
@@ -1114,7 +1055,7 @@ async function build(text){
     const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
-  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?'GLM-5.3-Flash يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
+  const buildDelta=event=>{$('#lp').textContent=event.type==='reasoning'?'DeepSeek V4.1 Flash يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا':'استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا'};
   if(!html&&pref.plan!=='0'){
     const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
@@ -1253,108 +1194,17 @@ function bubble(cls,text,ok,entry,animate=false){
   if(cls==='a'){if(!animate)messageActions(d,chatLog,entry);}
   slog.appendChild(d);chatFollow(slog);return d;
 }
-let studioProgressStarted=0,studioProgressDone=false,studioProgressIndex=0,studioProgressSteps=[],studioProgressKind='studio';
-let studioActiveStepsRoot=null,studioActiveThinkingWrap=null,studioActiveThinkingDetails=null,studioActiveThinkingStatus=null,studioActiveThinkingReasoning=null,studioReasoningText='';
-function makeStudioSteps(request,kind='studio'){
- if(kind==='chat')return [
-  ['استلام الطلب','تم استلام رسالتك وتجهيزها للإرسال.'],
-  ['إرسال الطلب','تم إرسال الطلب إلى NVIDIA API.'],
-  ['تفكير النموذج','بانتظار أجزاء reasoning_content من GLM-5.3-Flash.'],
-  ['توليد الرد','سيبدأ عرض نص الإجابة عند وصول content.'],
-  ['اكتمال التدفق','بانتظار إشارة اكتمال SSE.'],
-  ['تجهيز الرد','سيتم تجهيز الإجابة بعد اكتمال التدفق.']
- ];
- return [
-  ['تجهيز سياق الصفحة','قراءة نسخة الصفحة الحالية وتجهيزها مع طلبك.'],
-  ['إرسال الطلب','تم إرسال تعليمات التعديل إلى NVIDIA API.'],
-  ['تفكير النموذج','بانتظار أجزاء reasoning_content من GLM-5.3-Flash.'],
-  ['توليد النتيجة','سيظهر محتوى الإجابة تدريجيًا عند وصول content.'],
-  ['اكتمال التدفق','بانتظار إشارة اكتمال SSE.'],
-  ['تحليل النتيجة','سيتم تحليل الرد بعد اكتمال استقبال النص.'],
-  ['تطبيق التعديل','سيتم تحديث الصفحة بعد التحقق من HTML الناتج.']
- ];
-}
-function updateActiveThinkingText(){
- if(!studioActiveThinkingWrap||studioProgressDone)return;
- const step=studioProgressSteps[studioProgressIndex];if(!step)return;
- const title=studioActiveThinkingWrap.querySelector('.studio-thinking-current-title');
- const description=studioActiveThinkingWrap.querySelector('.studio-thinking-current-description');
- if(title)title.textContent=step[0];
- if(description)description.innerHTML=md(step[1]);
-}
-function renderStudioSteps(steps=studioProgressSteps,index=studioProgressIndex,done=studioProgressDone,targetRoot=null){
- const roots=targetRoot?[targetRoot]:document.querySelectorAll('.studio-thinking-steps');
- roots.forEach(root=>{
-  const visible=steps.slice(0,Math.min(index+1,steps.length));
-  const markdown=visible.map(([title,description],i)=>(i+1)+'. **'+title+'**\n   '+description).join('\n\n');
-  root.innerHTML=md(markdown);
-  root.setAttribute('aria-label','مراحل التفكير والاستجابة');
- });
- updateActiveThinkingText();
-}
-function startStudioProgress(request,kind='studio'){
- studioProgressStarted=Date.now();studioProgressDone=false;studioProgressIndex=0;studioProgressKind=kind;studioProgressSteps=makeStudioSteps(request,kind);
- studioActiveStepsRoot=null;studioActiveThinkingWrap=null;studioActiveThinkingDetails=null;studioActiveThinkingStatus=null;studioActiveThinkingReasoning=null;studioReasoningText='';
-}
-function advanceStudioProgress(i){
- studioProgressIndex=Math.max(studioProgressIndex,Math.min(i,studioProgressSteps.length-1));
- renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot);
-}
-function advanceStudioApiStage(stage){
- const map=studioProgressKind==='chat'
-  ?{sending:1,waiting:1,first_token:2,reasoning:2,answer_start:3,streaming:3,completed:4,parsed:5}
-  :{sending:1,waiting:1,first_token:2,reasoning:2,answer_start:3,streaming:3,completed:4,parsed:5,applied:6};
- if(!Object.prototype.hasOwnProperty.call(map,stage))return;
- const index=map[stage];
- const descriptions={
-  waiting:'اتصل الخادم بالمزود، ويجري انتظار أول حدث من التدفق.',
-  first_token:'وصل أول حدث من النموذج عبر SSE.',
-  reasoning:'يصل الآن reasoning_content من GLM-5.3-Flash جزءًا بجزء.',
-  answer_start:'انتهى طور التفكير وبدأ النموذج إرسال content.',
-  completed:'وصلت إشارة اكتمال تدفق SSE.',
-  parsed:'اكتمل استقبال النص ويجري تجهيز النتيجة.',
-  applied:'تم استخراج صفحة HTML وتحديث المعاينة.'
- };
- if(descriptions[stage]&&studioProgressSteps[index])studioProgressSteps[index][1]=descriptions[stage];
- advanceStudioProgress(index);
-}
-function updateStudioStreamProgress(event){
- if(!event||studioProgressDone)return;
- if(event.type==='reasoning'){
-  updateStudioReasoning(event.total||'');
-  if(studioProgressSteps[2])studioProgressSteps[2][1]='وصل '+String(event.total||'').length.toLocaleString('en-US')+' حرفًا من reasoning_content.';
-  if(studioProgressIndex<2)studioProgressIndex=2;
-  renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot);
-  return;
- }
- if(event.type==='content'){
-  const count=String(event.total||'').length;
-  if(studioProgressSteps[3])studioProgressSteps[3][1]='استقبلت الواجهة '+count.toLocaleString('en-US')+' حرفًا من نص الإجابة عبر SSE.';
-  if(studioProgressIndex<3)studioProgressIndex=3;
-  renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,studioActiveStepsRoot);
- }
-}
+let studioProgressDone=false;
+let studioActiveThinkingReasoning=null,studioReasoningText='';
+function startStudioProgress(){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText=''}
+function advanceStudioApiStage(){}
+function updateStudioStreamProgress(event){if(!event||studioProgressDone)return;if(event.type==='reasoning')updateStudioReasoning(event.total||'')}
 function updateStudioReasoning(total){
  studioReasoningText=String(total||'');
  const markup=studioReasoningText?md(studioReasoningText):'';
- if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;studioActiveThinkingReasoning.hidden=!studioReasoningText}
- if(studioActiveThinkingDetails){
-  const saved=studioActiveThinkingDetails.querySelector('.studio-thinking-saved-reasoning');
-  if(saved){saved.innerHTML=markup;saved.hidden=!studioReasoningText}
- }
+ if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;studioActiveThinkingReasoning.hidden=false}
 }
-function finishStudioProgress(status='complete'){
- if(status==='interrupted'||status==='stopped'||status==='failed'){
-  const terminal=status==='interrupted'?['انقطاع الاتصال','انقطع الاتصال قبل اكتمال الاستجابة.']:status==='stopped'?['إيقاف الاستجابة','تم إيقاف الاستجابة قبل اكتمالها.']:['تعذّر إكمال الطلب','لم تتمكن الخدمة من إكمال الطلب.'];
-  if(!studioProgressSteps.some(step=>step[0]===terminal[0]))studioProgressSteps.push(terminal);
- }
- studioProgressIndex=studioProgressSteps.length-1;studioProgressDone=true;
- renderStudioSteps(studioProgressSteps,studioProgressIndex,true,studioActiveStepsRoot);
- if(studioActiveStepsRoot?.lastElementChild)studioActiveStepsRoot.lastElementChild.classList.add('done','circle-drawn','revealed');
- if(studioActiveThinkingDetails){studioActiveThinkingDetails.classList.remove('is-open');studioActiveThinkingDetails.hidden=true}
- if(studioActiveThinkingStatus)studioActiveThinkingStatus.setAttribute('aria-expanded','false');
- document.querySelectorAll('.studio-progress-status.is-active').forEach(b=>{b.querySelector('.progress-pulse')?.remove();b.classList.remove('is-active')});
-}
+function finishStudioProgress(){studioProgressDone=true}
 function getThinkingStatus(result){
  if(result?.ok)return 'complete';
  const message=String(result?.msg||'');
@@ -1364,42 +1214,18 @@ function getThinkingStatus(result){
 }
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
- const wrap=document.createElement('div'),status=document.createElement('button');wrap.className='studio-thinking-wrap';status.type='button';status.className='studio-progress-status';status.setAttribute('aria-expanded','false');
- status.innerHTML='<span class="studio-progress-label"></span> <span class="thinking-chevron" aria-hidden="true">‹</span>';
- const label=status.querySelector('.studio-progress-label');
+ const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
+ const label=document.createElement('div');label.className='studio-thinking-label';
  if(active)label.textContent='التفكير';
  else if(entry?.thinkingStatus==='interrupted')label.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='stopped')label.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='failed')label.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else label.textContent=formatThinkingDuration(entry.thinkingDurationMs);
- const current=document.createElement('div');current.className='studio-thinking-current';current.hidden=!active;
- const currentTitle=document.createElement('strong');currentTitle.className='studio-thinking-current-title thinking-shimmer';
- const currentDescription=document.createElement('div');currentDescription.className='studio-thinking-current-description md thinking-shimmer';
- const liveReasoning=document.createElement('div');liveReasoning.className='studio-thinking-live-reasoning md';liveReasoning.hidden=true;
- current.append(currentTitle,currentDescription,liveReasoning);
- const details=document.createElement('div');details.className='studio-thinking-details';details.hidden=true;
- const list=document.createElement('div');list.className='studio-thinking-steps';details.appendChild(list);
- const savedReasoning=document.createElement('div');savedReasoning.className='studio-thinking-live-reasoning studio-thinking-saved-reasoning md';savedReasoning.hidden=!entry?.thinkingReasoning;savedReasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):'';
- details.appendChild(savedReasoning);
- const savedSteps=Array.isArray(entry?.thinkingSteps)?entry.thinkingSteps:null;
- if(active){studioActiveStepsRoot=list;studioActiveThinkingWrap=wrap;studioActiveThinkingDetails=details;studioActiveThinkingStatus=status;studioActiveThinkingReasoning=liveReasoning}
- if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true,list);
- if(active&&studioReasoningText){liveReasoning.innerHTML=md(studioReasoningText);liveReasoning.hidden=false}
- let detailsClosingTimer=0;
- status.addEventListener('click',()=>{
-  const open=details.hidden||!details.classList.contains('is-open');
-  status.setAttribute('aria-expanded',String(open));clearTimeout(detailsClosingTimer);
-  if(open){
-   details.hidden=false;
-   if(savedSteps)renderStudioSteps(savedSteps,savedSteps.length-1,true,list);else renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,list);
-   requestAnimationFrame(()=>requestAnimationFrame(()=>details.classList.add('is-open')));
-  }else{
-   details.classList.remove('is-open');detailsClosingTimer=setTimeout(()=>{details.hidden=true},340);
-  }
- });
- wrap.append(status,current,details);container.appendChild(wrap);
- if(active){status.classList.add('is-active');renderStudioSteps(studioProgressSteps,studioProgressIndex,studioProgressDone,list);updateActiveThinkingText()}
- return wrap;
+ else label.textContent=formatThinkingDuration(entry?.thinkingDurationMs||0);
+ const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';
+ reasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):(active&&studioReasoningText?md(studioReasoningText):'');
+ reasoning.hidden=false;
+ if(active)studioActiveThinkingReasoning=reasoning;
+ wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,null,true);chatFollow(container)}
 function appendStudioPreview(container){
@@ -1424,17 +1250,17 @@ async function sendChat(text){
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   let prompt=wrapChat(text,html);
-  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingSteps:studioProgressSteps.slice(),thinkingStatus:'failed'});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
+  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingStatus:'failed'});sbusy=false;studioThinkingStarted=0;save();renderChat(true);$('#sgo').disabled=false;return}
   const r=await callApi(prompt,()=>{},'studio',advanceStudioApiStage,event=>updateStudioStreamProgress(event));
   const duration=Date.now()-studioThinkingStarted;
   if(!r.ok) chatLog.push({r:'a',t:r.msg,e:1,thinkingDurationMs:duration});
   else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
-  if(!chatLog[chatLog.length-1]?.previewReady&&r.ok&&studioProgressSteps.length)studioProgressSteps[studioProgressSteps.length-1]=['إنهاء الطلب','اكتمل استلام الرد دون تحديث المعاينة'];
+  
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a')chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;
   finishStudioProgress(getThinkingStatus(r));
-  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingSteps=studioProgressSteps.slice();chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText}
+  if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1]chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText}
   sbusy=false;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);$('#sgo').disabled=false;if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
 spv.addEventListener('load',()=>{if(!studio.hidden&&location.hash==='#studio'&&(!sbusy||spv._allowSkeletonClear)){spv._allowSkeletonClear=false;studio.classList.remove('preview-loading')}});
@@ -1789,7 +1615,7 @@ async function csend(text){
  });
  const duration=Date.now()-chatThinkingStarted,status=getThinkingStatus(r);
  const entry={r:'a',t:r.ok?(r.text.trim()||'...'):r.msg,e:r.ok?0:1,thinkingDurationMs:duration,thinkingReasoning:r.reasoning||studioReasoningText};
- finishStudioProgress(status);entry.thinkingSteps=studioProgressSteps.slice();entry.thinkingStatus=status;gchat.push(entry);
+ finishStudioProgress(status);entryentry.thinkingStatus=status;gchat.push(entry);
  cbusy=false;chatThinkingStarted=0;gsave();crender(true);$('#cgo').disabled=false;
 }
 
