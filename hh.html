@@ -235,7 +235,7 @@ body.chat-mode .sform .go:disabled{opacity:.55}
  .conversation-composer textarea{min-height:46px;max-height:100px;font-size:16px!important}
  .conversation-composer .go{width:40px;height:40px}
 }
-.chat-model-picker{position:relative;direction:rtl;flex:none}.chat-model-toggle{display:flex;align-items:center;gap:7px;min-height:40px;padding:5px 9px;border:1px solid rgba(20,32,63,.2);border-radius:12px;background:rgba(20,32,63,.045);color:var(--pink);font:500 .84rem var(--sans);cursor:pointer;white-space:nowrap}.chat-model-toggle img,.chat-model-menu img{width:24px;height:24px;object-fit:contain;border-radius:7px;flex:none}.chat-model-chevron{width:15px;height:15px;opacity:.65;transition:transform .18s}.chat-model-toggle[aria-expanded="true"] .chat-model-chevron{transform:rotate(180deg)}.chat-model-menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:90;display:flex;flex-direction:column;gap:4px;width:190px;padding:7px;background:var(--paper);border:1px solid rgba(20,32,63,.18);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2)}.chat-model-menu[hidden]{display:none!important}.chat-model-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--pink);font:500 .9rem var(--sans);text-align:right;cursor:pointer}.chat-model-menu button[aria-pressed="true"]{background:rgba(20,32,63,.1)}.chat-model-menu button:hover{background:rgba(20,32,63,.08)}.conversation-composer .sform-tools{direction:rtl;justify-content:space-between}.studio .chatp>.sform.conversation-composer>.sform-tools{direction:rtl;justify-content:space-between}.studio .chatp>.sform.conversation-composer .chat-model-toggle{min-height:40px}.studio .chatp>.sform.conversation-composer .chat-model-menu{bottom:calc(100% + 10px)}
+.chat-model-picker{position:relative;direction:rtl;flex:none}.chat-model-toggle{display:flex;align-items:center;gap:7px;min-height:40px;padding:5px 9px;border:1px solid rgba(20,32,63,.2);border-radius:12px;background:rgba(20,32,63,.045);color:var(--pink);font:500 .84rem var(--sans);cursor:pointer;white-space:nowrap}.chat-model-toggle img,.chat-model-menu img{width:24px;height:24px;object-fit:contain;border-radius:7px;flex:none}.chat-model-chevron{width:15px;height:15px;opacity:.65;transition:transform .18s}.chat-model-toggle[aria-expanded="true"] .chat-model-chevron{transform:rotate(180deg)}.chat-model-menu{position:absolute;right:0;bottom:calc(100% + 10px);z-index:90;display:flex;flex-direction:column;gap:4px;width:190px;padding:7px;background:var(--paper);border:1px solid rgba(20,32,63,.18);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.2)}.chat-model-menu[hidden]{display:none!important}.chat-model-menu button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--pink);font:500 .9rem var(--sans);text-align:right;cursor:pointer}.chat-model-menu button[aria-pressed="true"]{background:rgba(20,32,63,.1)}.chat-model-menu button:hover{background:rgba(20,32,63,.08)}.conversation-composer .sform-tools{direction:ltr;justify-content:space-between}.studio .chatp>.sform.conversation-composer>.sform-tools{direction:ltr;justify-content:space-between}.studio .chatp>.sform.conversation-composer .chat-model-toggle{min-height:40px}.studio .chatp>.sform.conversation-composer .chat-model-menu{bottom:calc(100% + 10px)}
 /* Studio composer dimensions copied from the full-screen chat composer */
 .studio .chatp>.sform.conversation-composer{display:flex;flex-direction:column;align-items:stretch;gap:3px;flex:none;box-sizing:border-box;width:100%;min-height:0;margin:10px 0 2px;padding:9px 12px 8px!important;background:var(--paper);color:var(--pink);border:1px solid rgba(20,32,63,.24);border-radius:20px;box-shadow:0 5px 18px rgba(0,0,0,.17)}
 .studio .chatp>.sform.conversation-composer:focus-within{border-color:rgba(20,32,63,.48);box-shadow:0 0 0 2px rgba(240,178,74,.12),0 6px 20px rgba(0,0,0,.18)}
@@ -497,9 +497,13 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 /* Persistent model-aware reasoning display. */
 .studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 10px;direction:rtl;text-align:start}
-.studio-thinking-label{display:flex;align-items:center;gap:7px;width:100%;margin:0 0 7px;color:var(--mute);font:400 .82rem/1.6 var(--sans)}
+.studio-thinking-label{appearance:none;display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:0 0 5px;padding:0;border:0;background:transparent;color:var(--mute);font:400 .82rem/1.6 var(--sans);text-align:start;cursor:pointer;direction:rtl}
 .studio-thinking-label img{width:19px;height:19px;object-fit:contain;border-radius:5px;flex:none}
 .studio-thinking-label span{display:inline-block}
+.studio-thinking-chevron{width:13px;height:13px;flex:none;transition:transform .18s;transform:rotate(0deg)}
+.studio-thinking-label[aria-expanded="true"] .studio-thinking-chevron{transform:rotate(-90deg)}
+.studio-thinking-live-reasoning[hidden]{display:none!important}
+.studio-thinking-live-reasoning{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .build-thinking{width:100%;margin:12px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);direction:rtl;text-align:right}
 .build-thinking-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--mute);font-size:.84rem}
 .build-thinking-head img{width:22px;height:22px;object-fit:contain;border-radius:6px}
@@ -832,7 +836,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <section class="cv" id="v-chat" hidden>
   <div class="cv-h"><button class="chat-exit" id="chatExit" type="button" aria-label="العودة إلى الصفحة السابقة" title="رجوع"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><h2>محادثة مع وَرَّاق</h2><button class="btn sm" id="cnew">محادثة جديدة</button></div>
   <div class="clog" id="clog" aria-live="polite"></div>
-  <form class="sform conversation-composer" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><div class="chat-model-picker" id="chatModelPicker"><button class="chat-model-toggle" id="chatModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="chatModelCurrentIcon" src="./images%20(1).png" alt=""><span id="chatModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button><div class="chat-model-menu" id="chatModelMenu" hidden><button type="button" data-chat-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-chat-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button></div></div><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
+  <form class="sform conversation-composer" id="cf"><textarea id="cq" rows="2" maxlength="8000" placeholder="اسأل وَرَّاق عن أي شيء..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="cgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><div class="chat-model-picker" id="chatModelPicker"><button class="chat-model-toggle" id="chatModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="chatModelCurrentIcon" src="./images%20(1).png" alt=""><span id="chatModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button><div class="chat-model-menu" id="chatModelMenu" hidden><button type="button" data-chat-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-chat-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button></div></div></div></form>
 </section>
 <section id="v-lib" hidden style="padding-top:18px">
   <div class="rb"><div class="tabs" role="tablist"><button class="tab" data-l="comp" aria-selected="true">المكونات</button><button class="tab" data-l="icons" aria-selected="false">الأيقونات</button><button class="tab" data-l="prom" aria-selected="false">الأوامر</button></div></div>
@@ -1247,7 +1251,7 @@ function updateStudioStreamProgress(event){if(!event||studioProgressDone)return;
 function updateStudioReasoning(total){
  studioReasoningText=String(total||'');
  const markup=studioReasoningText?md(studioReasoningText):'';
- if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;studioActiveThinkingReasoning.hidden=false}
+ if(studioActiveThinkingReasoning)studioActiveThinkingReasoning.innerHTML=markup;
 }
 function finishStudioProgress(){studioProgressDone=true}
 function getThinkingStatus(result){
@@ -1260,19 +1264,21 @@ function getThinkingStatus(result){
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
- const label=document.createElement('div');label.className='studio-thinking-label';
+ const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';label.setAttribute('aria-expanded','false');
  const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||studioThinkingModel);icon.alt='';
  const caption=document.createElement('span');
  if(active)caption.textContent='يفكر الآن';
  else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else caption.textContent='انتهى التفكير · '+formatThinkingDuration(entry?.thinkingDurationMs||0);
- label.append(icon,caption);
- const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';
+ else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
+ const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.classList.add('studio-thinking-chevron');
+ const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 18 6-6-6-6');chevron.appendChild(path);
+ label.append(icon,caption,chevron);
+ const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';reasoning.hidden=true;
  reasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):(active&&studioReasoningText?md(studioReasoningText):'');
- reasoning.hidden=false;
  if(active)studioActiveThinkingReasoning=reasoning;
+ label.addEventListener('click',()=>{const expanded=label.getAttribute('aria-expanded')==='true';label.setAttribute('aria-expanded',String(!expanded));reasoning.hidden=expanded});
  wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);chatFollow(container)}
