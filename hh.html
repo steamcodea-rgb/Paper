@@ -1146,7 +1146,15 @@ async function build(text){
       $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
       $('#buildThinkingText').innerHTML=md(event.total||'');
       $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
-    }else $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    }else{
+      /* Keep the model identity and completed reasoning visible while answer tokens stream. */
+      if(['stepfun','minimax'].includes(activeModel)){
+        thinkingPanel.hidden=false;
+        $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
+        $('#buildThinkingLabel').textContent=modelLabel+' · يكتب الرد';
+      }
+      $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    }
   };
   if(!html&&pref.plan!=='0'){
     const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel);
