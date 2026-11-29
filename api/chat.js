@@ -1,7 +1,7 @@
 // Vercel Serverless Function — explicit model routing: MiniMax via NVIDIA, GPT-6 via Nox.
 const NVIDIA_URL = 'https://integrate.api.nvidia.com/v1/chat/completions';
 const MINIMAX_MODEL = 'minimaxai/minimax-m3.1-flash';
-const GLM_MODEL = 'zai-org/glm-5.3-flash';
+const STEPFUN_MODEL = 'stepfun-ai/step-5-preview';
 const NOX_URL = 'https://nox.bmg-inc.web.id/api/v1/ai/chatgpt';
 const MAX_PROMPT_LENGTH = 30000;
 const TIMEOUT_MS = 300000;
@@ -21,7 +21,7 @@ module.exports = async function handler(req, res) {
 
   const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt : '';
   const sessionId = typeof req.body?.sessionId === 'string' ? req.body.sessionId.slice(0, 12000) : '';
-  const requestedModel = ['minimax', 'glm'].includes(req.body?.model) ? req.body.model : 'gpt-6';
+  const requestedModel = ['minimax', 'stepfun'].includes(req.body?.model) ? req.body.model : 'gpt-6';
 
   if (!prompt.trim()) return sendJson(res, 400, { success: false, error: 'الطلب فارغ.' });
   if (prompt.length > MAX_PROMPT_LENGTH) {
@@ -30,7 +30,7 @@ module.exports = async function handler(req, res) {
 
   const nvidiaKey = String(process.env.NVIDIA_API_KEY || '').trim();
   const noxKey = String(process.env.NOX_API_KEY || '').trim();
-  if (['minimax', 'glm'].includes(requestedModel) && !nvidiaKey) {
+  if (['minimax', 'stepfun'].includes(requestedModel) && !nvidiaKey) {
     return sendJson(res, 503, { success: false, error: 'اخترت نموذج NVIDIA، لكن NVIDIA_API_KEY غير مضبوط في إعدادات Vercel.' });
   }
   if (requestedModel === 'gpt-6' && !noxKey) {
@@ -40,8 +40,8 @@ module.exports = async function handler(req, res) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    if (['minimax', 'glm'].includes(requestedModel)) {
-      const isGlm = requestedModel === 'glm';
+    if (['minimax', 'stepfun'].includes(requestedModel)) {
+      const isStepfun = requestedModel === 'stepfun';
       const upstream = await fetch(NVIDIA_URL, {
         method: 'POST',
         headers: {
@@ -50,12 +50,12 @@ module.exports = async function handler(req, res) {
           Accept: 'text/event-stream'
         },
         body: JSON.stringify({
-          model: isGlm ? GLM_MODEL : MINIMAX_MODEL,
+          model: isStepfun ? STEPFUN_MODEL : MINIMAX_MODEL,
           messages: [{ role: 'user', content: prompt }],
-          ...(isGlm ? {} : { temperature: 0.7 }),
-          ...(isGlm ? {} : { top_p: 0.9 }),
-          max_tokens: 16384,
-          ...(isGlm ? { reasoning_effort: 'low' } : { reasoning_effort: 'high' }),
+          temperature: isStepfun ? 1.0 : 0.7,
+          top_p: isStepfun ? 0.95 : 0.9,
+          max_tokens: isStepfun ? 32768 : 16384,
+          ...(isStepfun ? { chat_template_kwargs: { enable_thinking: true, preserve_thinking: true } } : { reasoning_effort: 'high' }),
           stream: true
         }),
         signal: controller.signal
