@@ -1542,10 +1542,10 @@ async function build(text){
       thinkingText.innerHTML=md(event.total||'');
       thinkingText.scrollTop=thinkingText.scrollHeight;
       $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
-      $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+
     }else if(event.type==='content'){
       $('#buildThinkingLabel').textContent=modelLabel+' · يكتب الرد';
-      $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+
     }
   };
   if(!html&&pref.plan!=='0'){
