@@ -510,12 +510,21 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio-thinking-label[aria-expanded="true"] .studio-thinking-chevron{transform:rotate(90deg)}
 .studio-thinking-live-reasoning[hidden]{display:none!important}
 .studio-thinking-live-reasoning{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-.build-thinking{width:100%;margin:12px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);direction:rtl;text-align:right}
-.build-thinking-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;color:var(--mute);font-size:.84rem}
-.build-thinking-head img{width:22px;height:22px;object-fit:contain;border-radius:6px}
-.build-thinking-text{color:var(--mute);font-size:.84rem;line-height:1.8;overflow-wrap:anywhere}
-.build-thinking-text p{margin:0 0 8px}
+.build-thinking{width:100%;box-sizing:border-box;margin:0;padding:10px 12px;border:1px solid #414852;border-radius:10px;background:#252b34;direction:rtl;text-align:right;flex:none;min-height:0}
+.build-thinking-head{display:flex;align-items:center;gap:8px;margin:0;color:#d7dbe1;font-size:.82rem}
+.build-thinking-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:right;font:inherit;cursor:pointer}
+.build-thinking-title{display:flex;align-items:center;gap:8px;min-width:0}
+.build-thinking-head img{width:21px;height:21px;flex:none;object-fit:contain;border-radius:6px}
+.build-thinking-chevron{width:15px;height:15px;flex:none;transition:transform .18s ease;color:#aeb5bf}
+.build-thinking.is-expanded .build-thinking-chevron{transform:rotate(90deg)}
+.build-thinking-text{display:none;box-sizing:border-box;max-height:112px;margin-top:9px;padding:8px 9px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#69717d #303741;border-radius:7px;background:#1d232b;color:#c3c9d2;font-size:.78rem;line-height:1.75;overflow-wrap:anywhere}
+.build-thinking.is-expanded .build-thinking-text{display:block}
+.build-thinking-text p{margin:0 0 7px}
 .build-thinking-text p:last-child{margin-bottom:0}
+.preview-skeleton .build-thinking{pointer-events:auto}
+.preview-skeleton{pointer-events:auto!important}
+.preview-skeleton-thinking-slot{width:100%;flex:none;min-height:0;z-index:1}
+@media(prefers-reduced-motion:reduce){.build-thinking-chevron{transition:none}}
 .studio-thinking-live-reasoning{display:block;width:100%;min-width:0;height:1.85em;max-height:1.85em;margin:0;color:var(--mute);font-size:.82rem;line-height:1.8;white-space:normal;overflow:hidden;overflow-wrap:anywhere;direction:rtl;text-align:start;transition:max-height .22s ease,height .22s ease}.studio-thinking-wrap.is-expanded .studio-thinking-live-reasoning{height:auto;max-height:55vh;overflow:auto;overscroll-behavior:contain}
 .studio-thinking-live-reasoning:empty{display:block;min-height:0}.studio-thinking-label span.is-thinking{background:linear-gradient(100deg,#777f8e 20%,#e1e5eb 45%,#777f8e 70%);background-size:220% 100%;color:transparent;background-clip:text;-webkit-background-clip:text;animation:thinking-shimmer 1.45s linear infinite}@keyframes thinking-shimmer{to{background-position:-220% 0}}
 .studio-thinking-live-reasoning p{margin:0 0 9px}
@@ -819,10 +828,11 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
   <div class="load-head"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><div class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></div><b id="lt" class="load-time"></b></div>
   <div class="build-thinking" id="buildThinking" hidden>
-    <div class="build-thinking-head"><img id="buildThinkingIcon" src="./images%20(1).png" alt=""><b id="buildThinkingLabel">GPT-6 · يفكر</b></div>
+    <div class="build-thinking-head"><button type="button" class="build-thinking-toggle" id="buildThinkingToggle" aria-expanded="false"><span class="build-thinking-title"><img id="buildThinkingIcon" src="./images%20(1).png" alt=""><b id="buildThinkingLabel">GPT-6 · يفكر</b></span><svg class="build-thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <div class="build-thinking-text md" id="buildThinkingText"></div>
   </div>
   <div class="preview-skeleton" aria-hidden="true">
+    <div class="preview-skeleton-thinking-slot" id="loadThinkingSlot"></div>
     <div class="preview-skeleton-top"><i></i><i></i><i></i></div>
     <div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div>
     <div class="preview-skeleton-cards"><i></i><i></i><i></i></div>
@@ -852,7 +862,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       <span class="address-hint">معاينة</span>
     </div>
   </div>
-  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-thinking-slot" id="frameThinkingSlot"></div><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
   <pre id="code"></pre>
 </section>
 
@@ -1128,10 +1138,22 @@ async function build(text){
   const activeModel=selectedBuildModel;
   const modelLabel=activeModel==='stepfun'?'Step 5 Preview':activeModel==='minimax'?'MiniMax M3.1':'GPT-6';
   const thinkingPanel=$('#buildThinking');
-  /* The Builder receives the final answer only; reasoning remains hidden here. */
-  thinkingPanel.hidden=true;
-  $('#buildThinkingText').textContent='';
-  $('#lp').textContent='إرسال الطلب إلى النموذج واستقبال الرد النهائي';
+  const thinkingText=$('#buildThinkingText');
+  const thinkingToggle=$('#buildThinkingToggle');
+  const thinkingSlot=html?$('#frameThinkingSlot'):$('#loadThinkingSlot');
+  thinkingSlot.appendChild(thinkingPanel);
+  thinkingPanel.hidden=!['stepfun','minimax'].includes(activeModel);
+  thinkingPanel.classList.remove('is-expanded');
+  thinkingToggle.setAttribute('aria-expanded','false');
+  thinkingText.textContent='';
+  $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
+  $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
+  thinkingToggle.onclick=()=>{
+    const expanded=thinkingToggle.getAttribute('aria-expanded')==='true';
+    thinkingToggle.setAttribute('aria-expanded',String(!expanded));
+    thinkingPanel.classList.toggle('is-expanded',!expanded);
+    if(!expanded)thinkingText.scrollTop=thinkingText.scrollHeight;
+  };
   $('#lp').textContent='تجهيز الطلب وإرساله إلى النموذج';
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const buildStage=stage=>{
@@ -1139,9 +1161,15 @@ async function build(text){
     if(labels[stage])$('#lp').textContent=labels[stage];
   };
   const buildDelta=event=>{
-    /* Ignore reasoning deltas in Builder and expose only generated answer text. */
-    if(event.type==='content'){
-      $('#lp').textContent='استقبال الرد النهائي · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    if(event.type==='reasoning'&&['stepfun','minimax'].includes(activeModel)){
+      thinkingPanel.hidden=false;
+      thinkingText.innerHTML=md(event.total||'');
+      thinkingText.scrollTop=thinkingText.scrollHeight;
+      $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
+      $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
+    }else if(event.type==='content'){
+      $('#buildThinkingLabel').textContent=modelLabel+' · يكتب الرد';
+      $('#lp').textContent='استقبال الرد · '+event.total.length.toLocaleString('en-US')+' حرفًا';
     }
   };
   if(!html&&pref.plan!=='0'){
@@ -1166,7 +1194,7 @@ async function build(text){
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
   }
   thinkingPanel.hidden=true;
-  $('#buildThinkingText').textContent='';
+  thinkingText.textContent='';
   busy=false;go.disabled=false;$('#load').classList.remove('on');
 }
 
