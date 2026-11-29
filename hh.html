@@ -620,6 +620,26 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 #frame.preview-loading #stage iframe,.studio.preview-loading .sframe>iframe{visibility:hidden}
 @media(max-width:600px){.preview-skeleton-top{height:34px}.preview-skeleton-hero{gap:10px;min-height:118px}.preview-skeleton-lines{gap:10px}.preview-skeleton-lines i:first-child{height:16px}.preview-skeleton-lines i:last-child{height:27px}.preview-skeleton-cards{gap:8px}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i{animation:none!important;opacity:.7}}
+
+/* Builder composer send/stop control and expandable generation card */
+#v-build .composer{position:relative;padding-bottom:14px}
+#v-build textarea#q{padding-inline-start:58px;min-height:104px}
+#v-build .build-send{position:absolute;left:18px;bottom:16px;display:grid;place-items:center;width:42px;height:42px;padding:0;border-radius:13px}
+#v-build .build-send svg{width:20px;height:20px}
+#buildCardToggle{width:100%;display:flex;align-items:center;text-align:right;background:transparent;border:0;color:inherit;font:inherit;cursor:pointer;padding:0;gap:11px}
+#load .load-head{margin-bottom:0}
+#buildCardToggle .load-copy{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+#buildCardToggle .load-chevron{font-size:1.35rem;transition:transform .2s}
+#load.is-expanded #buildCardToggle .load-chevron{transform:rotate(180deg)}
+.build-card-window{margin-top:12px;max-height:76px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;text-align:right;border-top:1px solid #343c49;padding-top:8px}
+.build-card-window::-webkit-scrollbar{display:none}
+#load.is-expanded .build-card-window{max-height:230px}
+.build-card-list{display:flex;flex-direction:column;gap:6px}
+.build-card-item{font-size:.82rem;color:var(--mute);padding:3px 8px;border-inline-start:2px solid #737b87;line-height:1.6}
+.build-card-details{font-size:.8rem;color:var(--tx);margin-top:7px}
+.quick-preview-actions{margin-top:16px}
+.quick-preview-actions h2{font-size:1.05rem}
+@media(max-width:600px){#v-build .build-send{left:14px;bottom:14px;width:40px;height:40px}#v-build textarea#q{padding-inline-start:54px}}
 </style>
 <style>
 /* Browser-style local preview address bar */
@@ -1107,7 +1127,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 <form class="composer" id="f">
   <label for="q" id="lbl">ما الصفحة التي تريدها؟</label>
-  <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea>
+  <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea><button class="go build-send" id="go" type="submit" aria-label="إرسال" title="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
   <div class="model-picker" id="buildModelPicker" role="group" aria-label="نموذج الذكاء الاصطناعي">
     <span class="model-picker-label">النموذج:</span>
     <button type="button" class="model-choice" data-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt="">GPT-6</button>
@@ -1124,7 +1144,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     <button type="button" class="btn sm" id="enh">حسّن وصفي</button>
     <div style="display:flex;gap:8px">
       <button type="button" class="btn sm" id="fresh" hidden>صفحة جديدة</button>
-      <button class="go" id="go"><span id="gl">أنشئ الصفحة</span></button>
+      
     </div>
   </div>
   <div id="msg" role="status"></div>
@@ -1132,11 +1152,8 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 <section class="gal" id="chips"><h2>أفكار للبدء</h2><div class="tiles"><button type="button" class="tile" data-p="صفحة هبوط لمقهى فاخر: قصة المكان، قائمة المشروبات مع الأسعار، معرض أجواء مرسوم بالتدرجات، الموقع وساعات العمل، ونموذج حجز طاولة."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 9h2a2 2 0 0 1 0 4h-2M8 3v2M12 3v2"/></svg><b>مقهى</b><span>قائمة وحجز وقصة المكان</span></button><button type="button" class="tile" data-p="معرض أعمال شخصي لمصمم جرافيك: نبذة، شبكة مشاريع بتصفية حسب النوع، مهارات، وطريقة التواصل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/></svg><b>معرض أعمال</b><span>لمصمم أو مصور</span></button><button type="button" class="tile" data-p="صفحة بيع لمنتج ساعة يد: صور بديلة بالتدرجات، مزايا، مواصفات، تقييمات العملاء، أسئلة شائعة، وزر شراء ثابت."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0"/></svg><b>منتج</b><span>صفحة بيع واحدة</span></button><button type="button" class="tile" data-p="موقع مطعم بقائمة طعام تفاعلية بتصنيفات وأسعار، أطباق مميزة، وحجز طاولة مع اختيار عدد الأشخاص."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2 6 0 8v10"/></svg><b>مطعم</b><span>قائمة طعام تفاعلية</span></button><button type="button" class="tile" data-p="سيرة ذاتية تفاعلية لمطوّر ويب: نبذة، خط زمني للخبرات، مشاريع مختارة، مهارات، وزر تحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><b>سيرة ذاتية</b><span>مطوّر أو مصمم</span></button><button type="button" class="tile" data-p="صفحة هبوط لتطبيق جوال لتتبع العادات: مزايا، لقطات شاشة مرسومة بـ CSS، أسعار الاشتراك، وأزرار التحميل."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg><b>تطبيق جوال</b><span>صفحة هبوط</span></button><button type="button" class="tile" data-p="لوحة تحكم لمبيعات متجر: بطاقات أرقام رئيسية، رسوم بيانية بـ SVG، جدول طلبات، وشريط جانبي."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg><b>لوحة تحكم</b><span>أرقام ورسوم</span></button><button type="button" class="tile" data-p="دعوة زفاف أنيقة: أسماء العروسين، عدّ تنازلي، الموقع، برنامج الحفل، وتأكيد الحضور."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 5.5-7 10-7 10z"/></svg><b>دعوة</b><span>زفاف أو مناسبة</span></button></div></section>
 
-<section class="gal" id="quick" hidden><h2>تعديلات سريعة</h2><div class="qrow"><button type="button" class="qk">اجعل التصميم أبسط وأنظف</button><button type="button" class="qk">أضف قسم أسعار بثلاث باقات</button><button type="button" class="qk">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="qk">أضف وضعاً داكناً وفاتحاً</button><button type="button" class="qk">حسّن العرض على الجوال</button><button type="button" class="qk">أضف حركة دخول ناعمة للأقسام</button><button type="button" class="qk">حسّن SEO وأضف وسوم meta</button></div></section>
-
 <div class="load" id="load" role="status" aria-live="polite" aria-busy="true">
-  <div class="load-head"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><div class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></div><b id="lt" class="load-time"></b></div>
-  <div class="build-thinking" id="buildThinking" hidden>
+  <button type="button" class="load-head" id="buildCardToggle" aria-expanded="false"><span class="ai-orbit" aria-hidden="true"><i></i><i></i><i></i></span><span class="load-copy"><b id="lp">يكتب وَرَّاق صفحتك الآن</b><small>يتم تجهيز التصميم والمحتوى والتفاعلات</small></span><b id="lt" class="load-time"></b><span class="load-chevron" aria-hidden="true">⌄</span></button><div class="build-card-window" id="buildCardWindow"><div class="build-card-list" id="buildCardList" aria-live="polite"></div><div class="build-card-details" id="buildCardDetails">يتم تجهيز الطلب وإرساله إلى النموذج</div></div><div class="build-thinking" id="buildThinking" hidden>
     <div class="build-thinking-head"><button type="button" class="build-thinking-toggle" id="buildThinkingToggle" aria-expanded="false"><span class="build-thinking-title"><img id="buildThinkingIcon" src="./images%20(1).png" alt=""><b id="buildThinkingLabel">GPT-6 · يفكر</b></span><svg class="build-thinking-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg></button></div>
     <div class="build-thinking-text md" id="buildThinkingText"></div>
   </div>
@@ -1166,7 +1183,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
     </div>
   </div>
   <div class="build-thinking-slot" id="frameThinkingSlot"></div>
-  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div><section class="gal quick-preview-actions" id="quick" hidden><h2>تعديلات سريعة</h2><div class="qrow"><button type="button" class="qk">اجعل التصميم أبسط وأنظف</button><button type="button" class="qk">أضف قسم أسعار بثلاث باقات</button><button type="button" class="qk">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="qk">أضف وضعاً داكناً وفاتحاً</button><button type="button" class="qk">حسّن العرض على الجوال</button><button type="button" class="qk">أضف حركة دخول ناعمة للأقسام</button><button type="button" class="qk">حسّن SEO وأضف وسوم meta</button></div></section>
   <pre id="code"></pre>
 </section>
 
@@ -1248,10 +1265,11 @@ function wrap(request,current,brief){
 }
 const $=s=>document.querySelector(s);
 const q=$('#q'),go=$('#go'),msg=$('#msg'),pv=$('#pv'),code=$('#code');
-let html='',busy=false;
+let html='',busy=false,buildAbortController=null;
 const st={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function setMsg(t,err){msg.textContent=t;msg.className=err?'err':''}
+$('#buildCardToggle').addEventListener('click',()=>{const open=$('#buildCardToggle').getAttribute('aria-expanded')!=='true';$('#buildCardToggle').setAttribute('aria-expanded',String(open));$('#load').classList.toggle('is-expanded',open)});
 function parseReply(raw){
   let t=String(raw||'');
   const tt=t.trim();
@@ -1426,7 +1444,8 @@ async function build(text){
   text=text.trim(); if(!text||busy) return;
   if(wrap(text,html).length>29900){setMsg(TOO_BIG,true);return}
   const hadPage=!!html;
-  busy=true;go.disabled=true;setMsg('');
+  busy=true;buildAbortController=new AbortController();setStopButton(go,true);setMsg('');
+  $('#buildCardList').innerHTML='';$('#buildCardList').dataset.last='';$('#buildCardDetails').textContent='يتم تجهيز الطلب وإرساله إلى النموذج';$('#buildCardToggle').setAttribute('aria-expanded','false');$('#load').classList.remove('is-expanded');
   if(!hadPage){
     $('#v-build').classList.add('working');
     $('#res').classList.add('on');
@@ -1461,7 +1480,7 @@ async function build(text){
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const buildStage=stage=>{
     const labels={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
-    if(labels[stage])$('#lp').textContent=labels[stage];
+    if(labels[stage]){const label=labels[stage];$('#lp').textContent=label;$('#buildCardDetails').textContent=label;const list=$('#buildCardList');if(list.dataset.last!==stage){const item=document.createElement('div');item.className='build-card-item';item.textContent=label;list.appendChild(item);list.dataset.last=stage;list.scrollTop=list.scrollHeight;}}
   };
   const buildDelta=event=>{
     if(event.type==='reasoning'&&['stepfun','minimax'].includes(activeModel)){
@@ -1476,13 +1495,13 @@ async function build(text){
     }
   };
   if(!html&&pref.plan!=='0'){
-    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel);
+    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);
     if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief)showBrief(brief)}
   }
   stage='build';tb=Date.now();
   let prompt=wrap(text,html,brief);
   if(prompt.length>29900) prompt=wrap(text,html,'');
-  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta,activeModel);
+  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);
   clearInterval(tick);$('#lt').textContent='';
   if(!r.ok){setMsg(r.msg,true);$('#frame').classList.remove('preview-loading')}
   else{
@@ -1491,14 +1510,14 @@ async function build(text){
       $('#lp').textContent='يُصحّح وَرَّاق الرد';
       const sfx='\n\nIMPORTANT: your previous reply contained no valid HTML. Reply again with ONLY the complete page inside one ```html fenced code block.';
       const rp=wrap(text,html,brief)+sfx;
-      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta,activeModel);if(r2.ok) pr=parseReply(r2.text);}
+      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);if(r2.ok) pr=parseReply(r2.text);}
     }
     if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
     else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
   }
   thinkingPanel.hidden=true;
   thinkingText.textContent='';
-  busy=false;go.disabled=false;$('#load').classList.remove('on');
+  busy=false;buildAbortController=null;setStopButton(go,false);$('#load').classList.remove('on');
   $('#frame').classList.remove('first-build-loading');
   if(!hadPage&&!html)$('#res').classList.remove('on');
   $('#v-build').classList.remove('working');
@@ -1842,14 +1861,15 @@ sq.addEventListener('input',()=>{sq.style.height='auto';sq.style.height=Math.min
 slog.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sendChat(c.textContent)});
 $('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];try{localStorage.removeItem('pb_project')}catch(e){}$('#studioBtn').hidden=true;});
 
-$('#f').addEventListener('submit',e=>{e.preventDefault();build(q.value)});
+$('#f').addEventListener('submit',e=>{e.preventDefault();if(busy){buildAbortController?.abort();return}build(q.value)});
+go.addEventListener('click',e=>{if(busy){e.preventDefault();buildAbortController?.abort()}});
 q.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();build(q.value)}});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{q.value=c.textContent+'، بتصميم فاخر وحديث.';q.focus()}));
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
 $('#copy').onclick=()=>copy(code.style.display==='block'?code.textContent:html);
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='page.html';a.click()};
 $('#open').onclick=()=>{const w=window.open('');if(!w)return toast('اسمح بفتح النوافذ المنبثقة');w.document.write('<title>معاينة</title><body style="margin:0"><iframe sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff" srcdoc="'+prep(html).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></iframe>');w.document.close()};
-$('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').textContent='ما الصفحة التي تريدها؟';q.placeholder='صف الصفحة التي تريدها بالتفصيل.';$('#gl').textContent='أنشئ الصفحة';$('#fresh').hidden=true;$('#chips').style.display='';$('#quick').hidden=true;q.focus()};
+$('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').textContent='ما الصفحة التي تريدها؟';q.placeholder='صف الصفحة التي تريدها بالتفصيل.';$('#fresh').hidden=true;$('#chips').style.display='';$('#quick').hidden=true;q.focus()};
 
 /* ===== تطوير الواجهة: الأعمال، الأفكار، الخيارات، تحسين الوصف ===== */
 let pid=Date.now().toString(36);
