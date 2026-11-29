@@ -497,11 +497,11 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 
 /* Persistent model-aware reasoning display. */
 .studio-thinking-wrap{display:block!important;width:100%;min-width:0;margin:2px 0 10px;direction:rtl;text-align:start;order:0}
-.studio-thinking-label{appearance:none;display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:0 0 5px;padding:0;border:0;background:transparent;color:#9299a8;font:500 .82rem/1.6 var(--sans);text-align:start;cursor:pointer;direction:rtl}
+.studio-thinking-label{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:0 0 5px;padding:0;border:0;background:transparent;color:#9299a8;font:500 .82rem/1.6 var(--sans);text-align:start;direction:rtl;cursor:default}
 .studio-thinking-label img{width:19px;height:19px;object-fit:contain;border-radius:5px;flex:none}
 .studio-thinking-label span{display:inline-block}
-.studio-thinking-chevron{width:13px;height:13px;flex:none;transition:transform .18s;transform:rotate(0deg)}
-.studio-thinking-label[aria-expanded="true"] .studio-thinking-chevron{transform:rotate(-90deg)}
+.studio-thinking-chevron{width:13px;height:13px;flex:none;transition:transform .18s;transform:rotate(180deg)}
+.studio-thinking-label[aria-expanded="true"] .studio-thinking-chevron{transform:rotate(90deg)}
 .studio-thinking-live-reasoning[hidden]{display:none!important}
 .studio-thinking-live-reasoning{padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .build-thinking{width:100%;margin:12px 0 16px;padding:12px 14px;border:1px solid var(--line);border-radius:13px;background:var(--bg2);direction:rtl;text-align:right}
@@ -893,7 +893,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       </div></details>
     </div>
   </div>
-  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form></div><div class="studio-preview-view" id="studioPreviewView"><div class="studio-preview-toolbar"><button type="button" id="previewReload">تحديث</button><button type="button" id="previewZoomOut" aria-label="تصغير">−</button><span class="zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn" aria-label="تكبير">+</button><button type="button" id="previewShowCode">عرض الكود</button><button type="button" id="previewCopyLink" disabled title="المعاينة محلية ولا يوجد رابط عام قابل للمشاركة">نسخ الرابط غير متاح</button></div><div class="studio-code-tabs" id="studioCodeTabs"><button type="button" data-codepart="html" aria-pressed="true">index.html</button><button type="button" data-codepart="css" aria-pressed="false">CSS</button><button type="button" data-codepart="js" aria-pressed="false">JavaScript</button></div><div class="sframe" id="sfr"><div class="preview-skeleton" id="previewSkeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
+  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><div class="chat-model-picker studio-model-picker" id="studioModelPicker"><button class="chat-model-toggle" id="studioModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="studioModelCurrentIcon" src="./images%20(1).png" alt=""><span id="studioModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button><div class="chat-model-menu" id="studioModelMenu" hidden><button type="button" data-studio-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-studio-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button></div></div></div></form></div><div class="studio-preview-view" id="studioPreviewView"><div class="studio-preview-toolbar"><button type="button" id="previewReload">تحديث</button><button type="button" id="previewZoomOut" aria-label="تصغير">−</button><span class="zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn" aria-label="تكبير">+</button><button type="button" id="previewShowCode">عرض الكود</button><button type="button" id="previewCopyLink" disabled title="المعاينة محلية ولا يوجد رابط عام قابل للمشاركة">نسخ الرابط غير متاح</button></div><div class="studio-code-tabs" id="studioCodeTabs"><button type="button" data-codepart="html" aria-pressed="true">index.html</button><button type="button" data-codepart="css" aria-pressed="false">CSS</button><button type="button" data-codepart="js" aria-pressed="false">JavaScript</button></div><div class="sframe" id="sfr"><div class="preview-skeleton" id="previewSkeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
 </section>
 
 <div id="toast" popover="manual" role="status"></div>
@@ -1266,23 +1266,15 @@ function getThinkingStatus(result){
 function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
- const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';const expanded=!!entry?.thinkingExpanded;label.setAttribute('aria-expanded',String(expanded));
- const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||studioThinkingModel);icon.alt='';
+ const label=document.createElement('div');label.className='studio-thinking-label';
+ const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||'gpt-6');icon.alt='';
  const caption=document.createElement('span');
- if(active){caption.textContent='يفكر...';caption.classList.add('is-thinking')}
+ if(active){caption.textContent='يفكر...';caption.classList.add('thinking-clock');caption.dataset.start=String(studioThinkingStarted||chatThinkingStarted||Date.now())}
  else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
  else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
  else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
- const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.classList.add('studio-thinking-chevron');
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 18 6-6-6-6');chevron.appendChild(path);
- label.append(icon,caption,chevron);
- const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';reasoning.hidden=!active&&!expanded;
- reasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):(active&&studioReasoningText?md(studioReasoningText):'');
- if(active)studioActiveThinkingReasoning=reasoning;
- if(expanded)wrap.classList.add('is-expanded');
- label.addEventListener('click',()=>{const wasExpanded=label.getAttribute('aria-expanded')==='true',next=!wasExpanded;label.setAttribute('aria-expanded',String(next));wrap.classList.toggle('is-expanded',next);reasoning.hidden=!active&&!next;if(active)studioThinkingExpanded=next;if(!wasExpanded)reasoning.scrollTop=reasoning.scrollHeight});
- wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
+ label.append(icon,caption);wrap.append(label);container.appendChild(wrap);return wrap;
 }
 function appendStudioProgress(container){createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);chatFollow(container)}
 function appendStudioPreview(container){
@@ -1292,7 +1284,7 @@ function appendStudioPreview(container){
  const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
  container.appendChild(card);
 }
-setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent=Math.floor(elapsed/1000)+' ث';})},1000);
+setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent='يفكر... '+Math.floor(elapsed/1000)+' ث';})},1000);
 function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;createThinkingToggle(element,entry,false)}
 function renderChat(animateLast=false){
   slog.innerHTML='';
@@ -1404,6 +1396,7 @@ let selectedBuildModel='gpt-6';
 try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='gpt-6')selectedBuildModel=savedModel}catch(e){}
 function syncBuildModelPicker(){
   document.querySelectorAll('#buildModelPicker [data-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===selectedBuildModel?'true':'false'));
+  if(typeof syncStudioModelPicker==='function')syncStudioModelPicker();
 }
 $('#buildModelPicker').addEventListener('click',e=>{
   const button=e.target.closest('[data-model]');
@@ -1597,17 +1590,24 @@ function syncChatModelPicker(){
  $('#chatModelCurrentName').textContent=model==='minimax'?'MiniMax M3.1':'GPT-6';
  chatModelMenu.querySelectorAll('[data-chat-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.chatModel===model?'true':'false'));
 }
+const studioModelPicker=$('#studioModelPicker'),studioModelToggle=$('#studioModelToggle'),studioModelMenu=$('#studioModelMenu');
+function syncStudioModelPicker(){const model=selectedBuildModel==='minimax'?'minimax':'gpt-6';$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
+function closeStudioModelMenu(){studioModelMenu.hidden=true;studioModelToggle.setAttribute('aria-expanded','false')}
+studioModelToggle.addEventListener('click',()=>{const opening=studioModelMenu.hidden;studioModelMenu.hidden=!opening;studioModelToggle.setAttribute('aria-expanded',String(opening))});
+studioModelMenu.addEventListener('click',e=>{const button=e.target.closest('[data-studio-model]');if(!button)return;selectedBuildModel=button.dataset.studioModel;try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
+document.addEventListener('click',e=>{if(!studioModelPicker.contains(e.target))closeStudioModelMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStudioModelMenu()});
 function closeChatModelMenu(){chatModelMenu.hidden=true;chatModelToggle.setAttribute('aria-expanded','false')}
 chatModelToggle.addEventListener('click',()=>{const opening=chatModelMenu.hidden;chatModelMenu.hidden=!opening;chatModelToggle.setAttribute('aria-expanded',String(opening))});
 chatModelMenu.addEventListener('click',e=>{
  const button=e.target.closest('[data-chat-model]');if(!button)return;
  selectedBuildModel=button.dataset.chatModel;
  try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}
- syncBuildModelPicker();syncChatModelPicker();closeChatModelMenu();
+ syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeChatModelMenu();
 });
 document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))closeChatModelMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
-syncChatModelPicker();
+syncChatModelPicker();syncStudioModelPicker();
 function gsave(){try{localStorage.setItem('pb_gchat',JSON.stringify(gchat.slice(-40)))}catch(e){}}
 function inl(t){
   return t.split(/(`[^`\n]+`)/).map((p,i)=>{
