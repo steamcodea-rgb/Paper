@@ -624,22 +624,22 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 /* Builder composer: preserve textarea size and separate its controls with a divider */
 #v-build .composer{direction:rtl}
 #v-build textarea#q{min-height:160px!important;max-height:260px;direction:rtl!important;text-align:right!important;unicode-bidi:plaintext}
-#v-build .builder-input-tools{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:0;width:100%;max-width:100%;box-sizing:border-box;margin:0;padding:10px 0 0;border-top:1px solid var(--line,rgba(255,255,255,.16))}
+#v-build .builder-input-tools{display:flex;flex-direction:row;direction:rtl;align-items:center;justify-content:flex-start;gap:0;width:100%;max-width:100%;box-sizing:border-box;margin:0;padding:10px 0 0;border-top:1px solid var(--paper)}
 #v-build .builder-input-tools .enhance-icon,
 #v-build .builder-input-tools .composer-fresh,
 #v-build .builder-input-tools .build-send{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border-radius:10px}
 #v-build .builder-input-tools .enhance-icon svg,
 #v-build .builder-input-tools .build-send svg{width:18px;height:18px}
 #v-build .builder-input-tools .enhance-icon{margin-left:7px}
-#v-build .builder-input-tools .builder-model-picker{flex:0 0 auto;margin:0 0 0 15px;direction:rtl}
+#v-build .builder-input-tools .builder-model-picker{flex:0 0 auto;margin:0 0 0 24px;direction:rtl}
 #v-build .builder-input-tools .chat-model-toggle{min-height:36px;height:36px;padding:4px 8px;gap:5px;font-size:.78rem;border-radius:10px}
 #v-build .builder-input-tools .chat-model-toggle img{width:20px;height:20px}
 #v-build .builder-input-tools .chat-model-chevron{width:13px;height:13px}
-#v-build .builder-input-tools .chat-model-menu{right:0;bottom:calc(100% + 8px)}
+#v-build .builder-input-tools .chat-model-menu{right:0;bottom:calc(100% + 8px);min-width:0;padding:4px;border-radius:10px;gap:3px}\n#v-build .builder-input-tools .chat-model-menu button{display:flex;align-items:center;gap:7px;min-height:36px;height:36px;padding:4px 8px;border-radius:7px;font-size:.76rem;line-height:1.2;white-space:nowrap}\n#v-build .builder-input-tools .chat-model-menu button img{width:20px;height:20px;flex:0 0 20px}
 #v-build .builder-input-tools .composer-fresh{display:flex;flex:0 0 auto;width:auto;min-width:36px;padding:0 10px;margin-left:13px;white-space:nowrap;font-size:.78rem}
-#v-build .builder-input-tools .build-send{margin-left:0}
+#v-build .builder-input-tools .build-send{margin-left:auto;flex:0 0 36px}
 #v-build .builder-input-tools [hidden]{display:none!important}
-@media(max-width:420px){#v-build .builder-input-tools .builder-model-picker{margin-left:11px}#v-build .builder-input-tools .composer-fresh{margin-left:9px;padding-inline:8px}#v-build .builder-input-tools .chat-model-toggle{padding-inline:6px;font-size:.73rem}}
+@media(max-width:420px){#v-build .builder-input-tools .builder-model-picker{margin-left:18px}#v-build .builder-input-tools .composer-fresh{margin-left:9px;padding-inline:8px}#v-build .builder-input-tools .chat-model-toggle{padding-inline:6px;font-size:.73rem}}
 </style>
 <style>
 /* Browser-style local preview address bar */
@@ -1130,7 +1130,7 @@ body.chat-mode .sform.conversation-composer::before{display:block}
   <label for="q" id="lbl">ما الصفحة التي تريدها؟</label>
   <textarea id="q" placeholder="مثال: صفحة هبوط لمقهى، ألوانها بنية وذهبية، فيها قائمة المشروبات وموقع المقهى ونموذج حجز." maxlength="20000"></textarea>
 <div class="builder-input-tools">
-    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.8L20 11l-6.1 2.2L12 19l-2-5.8L4 11l6-2.2L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1 1-2.5Z"/></svg></button>
+    <button type="button" class="btn sm enhance-icon" id="enh" aria-label="حسّن وصفي" title="حسّن وصفي"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m14.5 6.5 3 3M4 20l4.2-.9L19 8.3a2.1 2.1 0 0 0-3-3L5.2 16.1 4 20Z"/><path d="m19 13 .8 2.2L22 16l-2.2.8L19 19l-.8-2.2L16 16l2.2-.8L19 13Z"/></svg></button>
     <div class="chat-model-picker builder-model-picker" id="buildModelPicker">
       <button class="chat-model-toggle" id="buildModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="buildModelCurrentIcon" src="./images%20(1).png" alt=""><span id="buildModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button>
       <div class="chat-model-menu" id="buildModelMenu" hidden><button type="button" data-build-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-build-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-build-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div>
