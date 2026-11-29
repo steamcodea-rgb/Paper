@@ -890,6 +890,32 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @media(min-width:1025px){#load .preview-skeleton{min-height:540px!important}.preview-skeleton{padding:30px!important;gap:30px!important}.preview-skeleton-top{height:58px!important}.preview-skeleton-hero{grid-template-columns:1.15fr .85fr!important;min-height:245px!important}.preview-skeleton-art{height:220px!important}.preview-skeleton-cards{grid-template-columns:repeat(3,minmax(0,1fr))!important}.preview-skeleton-cards i{height:125px!important}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i,.preview-skeleton-art{animation:none!important;background:#252b34!important}}
 </style>
+<style id="nox-builder-prompt-card-match">
+.studio .conversation-composer{
+  position:relative!important;
+  padding:20px 22px 14px!important;
+  border:2px solid transparent!important;
+  border-radius:6px 6px 22px 6px!important;
+  box-shadow:0 0 0 1px var(--line),0 28px 50px -28px rgba(0,0,0,.65)!important;
+  background:var(--paper)!important;
+}
+.studio .conversation-composer::before{
+  content:"";position:absolute;top:-2px;left:-2px;width:34px;height:34px;
+  background:linear-gradient(135deg,var(--bg) 50%,var(--fold) 50%);
+  border-bottom-right-radius:6px;pointer-events:none;
+}
+.studio .studio-prompt-label{
+  display:block;margin:0 0 2px!important;
+  color:var(--pink)!important;font-family:var(--ruq)!important;
+  font-size:1.35rem!important;font-weight:700!important;
+}
+.studio .conversation-composer textarea{min-height:70px!important;max-height:150px!important}
+#frameThinkingSlot:not(:empty){display:block;width:100%;margin:0 0 12px}
+@media(max-width:600px){
+  .studio .conversation-composer{padding:16px 15px 11px!important;border-radius:6px 6px 18px 6px!important}
+  .studio .studio-prompt-label{font-size:1.12rem!important}
+}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -980,7 +1006,8 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       <span class="address-hint">معاينة</span>
     </div>
   </div>
-  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-thinking-slot" id="frameThinkingSlot"></div><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
+  <div class="build-thinking-slot" id="frameThinkingSlot"></div>
+  <div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>
   <pre id="code"></pre>
 </section>
 
@@ -1039,7 +1066,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
       </div></details>
     </div>
   </div>
-  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><div class="chat-model-picker studio-model-picker" id="studioModelPicker"><button class="chat-model-toggle" id="studioModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="studioModelCurrentIcon" src="./images%20(1).png" alt=""><span id="studioModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button><div class="chat-model-menu" id="studioModelMenu" hidden><button type="button" data-studio-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-studio-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-studio-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div></div></div></form></div><div class="studio-preview-view" id="studioPreviewView"><div class="studio-preview-toolbar"><button type="button" id="previewReload">تحديث</button><button type="button" id="previewZoomOut" aria-label="تصغير">−</button><span class="zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn" aria-label="تكبير">+</button><button type="button" id="previewShowCode">عرض الكود</button><button type="button" id="previewCopyLink" disabled title="المعاينة محلية ولا يوجد رابط عام قابل للمشاركة">نسخ الرابط غير متاح</button></div><div class="studio-code-tabs" id="studioCodeTabs"><button type="button" data-codepart="html" aria-pressed="true">index.html</button><button type="button" data-codepart="css" aria-pressed="false">CSS</button><button type="button" data-codepart="js" aria-pressed="false">JavaScript</button></div><div class="build-thinking-slot" id="studioThinkingSlot"></div><div class="sframe" id="sfr"><div class="preview-skeleton" id="previewSkeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
+  <div class="studio-chat-layout" id="studioChatView"><div class="clog" id="slog" aria-live="polite"></div><form class="sform conversation-composer" id="sf"><label for="sq" class="studio-prompt-label">ماذا تريد تعديل؟</label><textarea id="sq" rows="2" maxlength="8000" placeholder="اطلب تعديلاً على صفحتك..." aria-label="رسالتك"></textarea><div class="sform-tools"><button class="go" id="sgo" type="submit" aria-label="إرسال"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><div class="chat-model-picker studio-model-picker" id="studioModelPicker"><button class="chat-model-toggle" id="studioModelToggle" type="button" aria-haspopup="true" aria-expanded="false" aria-label="اختيار نموذج الذكاء الاصطناعي"><img id="studioModelCurrentIcon" src="./images%20(1).png" alt=""><span id="studioModelCurrentName">GPT-6</span><svg class="chat-model-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m7 10 5 5 5-5"/></svg></button><div class="chat-model-menu" id="studioModelMenu" hidden><button type="button" data-studio-model="gpt-6" aria-pressed="true"><img src="./images%20(1).png" alt=""><span>GPT-6</span></button><button type="button" data-studio-model="minimax" aria-pressed="false"><img src="./minimax-color.webp" alt=""><span>MiniMax M3.1</span></button><button type="button" data-studio-model="stepfun" aria-pressed="false"><img src="./stepfun-color.webp" alt=""><span>Step 5 Preview</span></button></div></div></div></form></div><div class="studio-preview-view" id="studioPreviewView"><div class="studio-preview-toolbar"><button type="button" id="previewReload">تحديث</button><button type="button" id="previewZoomOut" aria-label="تصغير">−</button><span class="zoom-label" id="previewZoomLabel">100%</span><button type="button" id="previewZoomIn" aria-label="تكبير">+</button><button type="button" id="previewShowCode">عرض الكود</button><button type="button" id="previewCopyLink" disabled title="المعاينة محلية ولا يوجد رابط عام قابل للمشاركة">نسخ الرابط غير متاح</button></div><div class="studio-code-tabs" id="studioCodeTabs"><button type="button" data-codepart="html" aria-pressed="true">index.html</button><button type="button" data-codepart="css" aria-pressed="false">CSS</button><button type="button" data-codepart="js" aria-pressed="false">JavaScript</button></div><div class="sframe" id="sfr"><div class="preview-skeleton" id="previewSkeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><iframe id="spv" sandbox="allow-scripts allow-forms allow-modals" title="معاينة الصفحة"></iframe><pre id="studioCode" dir="ltr" aria-label="كود الصفحة" hidden></pre></div></div>
 </section>
 
 <div id="toast" popover="manual" role="status"></div>
@@ -1250,7 +1277,7 @@ async function build(text){
   const thinkingPanel=$('#buildThinking');
   const thinkingText=$('#buildThinkingText');
   const thinkingToggle=$('#buildThinkingToggle');
-  const thinkingSlot=html?$('#studioThinkingSlot'):$('#load');
+  const thinkingSlot=html?$('#frameThinkingSlot'):$('#load');
   thinkingSlot.insertBefore(thinkingPanel,thinkingSlot.firstChild);
   thinkingPanel.hidden=!['stepfun','minimax'].includes(activeModel);
   thinkingPanel.classList.remove('is-expanded');
