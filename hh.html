@@ -1141,7 +1141,7 @@ async function build(text){
   const buildDelta=event=>{
     if(event.type==='reasoning'){
       thinkingPanel.hidden=false;
-      $('#buildThinkingIcon').src=activeBuildModelImage();
+      $('#buildThinkingIcon').src=activeBuildModelImage(activeModel);
       $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
       $('#buildThinkingText').innerHTML=md(event.total||'');
       $('#lp').textContent=modelLabel+' يفكر · '+event.total.length.toLocaleString('en-US')+' حرفًا';
@@ -1718,7 +1718,7 @@ function syncChatModelPicker(){
  chatModelMenu.querySelectorAll('[data-chat-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.chatModel===model?'true':'false'));
 }
 const studioModelPicker=$('#studioModelPicker'),studioModelToggle=$('#studioModelToggle'),studioModelMenu=$('#studioModelMenu');
-function syncStudioModelPicker(){const model=selectedBuildModel==='minimax'?'minimax':'gpt-6';$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
+function syncStudioModelPicker(){const model=selectedBuildModel;$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='stepfun'?'Step 5 Preview':model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
 function closeStudioModelMenu(){studioModelMenu.hidden=true;studioModelToggle.setAttribute('aria-expanded','false')}
 studioModelToggle.addEventListener('click',()=>{const opening=studioModelMenu.hidden;studioModelMenu.hidden=!opening;studioModelToggle.setAttribute('aria-expanded',String(opening))});
 studioModelMenu.addEventListener('click',e=>{const button=e.target.closest('[data-studio-model]');if(!button)return;selectedBuildModel=button.dataset.studioModel;try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
