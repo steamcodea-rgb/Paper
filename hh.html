@@ -1235,7 +1235,7 @@ async function revealReply(content,text,scroller){
 function bubble(cls,text,ok,entry,animate=false){
   const d=document.createElement('div');d.className='b '+cls;
   if(cls==='a'||cls==='a e'){
-    d.classList.add('md');if(entry?.thinkingDurationMs&&(entry?.thinkingExpanded||!entry?.answerStarted))createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
+    d.classList.add('md');if(entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);
     if(animate&&cls==='a')revealReply(content,text,slog).then(()=>{messageActions(d,chatLog,entry);if(entry?.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else content.innerHTML=md(text);
   }else d.textContent=text;
   if(ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o);}
@@ -1678,9 +1678,9 @@ function openFeedback(store,entry,action){
 }
 function cbub(role,text,err,entry,animate=false){
   const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
-  if(role==='a'&&!err){if(entry?.thinkingDurationMs&&(entry?.thinkingExpanded||!entry?.answerStarted))createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
+  if(role==='a'&&!err){if(entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
   else d.textContent=text;
-  if(role==='a'&&err&&entry?.thinkingDurationMs&&!entry?.answerStarted)createThinkingToggle(d,entry,false);
+  if(role==='a'&&err&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);
   if(role==='a'&&!err&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
 }
 function crender(animateLast=false){
