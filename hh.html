@@ -1511,7 +1511,7 @@ $('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').text
 let pid=Date.now().toString(36);
 const pref={style:'',color:'',lang:'',plan:'1'};
 let selectedBuildModel='gpt-6';
-try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='glm'||savedModel==='gpt-6')selectedBuildModel=savedModel}catch(e){}
+try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='glm'||savedModel==='gpt-6')selectedBuildModel=savedModel;else if(savedModel==='stepfun'){selectedBuildModel='glm';localStorage.setItem('pb_build_model','glm')}}catch(e){}
 function syncBuildModelPicker(){
   document.querySelectorAll('#buildModelPicker [data-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.model===selectedBuildModel?'true':'false'));
 }
