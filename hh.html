@@ -621,6 +621,10 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 @media(max-width:600px){.preview-skeleton-top{height:34px}.preview-skeleton-hero{gap:10px;min-height:118px}.preview-skeleton-lines{gap:10px}.preview-skeleton-lines i:first-child{height:16px}.preview-skeleton-lines i:last-child{height:27px}.preview-skeleton-cards{gap:8px}}
 @media(prefers-reduced-motion:reduce){.preview-skeleton i{animation:none!important;opacity:.7}}
 
+/* Builder composer RTL layout and send control alignment */
+#v-build textarea#q{direction:rtl;text-align:right;padding-inline-start:0;padding-inline-end:58px;}
+#v-build .build-send{width:42px;height:38px;min-height:38px;left:18px;bottom:16px;padding:0;}
+@media(max-width:600px){#v-build textarea#q{padding-inline-start:0;padding-inline-end:54px}#v-build .build-send{width:42px;height:38px;min-height:38px;left:14px;bottom:16px}}
 /* Builder composer send/stop control and expandable generation card */
 #v-build .composer{position:relative;padding-bottom:14px}
 #v-build textarea#q{padding-inline-start:58px;min-height:104px}
@@ -1122,19 +1126,6 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 @media(prefers-reduced-motion:reduce){.preview-skeleton:after{animation:none!important;left:35%;opacity:.4}}
 </style>
 
-/* Final builder composer alignment: RTL text, left-side send clearance, and matching button height. */
-#v-build textarea#q{
-  direction:rtl!important;text-align:right!important;
-  padding-inline-start:0!important;padding-inline-end:58px!important;
-}
-#v-build .build-send{
-  width:42px!important;height:38px!important;min-height:38px!important;
-  bottom:16px!important;left:18px!important;padding:0!important;
-}
-@media(max-width:600px){
-  #v-build textarea#q{padding-inline-start:0!important;padding-inline-end:54px!important}
-  #v-build .build-send{width:42px!important;height:38px!important;min-height:38px!important;left:14px!important;bottom:16px!important}
-}
 </head>
 <body>
 <div class="wrap">
