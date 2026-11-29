@@ -974,7 +974,7 @@ pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 function squeeze(h){return h.replace(/<!-{2}[\s\S]*?-{2}>/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n').replace(/^[ \t]+/gm,'')}
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
-async function normalizeReasoning(source){
+function normalizeReasoning(source){
  if(!source||typeof source!=='object')return '';
  const direct=[source.reasoning,source.reasoning_content,source.thinking,source.thought];
  for(const value of direct)if(typeof value==='string'&&value.trim())return value;
@@ -983,7 +983,7 @@ async function normalizeReasoning(source){
  if(typeof details==='string')return details;
  return '';
 }
-function readNvidiaStream(response,onStage,onDelta){
+async function readNvidiaStream(response,onStage,onDelta){
  let answer='',reasoning='',firstEvent=false,reasoningStarted=false,answerStarted=false;
  const emit=(type,piece)=>{
   if(typeof piece!=='string'||!piece)return;
