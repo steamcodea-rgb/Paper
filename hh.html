@@ -423,10 +423,11 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .sform .go{width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:14px;flex:none}
 #v-build{display:flex;flex-direction:column}
 #v-build.working .hero,#v-build.working .orn,#v-build.working .steps,#v-build.working #chips{display:none}
-#v-build.working .res,#v-build.working .load{order:1;margin-top:16px}
+#v-build.working .composer{order:0;position:relative;bottom:auto;z-index:1;margin-top:14px;padding:12px 14px;border-radius:16px}
+#v-build.working .load{order:1;margin-top:16px}
+#v-build.working .res{order:1;margin-top:16px}
 #v-build.working #quick{order:2;margin-top:14px}
 #v-build.working #quick h2{display:none}
-#v-build.working .composer{order:3;position:relative;bottom:auto;z-index:1;margin-top:14px;padding:12px 14px;border-radius:16px}
 #v-build.working .composer::before,#v-build.working .opts{display:none}
 #v-build.working .composer label{font-size:1.05rem}
 #v-build.working textarea#q{min-height:48px;max-height:120px}
@@ -1357,7 +1358,9 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
 async function build(text){
   text=text.trim(); if(!text||busy) return;
   if(wrap(text,html).length>29900){setMsg(TOO_BIG,true);return}
+  const hadPage=!!html;
   busy=true;go.disabled=true;setMsg('');
+  if(!hadPage)$('#v-build').classList.add('working');
   if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}
   else $('#load').classList.add('on');
   $('#brief').hidden=true;
@@ -1424,6 +1427,7 @@ async function build(text){
   thinkingPanel.hidden=true;
   thinkingText.textContent='';
   busy=false;go.disabled=false;$('#load').classList.remove('on');
+  if(!html)$('#v-build').classList.remove('working');
 }
 
 /* ===== الورشة: محادثة جانبية لمتابعة تطوير الصفحة ===== */
