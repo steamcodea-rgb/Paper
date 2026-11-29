@@ -1826,9 +1826,9 @@ function openFeedback(store,entry,action){
 }
 function cbub(role,text,err,entry,animate=false){
   const d=document.createElement('div');d.className='b '+(role==='u'?'u':'a')+(err?' e':'')+((role==='a'&&!err)?' md':'');
-  if(role==='a'&&!err){if(entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
+  if(role==='a'&&!err){if(['minimax','stepfun'].includes(entry?.thinkingModel)&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const content=document.createElement('div');content.className='reply-content';d.appendChild(content);if(animate)revealReply(content,text,clog).then(()=>messageActions(d,gchat,entry));else content.innerHTML=md(text);}
   else d.textContent=text;
-  if(role==='a'&&err&&entry?.thinkingModel==='minimax'&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);
+  if(role==='a'&&err&&['minimax','stepfun'].includes(entry?.thinkingModel)&&entry?.thinkingDurationMs)createThinkingToggle(d,entry,false);
   if(role==='a'&&err&&entry?.thinkingModel==='gpt-6'&&entry?.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);
   if(role==='a'&&(!err||entry?.retryText)&&!animate)messageActions(d,gchat,entry);clog.appendChild(d);chatFollow(clog);return d;
 }
