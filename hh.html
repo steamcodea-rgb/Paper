@@ -1081,7 +1081,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
   }catch(error){
    const status=error?.status||0,detail=String(error?.message||'');
    if(signal?.aborted||error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
-   if(attempt===0&&(status===429||status>=500||!status)){if(onRetry)onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');continue}
+   if(attempt===0&&(status===429||status>=500||error instanceof TypeError)){if(onRetry)onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');continue}
    if(onStage)onStage('failed');
    if(status===401||status===403)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي المصادقة: المفتاح غير صحيح أو لا يملك الصلاحية المطلوبة.',failureType:'provider'};
    if(status===429)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب بسبب تجاوز حد الاستخدام. انتظر قليلاً ثم أعد المحاولة.',failureType:'provider'};
@@ -1089,7 +1089,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
    if(status===503)return {ok:false,msg:detail||'الخدمة غير متاحة مؤقتاً من جهة الخادم أو المزوّد.',failureType:'provider'};
    if(error?.name==='TimeoutError')return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.',failureType:'connection'};
    if(error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
-   if(error instanceof TypeError||!status)return {ok:false,msg:'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.',failureType:'connection'};
+   if(error instanceof TypeError)return {ok:false,msg:'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.',failureType:'connection'};
    return {ok:false,msg:'فشل طلب النموذج: '+detail.slice(0,220),failureType:error.failureType||'provider'};
   }
  }
