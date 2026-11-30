@@ -9,10 +9,11 @@ The repository is being migrated incrementally to Next.js App Router.
 - `src/app` contains the Next.js application routes and layouts.
 - `src/app/api/chat/route.ts` is the server-side AI gateway.
 - `src/server` contains server-only infrastructure and security utilities.
-- `public/legacy.html` temporarily hosts the existing editor so the migration does not discard working UI behavior.
-- The root Next.js page currently mounts that compatibility UI. The next migration stages will extract the builder, chat, thinking, preview, and project-state features into independent React components and services.
+- `src/components/paper/LegacyWorkspace.tsx` mounts the existing editor markup directly in the Next.js document while its interactive sections are migrated.
+- `src/components/paper/legacy-markup.ts` is a temporary markup adapter; the root page no longer uses an iframe.
+- `public/legacy.html` remains as a standalone compatibility route. The next migration stages will extract the builder, chat, thinking, preview, and project-state features into independent React components and services.
 
-The compatibility page is temporary, not the final component architecture.
+The static markup adapter is temporary, not the final component architecture.
 
 ## Development
 
