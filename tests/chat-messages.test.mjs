@@ -63,3 +63,30 @@ test("uses provider error message when there is no partial answer", () => {
   assert.equal(entry.e, 1);
   assert.equal(entry.retryText, "retry prompt");
 });
+
+
+test("retry removes the failed reply and its immediately preceding user message", async () => {
+  const { prepareRetry } = await import("../src/client/chat-messages.ts");
+  const user = { r: "u", t: "question" };
+  const reply = { r: "a", t: "failed", retryText: "question" };
+  const history = [user, reply, { r: "a", t: "older reply" }];
+  assert.equal(prepareRetry(history, reply), "question");
+  assert.deepEqual(history, [{ r: "a", t: "older reply" }]);
+});
+
+test("retry removes only the target reply when it has no adjacent user message", async () => {
+  const { prepareRetry } = await import("../src/client/chat-messages.ts");
+  const reply = { r: "a", t: "failed", retryText: "again" };
+  const history = [{ r: "a", t: "older reply" }, reply];
+  assert.equal(prepareRetry(history, reply), "again");
+  assert.deepEqual(history, [{ r: "a", t: "older reply" }]);
+});
+
+test("retry safely ignores missing entries and entries without retry text", async () => {
+  const { prepareRetry } = await import("../src/client/chat-messages.ts");
+  const reply = { r: "a", t: "reply", retryText: null };
+  const history = [reply];
+  assert.equal(prepareRetry(history, reply), null);
+  assert.equal(prepareRetry(history, { r: "a", t: "detached", retryText: "x" }), null);
+  assert.deepEqual(history, [reply]);
+});

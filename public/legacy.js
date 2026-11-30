@@ -921,11 +921,19 @@ $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZ
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
 $('#studioCodeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-codepart]');if(b)showStudioCodePart(b.dataset.codepart)});
 function retryMessage(store,entry){
- if(!entry?.retryText||cbusy||sbusy)return;
- const list=store===gchat?gchat:chatLog,index=list.indexOf(entry);
- if(index<0)return;
- const text=entry.retryText;
- if(index>0&&list[index-1]?.r==='u')list.splice(index-1,2);else list.splice(index,1);
+ if(cbusy||sbusy)return;
+ const list=store===gchat?gchat:chatLog;
+ let text;
+ if(window.PaperChatMessages){
+  text=window.PaperChatMessages.prepareRetry(list,entry);
+  if(text===null)return;
+ }else{
+  if(!entry?.retryText)return;
+  const index=list.indexOf(entry);
+  if(index<0)return;
+  text=entry.retryText;
+  if(index>0&&list[index-1]?.r==='u')list.splice(index-1,2);else list.splice(index,1);
+ }
  if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
 }
 let feedbackTarget=null;

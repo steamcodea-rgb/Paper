@@ -45,4 +45,30 @@ export function createConversationReply(
   };
 }
 
-export const paperChatMessages = Object.freeze({ createConversationReply });
+export const paperChatMessages = Object.freeze({ createConversationReply, prepareRetry });
+
+
+export interface RetryableConversationEntry {
+  r: string;
+  retryText?: string | null;
+}
+
+export function prepareRetry(
+  entries: RetryableConversationEntry[],
+  entry: RetryableConversationEntry,
+): string | null {
+  if (!entry.retryText) return null;
+
+  const index = entries.indexOf(entry);
+  if (index < 0) return null;
+
+  const retryText = entry.retryText;
+  if (index > 0 && entries[index - 1]?.r === "u") {
+    entries.splice(index - 1, 2);
+  } else {
+    entries.splice(index, 1);
+  }
+
+  return retryText;
+}
+
