@@ -70,128 +70,14 @@ pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 function squeeze(h){return h.replace(/<!-{2}[\s\S]*?-{2}>/g,'').replace(/[ \t]+\n/g,'\n').replace(/\n\s*\n+/g,'\n').replace(/^[ \t]+/gm,'')}
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
-function normalizeReasoning(source){
- if(!source||typeof source!=='object')return '';
- const direct=[source.reasoning,source.reasoning_content,source.thinking,source.thought];
- for(const value of direct)if(typeof value==='string'&&value.trim())return value;
- const details=source.reasoning_details;
- if(Array.isArray(details))return details.map(item=>typeof item==='string'?item:(item?.text||item?.content||'')).filter(Boolean).join('\n');
- if(typeof details==='string')return details;
- return '';
-}
-async function readModelStream(response,onStage,onDelta){
- let answer='',reasoning='',firstEvent=false,reasoningStarted=false,answerStarted=false;
- const emit=(type,piece)=>{
-  if(typeof piece!=='string'||!piece)return;
-  if(!firstEvent){firstEvent=true;if(onStage)onStage('first_token')}
-  if(type==='reasoning'){
-   reasoning+=piece;
-   if(!reasoningStarted){reasoningStarted=true;if(onStage)onStage('reasoning')}
-   if(onDelta)onDelta({type:'reasoning',text:piece,total:reasoning});
-   return;
-  }
-  answer+=piece;
-  if(!answerStarted){answerStarted=true;if(onStage)onStage('answer_start')}
-  if(onStage)onStage('streaming');
-  if(onDelta)onDelta({type:'content',text:piece,total:answer});
- };
- if(!response.body||!response.body.getReader){
-  const data=await response.json().catch(()=>({}));
-  const message=data?.choices?.[0]?.message||{};
-  const reason=normalizeReasoning(message);
-  const content=message.content;
-  emit('reasoning',reason);
-  emit('content',Array.isArray(content)?content.map(x=>typeof x==='string'?x:x?.text||'').join(''):(typeof content==='string'?content:''));
-  if(onStage)onStage('completed');
-  return {text:answer,reasoning};
- }
- const reader=response.body.getReader(),decoder=new TextDecoder();
- let buffer='',dataLines=[];
- const emitEvent=()=>{
-  if(!dataLines.length)return;
-  const raw=dataLines.join('\n').trim();dataLines=[];
-  if(!raw||raw==='[DONE]')return;
-  let item;try{item=JSON.parse(raw)}catch(e){return}
-  if(item?.error){const detail=item.error.message||item.error;throw new Error(typeof detail==='string'?detail:'model provider stream error')}
-  const delta=item?.choices?.[0]?.delta||{};
-  const reason=normalizeReasoning(delta);
-  const content=typeof delta.content==='string'?delta.content:Array.isArray(delta.content)?delta.content.map(x=>typeof x==='string'?x:x?.text||'').join(''):'';
-  emit('reasoning',reason);
-  emit('content',content);
- };
- const processLine=line=>{if(line===''){emitEvent();return}if(line.startsWith('data:'))dataLines.push(line.slice(5).replace(/^ /,''))};
- try{
-  while(true){
-   const {value,done}=await reader.read();if(done)break;
-   buffer+=decoder.decode(value,{stream:true});
-   const lines=buffer.split(/\r\n|\r|\n/);buffer=lines.pop()||'';
-   for(const line of lines)processLine(line);
-  }
-  buffer+=decoder.decode();if(buffer)processLine(buffer);emitEvent();
- }finally{reader.releaseLock()}
- /* Some model provider NIM serving configurations place reasoning inside content
-    using MiniMax's <mm:think> markers instead of a separate delta field. */
- if(answer.includes('<mm:think>')){
-  const blocks=[...answer.matchAll(/<mm:think>([\s\S]*?)<\/mm:think>/gi)];
-  if(blocks.length){
-   reasoning=[reasoning,...blocks.map(match=>match[1].trim()).filter(Boolean)].filter(Boolean).join('\n\n');
-   answer=answer.replace(/<mm:think>[\s\S]*?<\/mm:think>/gi,'').trim();
-   if(reasoning&&onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning});
-  }
- }
- if(onStage)onStage('completed');
- return {text:answer,reasoning};
+async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
+ lastPrompt=prompt;
+ return window.PaperAIClient.callApi({
+  prompt,onRetry,key,sessionId:key?sess[key]:null,onStage,onDelta,model,signal,
+  onSession:sessionId=>{if(key){sess[key]=sessionId;putSess()}}
+ });
 }
 
-async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
- lastPrompt=prompt;const useS=key?sess[key]:null;
- for(let attempt=0;attempt<2;attempt++){
-  try{
-   if(onStage)onStage('sending');
-   const response=await fetch(CHAT_API_URL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json, text/event-stream'},body:JSON.stringify({prompt,sessionId:useS||null,model:model||"gpt-6"}),signal:signal?AbortSignal.any([signal,AbortSignal.timeout(300000)]):AbortSignal.timeout(300000)});
-   if(onStage)onStage('waiting');
-   const type=response.headers.get('content-type')||'';
-   if(!response.ok){
-    let detail='تعذّر تنفيذ الطلب.';
-    if(type.includes('application/json')){const data=await response.json().catch(()=>({}));detail=data?.error||data?.message||detail}
-    else detail=(await response.text().catch(()=>''))||detail;
-    const error=new Error(String(detail).slice(0,300));error.status=response.status;error.failureType=response.status>=500?'provider':'request';throw error;
-   }
-   let answer='',reasoning='';
-   if(type.includes('text/event-stream')){
-    const streamed=await readModelStream(response,onStage,onDelta);
-    answer=streamed.text;reasoning=streamed.reasoning;
-   }else{
-    const data=await response.json().catch(()=>({}));
-    if(data?.success===false)throw new Error(data?.error||'فشل مزود الذكاء الاصطناعي.');
-    const message=data?.choices?.[0]?.message||data?.message||{};
-    reasoning=normalizeReasoning(message)||(typeof data?.result?.think==='string'?data.result.think:'');
-    answer=data?.result?.message||data?.response||data?.text||message.content||'';
-    if(reasoning){if(onStage)onStage('first_token');if(onStage)onStage('reasoning');if(onDelta)onDelta({type:'reasoning',text:reasoning,total:reasoning})}
-    if(typeof answer==='string'&&answer){if(onStage)onStage('first_token');if(onStage)onStage('answer_start');if(onStage)onStage('streaming');if(onDelta)onDelta({type:'content',text:answer,total:answer})}
-    if(key&&data?.sessionId){sess[key]=data.sessionId;putSess()}
-    if(onStage)onStage('completed');
-   }
-   if(typeof answer==='string'&&answer.trim()){if(onStage)onStage('parsed');return {ok:true,text:answer,reasoning}}
-   throw new Error('أعاد مزود الذكاء الاصطناعي استجابة فارغة.');
-  }catch(error){
-   const status=error?.status||0,detail=String(error?.message||'');
-   if(signal?.aborted||error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
-   if(attempt===0&&(status===429||status>=500||error instanceof TypeError)){if(onRetry)onRetry('تعذّر إكمال الطلب، تجري إعادة المحاولة...');continue}
-   if(onStage)onStage('failed');
-   if(status===401||status===403)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي المصادقة: المفتاح غير صحيح أو لا يملك الصلاحية المطلوبة.',failureType:'provider'};
-   if(status===429)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب بسبب تجاوز حد الاستخدام. انتظر قليلاً ثم أعد المحاولة.',failureType:'provider'};
-   if(status===400)return {ok:false,msg:'رفض مزود الذكاء الاصطناعي الطلب: '+detail.slice(0,220),failureType:'provider'};
-   if(status===503)return {ok:false,msg:detail||'الخدمة غير متاحة مؤقتاً من جهة الخادم أو المزوّد.',failureType:'provider'};
-   if(error?.name==='TimeoutError')return {ok:false,msg:'انتهت مهلة الاتصال بعد 300 ثانية.',failureType:'connection'};
-   if(error?.name==='AbortError')return {ok:false,msg:'تم إيقاف الاستجابة.',failureType:'stopped'};
-   if(error instanceof TypeError)return {ok:false,msg:'تعذّر الاتصال بالخادم. تحقق من اتصال الإنترنت ثم أعد المحاولة.',failureType:'connection'};
-   return {ok:false,msg:'فشل طلب النموذج: '+detail.slice(0,220),failureType:error.failureType||'provider'};
-  }
- }
- if(onStage)onStage('failed');
- return {ok:false,msg:'تعذّر إكمال الطلب بعد إعادة المحاولة.'};
-}
 
 async function build(text){
   text=text.trim(); if(!text||busy) return;
