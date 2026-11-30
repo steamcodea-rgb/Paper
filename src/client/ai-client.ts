@@ -128,8 +128,7 @@ async function readModelStream(
     let item: ModelPayload;
     try { item = JSON.parse(raw) as ModelPayload; } catch { return; }
     if (item.error) throw new Error("The model request failed.");
-    const delta = item.choices?.[0]?.message as ModelMessage | undefined
-      ?? (item as unknown as { choices?: Array<{ delta?: ModelMessage }> }).choices?.[0]?.delta;
+    const delta = (item as unknown as { choices?: Array<{ delta?: ModelMessage }> }).choices?.[0]?.delta;
     emit("reasoning", normalizeReasoning(delta));
     emit("content", extractContent(delta?.content));
   };
