@@ -159,7 +159,7 @@ test("all legacy application ID selectors still exist across extracted React vie
   const viewSources = ["BuilderView.tsx", "ChatView.tsx", "LibraryView.tsx", "StudioView.tsx"]
     .map((file) => read("src/components/paper/" + file));
   const viewMarkup = viewSources.map((view) => {
-    const match = view.match(/const markup = ([\s\S]*);\nexport default function/);
+    const match = view.match(/const markup = ("(?:\\.|[^"])*");/);
     assert.ok(match, "view markup export is readable");
     return JSON.parse(match[1]);
   });
