@@ -32,7 +32,7 @@ npm start
 
 ## Server environment
 
-Configure these variables in the hosting provider's server environment only:
+Configure these variables in the hosting provider's server environment only. Keep `PAPER_API_ENABLED=false` until authentication and shared account quotas have been implemented and verified:
 
 | Variable | Purpose |
 | --- | --- |
