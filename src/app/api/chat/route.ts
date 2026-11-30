@@ -1,10 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { readLimitedBody, sameOriginBrowserRequest } from "@/server/security/request";
+import { validateChatInput } from "@/server/ai/validation";
 
 export const runtime = "nodejs";
 export const maxDuration = 300;
 
 const MAX_BODY_BYTES = 160 * 1024;
-const MAX_PROMPT_LENGTH = 30_000;
 const MAX_SESSION_ID_LENGTH = 200;
 const REQUEST_TIMEOUT_MS = 295_000;
 
@@ -15,34 +16,6 @@ function json(status: number, body: Record<string, unknown>, extra?: HeadersInit
     "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer", ...extra,
   }});
-}
-
-function sameOriginBrowserRequest(req: NextRequest) {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  try {
-    const parsed = new URL(origin);
-    const local = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1";
-    return (parsed.protocol === "https:" || (local && parsed.protocol === "http:")) && parsed.host === req.nextUrl.host;
-  } catch { return false; }
-}
-
-async function readLimitedBody(req: NextRequest): Promise<string | null> {
-  const declared = Number(req.headers.get("content-length") || 0);
-  if (declared > MAX_BODY_BYTES || !req.body) return null;
-  const reader = req.body.getReader();
-  const decoder = new TextDecoder();
-  let total = 0, output = "";
-  try {
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      total += value.byteLength;
-      if (total > MAX_BODY_BYTES) { await reader.cancel(); return null; }
-      output += decoder.decode(value, { stream: true });
-    }
-    return output + decoder.decode();
-  } finally { reader.releaseLock(); }
 }
 
 function privateHttpsEndpoint(value: string | undefined): string | null {
@@ -149,34 +122,20 @@ function filteredEventStream(upstream: ReadableStream<Uint8Array>, controller: A
 }
 
 export async function POST(req: NextRequest) {
-  if (!sameOriginBrowserRequest(req)) return json(403, { success: false, error: "Request rejected." });
+  if (!sameOriginBrowserRequest(req.headers.get("origin"), req.nextUrl.host)) return json(403, { success: false, error: "Request rejected." });
   if (!(req.headers.get("content-type") || "").toLowerCase().includes("application/json")) {
     return json(415, { success: false, error: "Unsupported request format." });
   }
 
-  const raw = await readLimitedBody(req);
+  const raw = await readLimitedBody(req.body, req.headers.get("content-length"), MAX_BODY_BYTES);
   if (raw === null) return json(413, { success: false, error: "Request is too large." });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return json(400, { success: false, error: "Invalid request." }); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { success: false, error: "Invalid request." });
 
-  const input = body as Record<string, unknown>;
-  const allowed = new Set(["prompt", "sessionId", "model"]);
-  if (Object.keys(input).some((key) => !allowed.has(key))) return json(400, { success: false, error: "Invalid request." });
-
-  const prompt = typeof input.prompt === "string" ? input.prompt : "";
-  const modelValue = input.model ?? "gpt-6";
-  if (modelValue !== "gpt-6" && modelValue !== "minimax" && modelValue !== "stepfun") {
-    return json(400, { success: false, error: "Unsupported model." });
-  }
-  const model = modelValue as Model;
-  const sessionId = input.sessionId == null ? "" : typeof input.sessionId === "string" ? input.sessionId : null;
-  if (sessionId === null || sessionId.length > MAX_SESSION_ID_LENGTH || /[\u0000-\u001f]/.test(sessionId)) {
-    return json(400, { success: false, error: "Invalid session." });
-  }
-  if (!prompt.trim() || prompt.length > MAX_PROMPT_LENGTH || prompt.includes("\u0000")) {
-    return json(400, { success: false, error: "Invalid prompt." });
-  }
+  const validation = validateChatInput(body);
+  if (!validation.ok) return json(validation.status, { success: false, error: validation.error });
+  const { prompt, model, sessionId } = validation;
 
   const primaryEndpoint = privateHttpsEndpoint(process.env.PAPER_PRIMARY_API_URL);
   const secondaryEndpoint = privateHttpsEndpoint(process.env.PAPER_SECONDARY_API_URL);
