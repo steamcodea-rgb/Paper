@@ -3,6 +3,9 @@
 import { useEffect } from "react";
 import legacyMarkup from "./legacy-markup";
 import WorkspaceHeader from "./WorkspaceHeader";
+import BuilderView from "./BuilderView";
+import ChatView from "./ChatView";
+import LibraryView from "./LibraryView";
 
 declare global {
   interface Window {
@@ -53,6 +56,9 @@ export default function LegacyWorkspace() {
     <div id="paper-app-root" className="paper-legacy-root">
       <div className="wrap">
         <WorkspaceHeader />
+        <BuilderView />
+        <ChatView />
+        <LibraryView />
         <div className="legacy-content" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
       </div>
     </div>
