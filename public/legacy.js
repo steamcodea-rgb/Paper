@@ -335,6 +335,7 @@ function updateStudioReasoning(total){
 }
 function finishStudioProgress(){studioProgressDone=true}
 function getThinkingStatus(result){
+ if(window.PaperThinking) return window.PaperThinking.getThinkingStatus(result);
  if(result?.ok)return 'complete';
  const message=String(result?.msg||'');
  if(/AbortError|تم إيقاف|إيقاف الاستجابة/i.test(message))return 'stopped';
@@ -342,7 +343,8 @@ function getThinkingStatus(result){
  if(result?.failureType==='provider')return 'provider_error';
  return 'failed';
 }
-function formatThinkingDuration(ms){const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
+function formatThinkingDuration(ms){
+ if(window.PaperThinking) return window.PaperThinking.formatThinkingDuration(ms);const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
  const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';const expanded=!!entry?.thinkingExpanded;label.setAttribute('aria-expanded',String(expanded));
@@ -850,7 +852,7 @@ function openStudioPreview(){studio.dataset.view='preview';$('#spv').hidden=fals
 let studioPreviewZoom=1;
 function showStudioCodePart(part='html'){
  const source=html||'',styles=[...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]),scripts=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
- const content=part==='css'?(styles.join('\n\n')||'لا يوجد CSS مضمّن في الصفحة.'):part==='js'?(scripts.join('\n\n')||'لا يوجد JavaScript مضمّن في الصفحة.'):source;
+ const content=window.PaperPreview?window.PaperPreview.extractPreviewCode(source,part):(part==='css'?(styles.join('\n\n')||'لا يوجد CSS مضمّن في الصفحة.'):part==='js'?(scripts.join('\n\n')||'لا يوجد JavaScript مضمّن في الصفحة.'):source);
  $('#studioCode').textContent=content;
  document.querySelectorAll('#studioCodeTabs [data-codepart]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.codepart===part)));
 }
@@ -1025,6 +1027,7 @@ function setDoc(f,h){f._exp=true;f.srcdoc=prep(h)}
 let previewPath='/index.html';
 const PREVIEW_ORIGIN=/^https?:$/.test(location.protocol)?location.origin:'http://localhost:8158';
 function normalizePreviewPath(value){
+ if(window.PaperPreview) return window.PaperPreview.normalizePreviewPath(value);
   let raw=String(value||'/').trim();
   try{raw=decodeURIComponent(raw)}catch(e){}
   raw=raw.split('#')[0].split('?')[0];
