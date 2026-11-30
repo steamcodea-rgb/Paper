@@ -192,7 +192,7 @@ test("builder, chat, and library are separated React view components", () => {
     assert.match(source, /dangerouslySetInnerHTML/);
     assert.match(workspace, new RegExp(file.replace(".tsx", "")));
   }
-  assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /id="v-build"|id="v-chat"|id="v-lib"/);
+  assert.doesNotMatch(read("src/components/paper/DialogLayer.tsx"), /id="v-build"|id="v-chat"|id="v-lib"/);
 });
 
 test("the development workshop is an independent React view", () => {
