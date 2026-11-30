@@ -12,6 +12,7 @@ import { paperChatMessages } from "@/client/chat-messages";
 import { paperChatView } from "@/client/chat-view";
 import { paperChatHistory } from "@/client/chat-history";
 import { paperChatFeedback } from "@/client/chat-feedback";
+import { paperProjectVersions } from "@/client/project-versions";
 import DialogLayer from "./DialogLayer";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
@@ -33,6 +34,7 @@ declare global {
     PaperChatView?: typeof paperChatView;
     PaperChatHistory?: typeof paperChatHistory;
     PaperChatFeedback?: typeof paperChatFeedback;
+    PaperProjectVersions?: typeof paperProjectVersions;
   }
 }
 
@@ -77,6 +79,7 @@ export default function LegacyWorkspace() {
         window.PaperChatView = paperChatView;
         window.PaperChatHistory = paperChatHistory;
         window.PaperChatFeedback = paperChatFeedback;
+        window.PaperProjectVersions = paperProjectVersions;
         await loadScript("/legacy.js", "paper-legacy-app");
       })();
       window.__paperLegacyBootPromise.catch(() => {

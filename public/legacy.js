@@ -239,18 +239,15 @@ function wrapChat(msg,current){
 const studio=$('#studio'),slog=$('#slog'),sq=$('#sq'),spv=$('#spv');
 let vers=[],chatLog=[],sbusy=false;
 let studioPreviewWidth=1440,studioPreviewHeight=900;
-const VERSION_DEFAULTS={maxCount:20,maxMB:4,autoTrim:true};
-function getVersionSettings(){try{return {...VERSION_DEFAULTS,...JSON.parse(localStorage.getItem('pb_version_settings_'+pid)||'{}')}}catch(e){return {...VERSION_DEFAULTS}}}
-function versionKey(){return 'pb_versions_'+pid}
-function readVersionSnapshots(){try{return JSON.parse(localStorage.getItem(versionKey())||'[]')}catch(e){return[]}}
-function snapshotBytes(list){return JSON.stringify(list).length*2}
+const VERSION_DEFAULTS=window.PaperProjectVersions?.VERSION_DEFAULTS||{maxCount:20,maxMB:4,autoTrim:true};
+function getVersionSettings(){return window.PaperProjectVersions?.getVersionSettings(localStorage,pid)||{...VERSION_DEFAULTS}}
+function versionKey(){return window.PaperProjectVersions?.versionStorageKey(pid)||'pb_versions_'+pid}
+function readVersionSnapshots(){return window.PaperProjectVersions?.readVersionSnapshots(localStorage,pid)||[]}
+function snapshotBytes(list){return window.PaperProjectVersions?.snapshotBytes(list)||JSON.stringify(list).length*2}
 function recordVersionSnapshot(label){
- if(!html)return;const list=readVersionSnapshots(),last=list[list.length-1],now=Date.now();
- const snap={id:now.toString(36),html,title:(html.match(/<title[^>]*>([^<]{1,60})/i)||[])[1]||'صفحة بلا عنوان',label:label||'تحديث الصفحة',at:now,chatLog:chatLog.slice(-30)};
- if(last&&last.html===html)list[list.length-1]=snap;else list.push(snap);
- const cfg=getVersionSettings(),limit=cfg.maxMB*1024*1024;
- if(cfg.autoTrim)while((list.length>cfg.maxCount||snapshotBytes(list)>limit)&&list.length>1)list.shift();
- try{localStorage.setItem(versionKey(),JSON.stringify(list))}catch(e){toast('مساحة التخزين المحلية لا تكفي لحفظ إصدار جديد. راجع إعدادات الإصدارات.')}
+ if(!html)return;
+ const saved=window.PaperProjectVersions?.saveVersionSnapshot(localStorage,pid,html,chatLog,label);
+ if(saved===false)toast('مساحة التخزين المحلية لا تكفي لحفظ إصدار جديد. راجع إعدادات الإصدارات.');
  updateVersionControls();
 }
 function updateVersionHistory(){
@@ -262,7 +259,7 @@ $('#menuHistory').onclick=()=>{updateVersionHistory();$('#versionHistoryDialog')
 $('#versionHistoryClose').onclick=()=>$('#versionHistoryDialog').close();
 $('#menuVersionSettings').onclick=()=>{const v=getVersionSettings();$('#versionLimit').value=v.maxCount;$('#versionStorageLimit').value=v.maxMB;$('#versionAutoTrim').checked=v.autoTrim;$('#versionSettingsDialog').showModal();closeStudioMenu()};
 $('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
-$('#versionSettingsSave').onclick=()=>{const maxCount=Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB=Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim=$('#versionAutoTrim').checked;try{localStorage.setItem('pb_version_settings_'+pid,JSON.stringify({maxCount,maxMB,autoTrim}));const a=readVersionSnapshots();if(autoTrim){while((a.length>maxCount||snapshotBytes(a)>maxMB*1024*1024)&&a.length>1)a.shift();localStorage.setItem(versionKey(),JSON.stringify(a))}}catch(e){toast('تعذر حفظ الإعدادات')}$('#versionSettingsDialog').close();toast('تم حفظ إعدادات الإصدارات')};
+$('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB:Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim:$('#versionAutoTrim').checked};const saved=window.PaperProjectVersions?.saveVersionSettings(localStorage,pid,settings);if(saved===false)toast('تعذر حفظ الإعدادات');$('#versionSettingsDialog').close();if(saved!==false)toast('تم حفظ إعدادات الإصدارات')};
 
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 function save(){if(window.PaperChatHistory){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers});return}try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
