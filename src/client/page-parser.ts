@@ -17,11 +17,11 @@ function unwrapReply(raw: unknown): string {
       const parsed: unknown = JSON.parse(trimmed);
       const value = typeof parsed === "string" ? parsed
         : parsed && typeof parsed === "object"
-          ? (parsed as Record<string, unknown>).html
-            ?? (parsed as Record<string, unknown>).code
-            ?? (parsed as Record<string, unknown>).response
-            ?? (parsed as Record<string, unknown>).text
-            ?? ""
+          ? ((parsed as Record<string, unknown>).html
+            || (parsed as Record<string, unknown>).code
+            || (parsed as Record<string, unknown>).response
+            || (parsed as Record<string, unknown>).text
+            || "")
           : "";
       if (typeof value === "string" && value) text = value;
     } catch {
