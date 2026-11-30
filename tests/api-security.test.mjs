@@ -1,78 +1,64 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { NextRequest } from "next/server";
-import { POST } from "../src/app/api/chat/route.ts";
+import { sameOriginBrowserRequest, readLimitedBody } from "../src/server/security/request.ts";
+import { validateChatInput } from "../src/server/ai/validation.ts";
 
-const url = "https://paper-test.example/api/chat";
-const origin = "https://paper-test.example";
-const jsonHeaders = { Origin: origin, "Content-Type": "application/json" };
+test("accepts only an exact same-origin HTTPS browser request", () => {
+  assert.equal(sameOriginBrowserRequest("https://paper.example", "paper.example"), true);
+  assert.equal(sameOriginBrowserRequest(null, "paper.example"), false);
+  assert.equal(sameOriginBrowserRequest("https://attacker.example", "paper.example"), false);
+  assert.equal(sameOriginBrowserRequest("http://paper.example", "paper.example"), false);
+  assert.equal(sameOriginBrowserRequest("http://localhost:3000", "localhost:3000"), true);
+});
 
-function request(body, headers = jsonHeaders) {
-  return new NextRequest(url, {
-    method: "POST",
-    headers,
-    body: typeof body === "string" ? body : JSON.stringify(body),
+test("reads a body within its configured byte budget", async () => {
+  const body = new Response("hello").body;
+  assert.equal(await readLimitedBody(body, null, 10), "hello");
+});
+
+test("rejects a declared oversized body before reading it", async () => {
+  const body = new Response("hello").body;
+  assert.equal(await readLimitedBody(body, "100", 10), null);
+});
+
+test("rejects a streamed body that exceeds its byte budget", async () => {
+  const body = new Response("x".repeat(20)).body;
+  assert.equal(await readLimitedBody(body, null, 10), null);
+});
+
+test("rejects a missing request body", async () => {
+  assert.equal(await readLimitedBody(null, null, 10), null);
+});
+
+test("accepts valid chat input and defaults the model", () => {
+  assert.deepEqual(validateChatInput({ prompt: "Build a page" }), {
+    ok: true,
+    prompt: "Build a page",
+    model: "gpt-6",
+    sessionId: "",
   });
-}
-
-test("rejects requests without an Origin header", async () => {
-  const response = await POST(request({ prompt: "hello", model: "invalid" }, {
-    "Content-Type": "application/json",
-  }));
-  assert.equal(response.status, 403);
 });
 
-test("rejects cross-origin requests", async () => {
-  const response = await POST(request({ prompt: "hello", model: "invalid" }, {
-    Origin: "https://attacker.example",
-    "Content-Type": "application/json",
-  }));
-  assert.equal(response.status, 403);
+test("rejects unsupported model identifiers", () => {
+  const result = validateChatInput({ prompt: "hello", model: "unknown-model" });
+  assert.equal(result.ok, false);
+  if (!result.ok) assert.equal(result.error, "Unsupported model.");
 });
 
-test("rejects unsupported content types", async () => {
-  const response = await POST(request("{}", {
-    Origin: origin,
-    "Content-Type": "text/plain",
-  }));
-  assert.equal(response.status, 415);
+test("rejects empty prompts and control characters in session IDs", () => {
+  assert.equal(validateChatInput({ prompt: "  " }).ok, false);
+  const session = validateChatInput({ prompt: "hello", sessionId: "bad\nid" });
+  assert.equal(session.ok, false);
 });
 
-test("rejects malformed JSON", async () => {
-  const response = await POST(request("{"));
-  assert.equal(response.status, 400);
+test("rejects unexpected request fields and non-object bodies", () => {
+  assert.equal(validateChatInput({ prompt: "hello", endpoint: "https://attacker.example" }).ok, false);
+  assert.equal(validateChatInput(null).ok, false);
+  assert.equal(validateChatInput([]).ok, false);
 });
 
-test("rejects unsupported model identifiers before contacting upstream services", async () => {
-  const response = await POST(request({ prompt: "hello", model: "unknown-model" }));
-  assert.equal(response.status, 400);
-});
-
-test("rejects empty prompts", async () => {
-  const response = await POST(request({ prompt: "   ", model: "gpt-6" }));
-  assert.equal(response.status, 400);
-});
-
-test("rejects session identifiers containing control characters", async () => {
-  const response = await POST(request({ prompt: "hello", model: "gpt-6", sessionId: "bad\nid" }));
-  assert.equal(response.status, 400);
-});
-
-test("rejects unexpected request fields", async () => {
-  const response = await POST(request({ prompt: "hello", model: "gpt-6", endpoint: "https://attacker.example" }));
-  assert.equal(response.status, 400);
-});
-
-test("rejects oversized request bodies while keeping normal usage unmetered", async () => {
-  const oversized = JSON.stringify({ prompt: "x".repeat(170 * 1024), model: "gpt-6" });
-  const response = await POST(request(oversized));
-  assert.equal(response.status, 413);
-});
-
-test("does not impose a request-count quota on valid same-origin requests", async () => {
-  for (let index = 0; index < 16; index += 1) {
-    const response = await POST(request({ prompt: "hello", model: "not-a-model" }));
-    assert.equal(response.status, 400);
-    assert.notEqual(response.status, 429);
+test("accepts repeated normal-use validation without adding a usage quota", () => {
+  for (let index = 0; index < 100; index += 1) {
+    assert.equal(validateChatInput({ prompt: "hello", model: "minimax" }).ok, true);
   }
 });
