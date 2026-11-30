@@ -10,8 +10,9 @@ The repository is being migrated incrementally to Next.js App Router.
 - `src/app/api/chat/route.ts` is the server-side AI gateway.
 - `src/server` contains server-only infrastructure and security utilities.
 - `src/components/paper/LegacyWorkspace.tsx` mounts the editor in the Next.js document without an outer iframe.
-- `src/components/paper/WorkspaceHeader.tsx` is the first fully extracted React UI component (header and section navigation).
-- `src/components/paper/legacy-markup.ts` temporarily holds the remaining sections until each is converted into its own React component.
+- `src/components/paper/WorkspaceHeader.tsx` renders the header and section navigation in React.
+- `src/components/paper/BuilderView.tsx`, `ChatView.tsx`, and `LibraryView.tsx` isolate the three main application views as React components.
+- `src/components/paper/legacy-markup.ts` temporarily holds overlays and dialogs until they are extracted into independent components.
 - `public/legacy.html` remains as a standalone compatibility route. The next migration stages will extract the builder, chat, thinking, preview, and project-state features into independent React components and services.
 
 The static markup adapter is temporary, not the final component architecture.
