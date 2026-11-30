@@ -192,27 +192,23 @@ async function build(text){
 
     }
   };
-  if(!html&&pref.plan!=='0'){
-    const p0=await callApi(PLAN_RULES+'\n\n### USER IDEA ###\n'+text+hintLine()+'\n### END USER IDEA ###',m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);
-    if(p0.ok){brief=p0.text.replace(/```[\s\S]*?```/g,'').trim().slice(0,1800);if(brief){showBrief(brief);$('#buildPlan').hidden=false;$('#load').classList.add('plan-ready');$('#buildStepsToggle').hidden=false;}}
-  }
-  stage='build';tb=Date.now();
-  let prompt=wrap(text,html,brief);
-  if(prompt.length>29900) prompt=wrap(text,html,'');
-  const r=await callApi(prompt,m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);
+  const pipeline=await window.PaperBuildPipeline.run({
+    text, currentHtml:html, brief, includePlan:!html&&pref.plan!=='0',
+    planRules:PLAN_RULES, hint:hintLine(), activeModel,
+    signal:buildAbortController.signal,
+    wrapPrompt:(idea,current,plan)=>wrap(idea,current,plan),
+    callApi:(prompt,onStage,onDelta,model,signal)=>callApi(prompt,m=>setMsg(m),null,onStage,onDelta,model,signal),
+    parseReply:(raw)=>parseReply(raw),
+    onStage:buildStage, onDelta:buildDelta,
+    onPlan:(value)=>{brief=value;showBrief(value);$('#buildPlan').hidden=false;$('#load').classList.add('plan-ready');$('#buildStepsToggle').hidden=false;},
+    onCorrection:()=>{$('#lp').textContent='يُصحّح وَرَّاق الرد';}
+  });
+  brief=pipeline.brief;
+  const pr=pipeline.page;
   clearInterval(tick);$('#lt').textContent='';
-  if(!r.ok){setMsg(r.msg,true);$('#frame').classList.remove('preview-loading')}
-  else{
-    let pr=parseReply(r.text);
-    if(!pr.html){
-      $('#lp').textContent='يُصحّح وَرَّاق الرد';
-      const sfx='\n\nIMPORTANT: your previous reply contained no valid HTML. Reply again with ONLY the complete page inside one ```html fenced code block.';
-      const rp=wrap(text,html,brief)+sfx;
-      if(rp.length<=29900){const r2=await callApi(rp,m=>setMsg(m),null,buildStage,buildDelta,activeModel,buildAbortController.signal);if(r2.ok) pr=parseReply(r2.text);}
-    }
-    if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
-    else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
-  }
+  if(!pipeline.ok){setMsg(pipeline.error||'تعذّر إكمال إنشاء الصفحة.',true);$('#frame').classList.remove('preview-loading')}
+  else if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
+  else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
   thinkingPanel.hidden=true;
   thinkingText.textContent='';
   busy=false;buildAbortController=null;setStopButton(go,false);$('#load').classList.remove('on');
