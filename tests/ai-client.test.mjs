@@ -7,7 +7,7 @@ test("typed AI client sends an allowlisted request and preserves its session", a
   let request;
   try {
     globalThis.fetch = async (input, init) => {
-      request = new Request(input, init);
+      request = { url: String(input), init };
       return new Response(JSON.stringify({
         success: true,
         result: { message: "page code", think: "reasoning" },
@@ -27,8 +27,8 @@ test("typed AI client sends an allowlisted request and preserves its session", a
     assert.equal(result.text, "page code");
     assert.equal(result.reasoning, "reasoning");
     assert.equal(session, "session-next");
-    assert.equal(request?.url, "http://localhost/api/chat");
-    assert.deepEqual(await request?.json(), {
+    assert.equal(request?.url, "/api/chat");
+    assert.deepEqual(JSON.parse(request.init.body), {
       prompt: "Build a page",
       sessionId: "session-current",
       model: "gpt-6",
