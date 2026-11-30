@@ -9,7 +9,6 @@ const MAX_BODY_BYTES = 160 * 1024;
 const MAX_SESSION_ID_LENGTH = 200;
 const REQUEST_TIMEOUT_MS = 295_000;
 
-type Model = "gpt-6" | "minimax" | "stepfun";
 
 function json(status: number, body: Record<string, unknown>, extra?: HeadersInit) {
   return NextResponse.json(body, { status, headers: {
@@ -131,8 +130,6 @@ export async function POST(req: NextRequest) {
   if (raw === null) return json(413, { success: false, error: "Request is too large." });
   let body: unknown;
   try { body = JSON.parse(raw); } catch { return json(400, { success: false, error: "Invalid request." }); }
-  if (!body || typeof body !== "object" || Array.isArray(body)) return json(400, { success: false, error: "Invalid request." });
-
   const validation = validateChatInput(body);
   if (!validation.ok) return json(validation.status, { success: false, error: validation.error });
   const { prompt, model, sessionId } = validation;
