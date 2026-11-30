@@ -145,3 +145,16 @@ test("React document provides all embedded model artwork metadata", () => {
   assert.match(values, /data:image\/webp;base64,/);
   assert.match(layout, /ModelAssets/);
 });
+
+test("all legacy application ID selectors still exist in the React-mounted markup", () => {
+  const source = read("src/components/paper/legacy-markup.ts");
+  const match = source.match(/const legacyMarkup = ([\\s\\S]*);\\nexport default legacyMarkup;/);
+  assert.ok(match, "legacy markup export is readable");
+  const markup = JSON.parse(match[1]);
+  const ids = new Set([...markup.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
+  const app = read("public/legacy.js");
+  const selectors = [...app.matchAll(/\\$\\(\\s*['"]#([A-Za-z0-9_-]+)['"]\\s*\\)/g)].map((item) => item[1]);
+  const missing = [...new Set(selectors.filter((id) => !ids.has(id)))];
+  assert.deepEqual(missing, []);
+  assert.ok(ids.has("pv") && ids.has("spv") && ids.has("studio"));
+});
