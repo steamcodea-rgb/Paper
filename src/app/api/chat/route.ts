@@ -180,8 +180,8 @@ export async function POST(req: NextRequest) {
 
   const primaryEndpoint = privateHttpsEndpoint(process.env.PAPER_PRIMARY_API_URL);
   const secondaryEndpoint = privateHttpsEndpoint(process.env.PAPER_SECONDARY_API_URL);
-  const primaryKey = process.env.PAPER_PRIMARY_API_KEY?.trim();
-  const secondaryKey = process.env.PAPER_SECONDARY_API_KEY?.trim();
+  const primaryKey = (process.env.PAPER_PRIMARY_API_KEY || process.env.NVIDIA_API_KEY)?.trim();
+  const secondaryKey = (process.env.PAPER_SECONDARY_API_KEY || process.env.NOX_API_KEY)?.trim();
   const modelId = model === "minimax" ? process.env.PAPER_MODEL_ID_MINIMAX?.trim()
     : model === "stepfun" ? process.env.PAPER_MODEL_ID_STEPFUN?.trim() : null;
 
