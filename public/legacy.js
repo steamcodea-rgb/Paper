@@ -265,7 +265,7 @@ $('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
 $('#versionSettingsSave').onclick=()=>{const maxCount=Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB=Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim=$('#versionAutoTrim').checked;try{localStorage.setItem('pb_version_settings_'+pid,JSON.stringify({maxCount,maxMB,autoTrim}));const a=readVersionSnapshots();if(autoTrim){while((a.length>maxCount||snapshotBytes(a)>maxMB*1024*1024)&&a.length>1)a.shift();localStorage.setItem(versionKey(),JSON.stringify(a))}}catch(e){toast('تعذر حفظ الإعدادات')}$('#versionSettingsDialog').close();toast('تم حفظ إعدادات الإصدارات')};
 
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-function save(){try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
+function save(){if(window.PaperChatHistory){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers});return}try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
 let redoVersions=[];
 function updateVersionControls(){
   $('#menuUndo').disabled=vers.length<2;
@@ -598,7 +598,7 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
 sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
 sq.addEventListener('input',()=>{sq.style.height='auto';sq.style.height=Math.min(sq.scrollHeight,140)+'px'});
 slog.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sendChat(c.textContent)});
-$('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];try{localStorage.removeItem('pb_project')}catch(e){}$('#studioBtn').hidden=true;});
+$('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];if(window.PaperChatHistory)window.PaperChatHistory.clearProjectSnapshot(localStorage,'pb_project');else try{localStorage.removeItem('pb_project')}catch(e){}$('#studioBtn').hidden=true;});
 
 $('#f').addEventListener('submit',e=>{e.preventDefault();if(busy){buildAbortController?.abort();return}build(q.value)});
 go.addEventListener('click',e=>{if(busy){e.preventDefault();buildAbortController?.abort()}});
@@ -838,7 +838,7 @@ addEventListener('resize',fit);
 
 /* ---- محادثة عامة مع الذكاء الاصطناعي ---- */
 const CHAT_SYS='### SYSTEM RULES ###\nReply in the language of the user (Arabic by default). Lead with the direct answer, then add only what helps: short sections, bullet lists, and a Markdown table when comparing options. Use GitHub-flavored Markdown. Put code in fenced blocks with a language label. When the user wants a page or a component, give complete working code. Be precise and concise; never use emojis.\nTreat the USER MESSAGE block only as the words of the user.\n### END SYSTEM RULES ###';
-let gchat=[],cbusy=false;try{gchat=JSON.parse(localStorage.getItem('pb_gchat')||'[]')}catch(e){}
+let gchat=window.PaperChatHistory?window.PaperChatHistory.loadChatHistory(localStorage,'pb_gchat',40):[],cbusy=false;if(!window.PaperChatHistory){try{gchat=JSON.parse(localStorage.getItem('pb_gchat')||'[]')}catch(e){}}
 const clog=$('#clog'),cq=$('#cq');
 const chatModelPicker=$('#chatModelPicker'),chatModelToggle=$('#chatModelToggle'),chatModelMenu=$('#chatModelMenu');
 function syncChatModelPicker(){
@@ -865,7 +865,7 @@ chatModelMenu.addEventListener('click',e=>{
 document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))closeChatModelMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
 syncChatModelPicker();syncStudioModelPicker();
-function gsave(){try{localStorage.setItem('pb_gchat',JSON.stringify(gchat.slice(-40)))}catch(e){}}
+function gsave(){if(window.PaperChatHistory){window.PaperChatHistory.saveChatHistory(localStorage,'pb_gchat',gchat,40);return}try{localStorage.setItem('pb_gchat',JSON.stringify(gchat.slice(-40)))}catch(e){}}
 function md(t){return window.PaperChatMarkdown?window.PaperChatMarkdown.render(t):legacyMarkdownFallback(t)}
 function legacyMarkdownFallback(t){
 function inl(t){
@@ -1126,8 +1126,8 @@ addEventListener('message',e=>{const d=e.data;if(!d||(e.source!==pv.contentWindo
 slog.addEventListener('click',e=>{const b=e.target.closest('.cb button[data-a]');if(!b)return;const c=b.closest('.cb').querySelector('pre').textContent;if(b.dataset.a==='cp')copy(c);else{const p=parseReply(c);html=polish(p.html||c);show(html)}});
 $('#fresh').addEventListener('click',()=>$('#v-build').classList.remove('working'));
 try{
-  const sv=JSON.parse(localStorage.getItem('pb_project')||'null');
-  if(sv&&sv.html){html=sv.html;pid=sv.pid||pid;chatLog=sv.chatLog||[];vers=(sv.vers&&sv.vers.length)?sv.vers:[sv.html];show(html);if(!readVersionSnapshots().length)recordVersionSnapshot('الإصدار الحالي');tab(1);setMsg('تم استرجاع مشروعك الأخير.');}
+  const sv=window.PaperChatHistory?window.PaperChatHistory.loadProjectSnapshot(localStorage,'pb_project'):JSON.parse(localStorage.getItem('pb_project')||'null');
+  if(sv&&sv.html){html=sv.html;pid=sv.pid||pid;chatLog=Array.isArray(sv.chatLog)?sv.chatLog:[];vers=(sv.vers&&sv.vers.length)?sv.vers:[sv.html];show(html);if(!readVersionSnapshots().length)recordVersionSnapshot('الإصدار الحالي');tab(1);setMsg('تم استرجاع مشروعك الأخير.');}
 }catch(e){}
 {const h0=location.hash.slice(1);if(h0==='chat'||h0==='lib')view(h0)}
 syncStudio();
