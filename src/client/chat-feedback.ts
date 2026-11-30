@@ -35,16 +35,23 @@ export function saveFeedback(
   const feedback = { type: action, note: String(note || "").trim(), at: timestamp };
   entry.feedback = feedback;
 
+  let history: FeedbackRecord[] = [];
   try {
     const parsed: unknown = JSON.parse(storage.getItem("pb_feedback") || "[]");
-    const history: FeedbackRecord[] = Array.isArray(parsed) ? parsed : [];
-    history.push({
-      type: action,
-      note: feedback.note,
-      message: String(entry.t || "").slice(0, 500),
-      at: timestamp,
-      source,
-    });
+    history = Array.isArray(parsed) ? parsed : [];
+  } catch {
+    // A malformed previous value is treated as an empty feedback history.
+  }
+
+  history.push({
+    type: action,
+    note: feedback.note,
+    message: String(entry.t || "").slice(0, 500),
+    at: timestamp,
+    source,
+  });
+
+  try {
     storage.setItem("pb_feedback", JSON.stringify(history.slice(-100)));
   } catch {
     // Feedback remains attached to the current message if browser storage is unavailable.
