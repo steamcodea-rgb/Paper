@@ -194,6 +194,7 @@ export async function POST(req: NextRequest) {
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let responseStreaming = false;
   req.signal.addEventListener("abort", () => controller.abort(), { once: true });
   try {
     if (model === "minimax" || model === "stepfun") {
@@ -211,6 +212,7 @@ export async function POST(req: NextRequest) {
         signal: controller.signal,
       });
       if (!upstream.ok || !upstream.body) return json(502, { success: false, error: "The selected model could not complete the request." });
+      responseStreaming = true;
       return new Response(filteredEventStream(upstream.body, controller, timeout), {
         status: 200,
         headers: {
@@ -245,6 +247,6 @@ export async function POST(req: NextRequest) {
   } catch {
     return json(502, { success: false, error: "The AI request failed. Please retry." });
   } finally {
-    clearTimeout(timeout);
+    if (!responseStreaming) clearTimeout(timeout);
   }
 }
