@@ -346,6 +346,13 @@ function getThinkingStatus(result){
 function formatThinkingDuration(ms){
  if(window.PaperThinking) return window.PaperThinking.formatThinkingDuration(ms);const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
 function createThinkingToggle(container,entry,active=false){
+ if(window.PaperThinking) return window.PaperThinking.createThinkingToggle(container,entry,active,{
+ imageForModel:thinkingModelImage,
+ renderMarkdown:md,
+ activeReasoning:studioReasoningText,
+ onActiveReasoningNode:node=>{studioActiveThinkingReasoning=node},
+ onExpandedChange:expanded=>{studioThinkingExpanded=expanded}
+});
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
  const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';const expanded=!!entry?.thinkingExpanded;label.setAttribute('aria-expanded',String(expanded));
  const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||'gpt-6');icon.alt='';
@@ -367,6 +374,7 @@ function createThinkingToggle(container,entry,active=false){
  wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
 }
 function createStudioThinkingIndicator(container,entry,active=false){
+ if(window.PaperThinking) return window.PaperThinking.createStudioThinkingIndicator(container,entry,active,thinkingModelImage,studioThinkingStarted||Date.now());
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
  const label=document.createElement('div');label.className='studio-thinking-label';
  const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||'gpt-6');icon.alt='';
@@ -379,6 +387,7 @@ function createStudioThinkingIndicator(container,entry,active=false){
  label.append(icon,caption);wrap.append(label);container.appendChild(wrap);return wrap;
 }
 function createGPTThinkingStatus(container,entry,active=false){
+ if(window.PaperThinking) return window.PaperThinking.createGPTThinkingStatus(container,entry,active,thinkingModelImage);
  const wrap=document.createElement('div');wrap.className='gpt-thinking-status';
  const icon=document.createElement('img');icon.src=thinkingModelImage('gpt-6');icon.alt='';
  const caption=document.createElement('span');
