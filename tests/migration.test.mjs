@@ -211,12 +211,16 @@ test("builder thinking and preview markup are extracted into dedicated modules",
   const builder = read("src/components/paper/BuilderView.tsx");
   const thinking = read("src/components/paper/BuildThinking.tsx");
   const preview = read("src/components/paper/PreviewFrame.tsx");
-  assert.match(builder, /buildThinkingMarkup/);
-  assert.match(builder, /previewFrameMarkup/);
+  assert.match(builder, /createPortal\(<BuildThinking \/>/);
+  assert.match(builder, /createPortal\(<PreviewFrame \/>/);
+  assert.match(builder, /buildThinkingMount/);
+  assert.match(builder, /previewFrameMount/);
   assert.match(thinking, /id="buildThinking"/);
+  assert.match(thinking, /export default function BuildThinking/);
   assert.match(thinking, /id="buildThinkingText"/);
   assert.match(preview, /id="frame"/);
   assert.match(preview, /id="pv"/);
+  assert.match(preview, /export default function PreviewFrame/);
 });
 
 test("dialog and overlay layer is composed independently from the studio view", () => {
