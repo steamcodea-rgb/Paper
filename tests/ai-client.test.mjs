@@ -40,7 +40,7 @@ test("typed AI client sends an allowlisted request and preserves its session", a
 
 test("typed AI client reads streamed reasoning and answer deltas", async () => {
   const originalFetch = globalThis.fetch;
-  const events: string[] = [];
+  const events = [];
   try {
     const stream = [
       'data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}\n\n',
