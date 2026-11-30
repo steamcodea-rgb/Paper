@@ -13,7 +13,8 @@ test("Next.js page mounts the workspace directly in the React document", () => {
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(page, /LegacyWorkspace/);
   assert.match(component, /dangerouslySetInnerHTML/);
-  assert.match(component, /loadScript\("\/modules\/ai-client\.js"/);
+  assert.match(component, /paperAIClient/);
+  assert.match(component, /window\.PaperAIClient = paperAIClient/);
   assert.match(component, /loadScript\("\/legacy\.js"/);
   assert.doesNotMatch(component, /<iframe/);
 });
@@ -23,6 +24,7 @@ test("AI transport is loaded before the legacy application", () => {
   assert.ok(html.indexOf("/modules/ai-client.js") >= 0);
   assert.ok(html.indexOf("/modules/ai-client.js") < html.indexOf("/legacy.js"));
   assert.match(read("public/legacy.js"), /window\.PaperAIClient\.callApi/);
+  assert.match(read("src/client/ai-client.ts"), /export const paperAIClient/);
 });
 
 test("browser assets do not contain provider endpoints or secret variable names", () => {
