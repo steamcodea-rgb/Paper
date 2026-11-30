@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import legacyMarkup from "./legacy-markup";
+import WorkspaceHeader from "./WorkspaceHeader";
 
 declare global {
   interface Window {
