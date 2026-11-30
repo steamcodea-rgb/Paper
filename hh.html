@@ -1161,6 +1161,11 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 @media(prefers-reduced-motion:reduce){.preview-skeleton:after{animation:none!important;left:35%;opacity:.4}}
 </style>
 
+<style>
+/* Thinking auto-follows new content; user touch scrolling is disabled. */
+.build-thinking-text{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;touch-action:none!important;overscroll-behavior:none!important;-webkit-overflow-scrolling:auto!important;scrollbar-width:none!important}
+.build-thinking-text::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -2351,11 +2356,6 @@ function renderComp(){
   COMP.forEach((c,i)=>{const d=document.createElement('div');d.className='cc';
     const f=document.createElement('iframe');f.setAttribute('sandbox','');f.loading='lazy';f.title=c[0];
     f.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+BASE+'body{zoom:.6}</style>
-<style>
-/* Thinking follows incoming text automatically; manual user scrolling is disabled. */
-.build-thinking-text,.build-thinking.is-expanded .build-thinking-text,#v-build .build-thinking-text,.studio .build-thinking-text{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;touch-action:none!important;overscroll-behavior:none!important;-webkit-overflow-scrolling:auto!important;scrollbar-width:none!important}
-.build-thinking-text::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
-</style>
 </head><body>'+c[2]+'</body></html>';
     const t=document.createElement('div');t.className='ct';t.innerHTML='<b></b><p></p><div class="ra"><button class="btn sm" data-a="cp" data-i="'+i+'">نسخ الكود</button><button class="btn sm" data-a="add" data-i="'+i+'">أضفه لصفحتي</button></div>';
     t.querySelector('b').textContent=c[0];t.querySelector('p').textContent=c[1];d.append(f,t);g.appendChild(d)});
