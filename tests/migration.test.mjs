@@ -253,8 +253,13 @@ test("thinking and preview runtime helpers are owned by typed TypeScript modules
   assert.match(workspace, /window\.PaperThinking = paperThinking/);
   assert.match(workspace, /window\.PaperPreview = paperPreview/);
   assert.match(app, /window\.PaperThinking\.getThinkingStatus/);
+  assert.match(app, /window\.PaperThinking\.createThinkingToggle/);
+  assert.match(app, /window\.PaperThinking\.createStudioThinkingIndicator/);
+  assert.match(app, /window\.PaperThinking\.createGPTThinkingStatus/);
   assert.match(app, /window\.PaperPreview\.normalizePreviewPath/);
   assert.match(app, /window\.PaperPreview\.extractPreviewCode/);
   assert.match(thinking, /export interface ThinkingEntry/);
+  assert.match(thinking, /export function createThinkingToggle/);
+  assert.match(thinking, /export function createStudioThinkingIndicator/);
   assert.match(preview, /export type PreviewCodePart/);
 });
