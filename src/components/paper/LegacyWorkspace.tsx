@@ -50,10 +50,11 @@ export default function LegacyWorkspace() {
   }, []);
 
   return (
-    <div
-      id="paper-app-root"
-      className="paper-legacy-root"
-      dangerouslySetInnerHTML={{ __html: legacyMarkup }}
-    />
+    <div id="paper-app-root" className="paper-legacy-root">
+      <div className="wrap">
+        <WorkspaceHeader />
+        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
+      </div>
+    </div>
   );
 }
