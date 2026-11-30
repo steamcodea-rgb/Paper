@@ -36,8 +36,8 @@ Configure these values in the hosting provider's server environment only. Paper 
 
 | Variable | Purpose |
 | --- | --- |
-| `PAPER_PRIMARY_API_URL` / `PAPER_PRIMARY_API_KEY` | Private primary model gateway configuration |
-| `PAPER_SECONDARY_API_URL` / `PAPER_SECONDARY_API_KEY` | Private secondary model gateway configuration |
+| `PAPER_PRIMARY_API_URL` and `PAPER_SECONDARY_API_URL` | Private upstream endpoints configured on the server |
+| `NVIDIA_API_KEY` and `NOX_API_KEY` | Existing encrypted server credentials (never sent to the browser) |
 | `PAPER_MODEL_ID_MINIMAX` / `PAPER_MODEL_ID_STEPFUN` | Model identifiers resolved only by the server |
 
 Never use `NEXT_PUBLIC_` for these values. The browser calls only the same-origin `/api/chat` endpoint. Upstream URLs, credentials, and model identifiers are read from server environment variables; they are not embedded in the browser assets.
@@ -56,7 +56,7 @@ Implemented in this stage:
 
 Important limitations that must be resolved before treating the service as production-hardened:
 
-1. No login requirement or user usage quotas are implemented by design. The service is open-use.
+1. No login requirement or user usage quotas are implemented by design. The service is open-use; technical payload validation is not a usage quota.
 2. Same-origin validation and payload-size validation are abuse barriers, not authentication. A determined automated client can forge browser headers.
 3. Shared infrastructure-level abuse protection (for example, a challenge/WAF rule) may still be needed if the public endpoint is attacked. It must not become a normal-user usage quota.
 4. Project ownership, cloud persistence, and session ownership remain pending.
