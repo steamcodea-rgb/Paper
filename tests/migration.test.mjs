@@ -12,7 +12,8 @@ test("Next.js page mounts the workspace directly in the React document", () => {
   const page = read("src/app/page.tsx");
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(page, /LegacyWorkspace/);
-  assert.match(read("src/components/paper/DialogLayer.tsx"), /dangerouslySetInnerHTML/);
+  assert.match(read("src/components/paper/DialogLayer.tsx"), /<dialog id="kdlg">/);
+  assert.doesNotMatch(read("src/components/paper/DialogLayer.tsx"), /dangerouslySetInnerHTML/);
   assert.match(component, /paperAIClient/);
   assert.match(component, /window\.PaperAIClient = paperAIClient/);
   assert.match(component, /loadScript\("\/legacy\.js"/);
@@ -180,7 +181,7 @@ test("the header and navigation are rendered as React JSX components", () => {
   assert.match(header, /<header>/);
   assert.match(header, /<nav className="nav" id="nav"/);
   assert.match(workspace, /<WorkspaceHeader \/>/);
-  assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /<header>|<nav class=/);
+  assert.doesNotMatch(read("src/components/paper/DialogLayer.tsx"), /<header>|<nav class=/);
 });
 
 test("builder, chat, and library are separated React view components", () => {
@@ -228,8 +229,7 @@ test("dialog and overlay layer is composed independently from the studio view", 
   const dialogs = read("src/components/paper/DialogLayer.tsx");
   assert.match(workspace, /<DialogLayer><StudioView \/><\/DialogLayer>/);
   for (const id of ["kdlg", "feedbackDialog", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
-    assert.ok(dialogs.includes("overlaysBefore"));
-    assert.ok(read("src/components/paper/legacy-markup.ts").includes(id));
+    assert.ok(dialogs.includes(`id="${id}"`));
   }
 });
 
