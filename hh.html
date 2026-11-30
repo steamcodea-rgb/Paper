@@ -2355,8 +2355,7 @@ function renderComp(){
   const g=box.querySelector('.cgrid');
   COMP.forEach((c,i)=>{const d=document.createElement('div');d.className='cc';
     const f=document.createElement('iframe');f.setAttribute('sandbox','');f.loading='lazy';f.title=c[0];
-    f.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+BASE+'body{zoom:.6}</style>
-</head><body>'+c[2]+'</body></html>';
+    f.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+BASE+'body{zoom:.6}</style></head><body>'+c[2]+'</body></html>';
     const t=document.createElement('div');t.className='ct';t.innerHTML='<b></b><p></p><div class="ra"><button class="btn sm" data-a="cp" data-i="'+i+'">نسخ الكود</button><button class="btn sm" data-a="add" data-i="'+i+'">أضفه لصفحتي</button></div>';
     t.querySelector('b').textContent=c[0];t.querySelector('p').textContent=c[1];d.append(f,t);g.appendChild(d)});
 }
