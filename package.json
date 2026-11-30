@@ -7,7 +7,7 @@
     "build": "npm test && npm run lint && next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --test"
+    "test": "node --experimental-strip-types --test"
   },
   "dependencies": {
     "next": "^16.0.0",
