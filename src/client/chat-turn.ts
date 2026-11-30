@@ -55,11 +55,13 @@ export async function runChatTurn(options: ChatTurnOptions): Promise<ChatTurnOut
   try {
     result = await options.request(options.prompt, options.model, options.signal, onDelta);
   } catch {
-    result = {
-      ok: false,
-      msg: "تعذّر إكمال الطلب بسبب خطأ غير متوقع.",
-      failureType: "connection",
-    };
+    result = options.signal.aborted
+      ? { ok: false, msg: "تم إيقاف الاستجابة.", failureType: "stopped" }
+      : {
+          ok: false,
+          msg: "تعذّر إكمال الطلب بسبب خطأ غير متوقع.",
+          failureType: "connection",
+        };
   }
 
   if (result.ok) {
@@ -79,3 +81,4 @@ export async function runChatTurn(options: ChatTurnOptions): Promise<ChatTurnOut
 }
 
 export const paperChatTurn = Object.freeze({ runChatTurn, getChatTurnStatus });
+
