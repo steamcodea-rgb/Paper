@@ -4,10 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "npm test && npm run lint && next build",
+    "build": "npm test && npm run lint && npm run typecheck && next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test"
+    "test": "node --experimental-strip-types --test",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "^16.0.0",
