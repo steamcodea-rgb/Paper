@@ -630,9 +630,9 @@ document.addEventListener('click',e=>{if(!buildModelPicker.contains(e.target))cl
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBuildModelMenu()});
 syncBuildModelPicker();
 function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
-function works(){try{return JSON.parse(localStorage.getItem('pb_works')||'[]')}catch(e){return[]}}
-function putWorks(a){try{localStorage.setItem('pb_works',JSON.stringify(a))}catch(e){try{localStorage.setItem('pb_works',JSON.stringify(a.slice(0,3)))}catch(x){}}}
-function saveWork(h){const m=h.match(/<title[^>]*>([^<]{1,60})/i);const w=works().filter(x=>x.id!==pid);w.unshift({id:pid,t:(m&&m[1].trim())||'صفحة بلا عنوان',ts:Date.now(),h});putWorks(w.slice(0,8));}
+function works(){return window.PaperProjects?.readProjects(localStorage)||[]}
+function putWorks(a){if(window.PaperProjects){window.PaperProjects.writeProjects(localStorage,a);return}try{localStorage.setItem('pb_works',JSON.stringify(a))}catch(e){try{localStorage.setItem('pb_works',JSON.stringify(a.slice(0,3)))}catch(x){}}}
+function saveWork(h){if(window.PaperProjects){window.PaperProjects.saveProject(localStorage,pid,h);return}const m=h.match(/<title[^>]*>([^<]{1,60})/i);const w=works().filter(x=>x.id!==pid);w.unshift({id:pid,t:(m&&m[1].trim())||'صفحة بلا عنوان',ts:Date.now(),h});putWorks(w.slice(0,8));}
 function renderWorks(){
   const w=works(),box=$('#wl');
   box.innerHTML=w.length?'':'<p class="n">لا توجد أعمال محفوظة بعد.</p>';
@@ -646,8 +646,8 @@ $('#worksBtn').onclick=()=>{renderWorks();$('#wdlg').showModal()};
 $('#wclose').onclick=()=>$('#wdlg').close();
 $('#wl').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a==='del'){putWorks(works().filter(x=>x.id!==b.dataset.id));renderWorks();return}
-  const w=works().find(x=>x.id===b.dataset.id);if(!w)return;
+  if(b.dataset.a==='del'){if(window.PaperProjects)window.PaperProjects.deleteProject(localStorage,b.dataset.id);else putWorks(works().filter(x=>x.id!==b.dataset.id));renderWorks();return}
+  const w=window.PaperProjects?window.PaperProjects.findProject(localStorage,b.dataset.id):works().find(x=>x.id===b.dataset.id);if(!w)return;
   html=w.h;pid=w.id;vers=[w.h];chatLog=[];delete sess.studio;putSess();show(html);tab(1);$('#wdlg').close();$('#res').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('#chips').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;q.value=t.dataset.p;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})});
