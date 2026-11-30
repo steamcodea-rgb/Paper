@@ -327,6 +327,13 @@ async function revealReply(content,text,scroller){
   content.innerHTML=md(text);
   chatFollow(scroller);
 }
+function fallbackMessageActions(node,store,entry){
+ if(!entry||entry.r!=='a'||(entry.e&&!entry.retryText))return node;
+ const bar=document.createElement('div');bar.className='msg-actions';
+ const icons=[...(entry.retryText?[['retry','إعادة المحاولة','<path d="M20 7v5h-5"/><path d="M4 17a8 8 0 0 0 13.7 1.7L20 15M4 9a8 8 0 0 1 13.7-1.7L20 10"/>']]:[]),...(!entry.e?[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']]:[])];
+ icons.forEach(([action,label,path])=>{const b=document.createElement('button');b.type='button';b.dataset.action=action;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24">'+path+'</svg>';if(action!=='copy'&&entry.feedback?.type===(action==='like'?'like':'dislike'))b.setAttribute('aria-pressed','true');bar.appendChild(b)});
+ node.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;handleChatMessageAction(b.dataset.action,entry,store)});return node;
+}
 function handleChatMessageAction(action,entry,store){
  if(action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}
  if(action==='retry'){retryMessage(store,entry);return}
@@ -334,23 +341,23 @@ function handleChatMessageAction(action,entry,store){
 }
 function renderStudioMessage(entry,animate=false){
  if(window.PaperChatView)return window.PaperChatView.renderChatMessage(entry,{
-  scroller:slog,animate,successMarkup:CHECK,renderMarkdown:md,follow:chatFollow,reveal:revealReply,
+  scroller:slog,animate,successMarkup:CHECK,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:true,
   appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
   onAction:(action,item)=>handleChatMessageAction(action,item,chatLog),
   onAfterReveal:(_node,item)=>{if(item.previewReady&&isLatestStudioReply(item))appendStudioPreview(slog)}
  });
  const d=document.createElement('div');d.className='b '+(entry.r==='u'?'u':entry.e?'a e':'a');
- if(entry.r==='u')d.textContent=entry.t;else{d.classList.add('md');if(entry.thinkingDurationMs&&['minimax','stepfun'].includes(entry.thinkingModel))createThinkingToggle(d,entry,false);else if(entry.thinkingDurationMs&&entry.thinkingModel==='gpt-6')createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';c.innerHTML=md(entry.t);d.appendChild(c);if(entry.ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o)}}
+ if(entry.r==='u')d.textContent=entry.t;else{d.classList.add('md');if(entry.thinkingDurationMs&&['minimax','stepfun'].includes(entry.thinkingModel))createThinkingToggle(d,entry,false);else if(entry.thinkingDurationMs&&entry.thinkingModel==='gpt-6')createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';d.appendChild(c);if(animate)revealReply(c,entry.t,slog).then(()=>{fallbackMessageActions(d,chatLog,entry);if(entry.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else{c.innerHTML=md(entry.t);fallbackMessageActions(d,chatLog,entry)}if(entry.ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o)}}
  slog.appendChild(d);chatFollow(slog);return d;
 }
 function renderGeneralMessage(entry,animate=false){
  if(window.PaperChatView)return window.PaperChatView.renderChatMessage(entry,{
-  scroller:clog,animate,renderMarkdown:md,follow:chatFollow,reveal:revealReply,
+  scroller:clog,animate,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:false,
   appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
   onAction:(action,item)=>handleChatMessageAction(action,item,gchat)
  });
  const d=document.createElement('div');d.className='b '+(entry.r==='u'?'u':'a')+(entry.e?' e':'')+((entry.r==='a'&&!entry.e)?' md':'');
- if(entry.r==='a'&&!entry.e){if(['minimax','stepfun'].includes(entry.thinkingModel)&&entry.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry.thinkingModel==='gpt-6'&&entry.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';c.innerHTML=md(entry.t);d.appendChild(c)}else d.textContent=entry.t;
+ if(entry.r==='a'&&!entry.e){if(['minimax','stepfun'].includes(entry.thinkingModel)&&entry.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry.thinkingModel==='gpt-6'&&entry.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';d.appendChild(c);if(animate)revealReply(c,entry.t,clog).then(()=>fallbackMessageActions(d,gchat,entry));else{c.innerHTML=md(entry.t);fallbackMessageActions(d,gchat,entry)}}else{d.textContent=entry.t;if(entry.r==='a'&&entry.thinkingDurationMs){if(['minimax','stepfun'].includes(entry.thinkingModel))createThinkingToggle(d,entry,false);else if(entry.thinkingModel==='gpt-6')createGPTThinkingStatus(d,entry,false)}if(entry.r==='a')fallbackMessageActions(d,gchat,entry)}
  clog.appendChild(d);chatFollow(clog);return d;
 }
 function bubble(cls,text,ok,entry,animate=false){return renderStudioMessage({...entry,r:cls==='u'?'u':'a',t:text,e:cls==='a e'?1:0,ok:ok||entry?.ok},animate)}

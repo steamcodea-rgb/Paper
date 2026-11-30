@@ -22,6 +22,7 @@ export interface ChatMessageRenderOptions {
   follow: (scroller: HTMLElement) => void;
   reveal: (content: HTMLElement, text: string, scroller: HTMLElement) => Promise<void>;
   appendThinking?: (container: HTMLElement, entry: ChatMessageRecord) => void;
+  markdownOnError?: boolean;
   onAction: ChatMessageActionHandler;
   onAfterReveal?: (node: HTMLElement, entry: ChatMessageRecord) => void;
 }
@@ -83,19 +84,26 @@ export function renderChatMessage(
   node.className = "b " + (assistant ? (error ? "a e" : "a") : "u");
 
   if (assistant) {
-    node.classList.add("md");
-    if (entry.thinkingDurationMs && entry.thinkingModel) options.appendThinking?.(node, entry);
-    const content = document.createElement("div");
-    content.className = "reply-content";
-    node.appendChild(content);
+    const markdown = !error || options.markdownOnError !== false;
+    if (markdown) {
+      node.classList.add("md");
+      if (entry.thinkingDurationMs && entry.thinkingModel) options.appendThinking?.(node, entry);
+      const content = document.createElement("div");
+      content.className = "reply-content";
+      node.appendChild(content);
 
-    if (options.animate) {
-      void options.reveal(content, entry.t, options.scroller).then(() => {
+      if (options.animate) {
+        void options.reveal(content, entry.t, options.scroller).then(() => {
+          appendMessageActions(node, entry, options.onAction);
+          options.onAfterReveal?.(node, entry);
+        });
+      } else {
+        content.innerHTML = options.renderMarkdown(entry.t);
         appendMessageActions(node, entry, options.onAction);
-        options.onAfterReveal?.(node, entry);
-      });
+      }
     } else {
-      content.innerHTML = options.renderMarkdown(entry.t);
+      node.textContent = entry.t;
+      if (entry.thinkingDurationMs && entry.thinkingModel) options.appendThinking?.(node, entry);
       appendMessageActions(node, entry, options.onAction);
     }
 
