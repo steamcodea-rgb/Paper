@@ -206,3 +206,37 @@ test("the development workshop is an independent React view", () => {
   assert.ok(studio.includes('id=\\"spv\\"'));
   assert.ok(workspace.includes("<StudioView />"));
 });
+
+test("builder thinking and preview markup are extracted into dedicated modules", () => {
+  const builder = read("src/components/paper/BuilderView.tsx");
+  const thinking = read("src/components/paper/BuildThinking.tsx");
+  const preview = read("src/components/paper/PreviewFrame.tsx");
+  assert.match(builder, /buildThinkingMarkup/);
+  assert.match(builder, /previewFrameMarkup/);
+  assert.match(thinking, /id="buildThinking"/);
+  assert.match(thinking, /id="buildThinkingText"/);
+  assert.match(preview, /id="frame"/);
+  assert.match(preview, /id="pv"/);
+});
+
+test("dialog and overlay layer is composed independently from the studio view", () => {
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  const dialogs = read("src/components/paper/DialogLayer.tsx");
+  assert.match(workspace, /<DialogLayer><StudioView \/><\/DialogLayer>/);
+  for (const id of ["kdlg", "feedbackDialog", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
+    assert.ok(dialogs.includes("overlaysBefore"));
+    assert.ok(read("src/components/paper/legacy-markup.ts").includes(id));
+  }
+});
+
+test("the application runtime imports its typed AI client instead of loading a JavaScript transport", () => {
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  const client = read("src/client/ai-client.ts");
+  const config = JSON.parse(read("tsconfig.json"));
+  assert.match(workspace, /@\/client\/ai-client/);
+  assert.match(workspace, /window\.PaperAIClient = paperAIClient/);
+  assert.match(client, /export type ModelId/);
+  assert.match(client, /export interface CallApiOptions/);
+  assert.equal(config.compilerOptions.allowJs, false);
+  assert.match(read("package.json"), /"typecheck": "tsc --noEmit"/);
+});
