@@ -1,0 +1,2 @@
+export const previewFrameMarkup = `
+<div class="frame" id="frame"><div class="preview-skeleton" aria-hidden="true"><div class="preview-skeleton-top"><i></i><i></i><i></i></div><div class="preview-skeleton-hero"><div class="preview-skeleton-lines"><i></i><i></i><i></i><i></i></div><div class="preview-skeleton-art"></div></div><div class="preview-skeleton-cards"><i></i><i></i><i></i></div></div><div id="stage"><iframe id="pv" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" title="معاينة الصفحة"></iframe></div></div>`;
