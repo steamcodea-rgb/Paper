@@ -77,3 +77,5 @@ export async function runChatTurn(options: ChatTurnOptions): Promise<ChatTurnOut
     answerStarted,
   };
 }
+
+export const paperChatTurn = Object.freeze({ runChatTurn, getChatTurnStatus });
