@@ -351,7 +351,7 @@ function createThinkingToggle(container,entry,active=false){
  renderMarkdown:md,
  activeReasoning:studioReasoningText,
  onActiveReasoningNode:node=>{studioActiveThinkingReasoning=node},
- onExpandedChange:expanded=>{studioThinkingExpanded=expanded}
+ onExpandedChange:expanded=>{if(active)studioThinkingExpanded=expanded}
 });
  const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
  const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';const expanded=!!entry?.thinkingExpanded;label.setAttribute('aria-expanded',String(expanded));
