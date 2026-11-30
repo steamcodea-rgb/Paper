@@ -4,7 +4,7 @@ import { paperAIClient } from "../src/client/ai-client.ts";
 
 test("typed AI client sends an allowlisted request and preserves its session", async () => {
   const originalFetch = globalThis.fetch;
-  let request: Request | undefined;
+  let request;
   try {
     globalThis.fetch = async (input, init) => {
       request = new Request(input, init);
