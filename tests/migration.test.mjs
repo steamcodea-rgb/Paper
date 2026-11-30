@@ -1,0 +1,119 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { fileURLToPath } from "node:url";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
+
+test("Next.js page mounts the reusable Paper workspace component", () => {
+  const page = read("src/app/page.tsx");
+  const component = read("src/components/paper/LegacyWorkspace.tsx");
+  assert.match(page, /LegacyWorkspace/);
+  assert.match(component, /src="\/legacy\.html"/);
+});
+
+test("AI transport is loaded before the legacy application", () => {
+  const html = read("public/legacy.html");
+  assert.ok(html.indexOf("/modules/ai-client.js") >= 0);
+  assert.ok(html.indexOf("/modules/ai-client.js") < html.indexOf("/legacy.js"));
+  assert.match(read("public/legacy.js"), /window\.PaperAIClient\.callApi/);
+});
+
+test("browser assets do not contain provider endpoints or secret variable names", () => {
+  const assets = [
+    read("public/legacy.html"),
+    read("public/legacy.css"),
+    read("public/legacy.js"),
+    read("public/modules/ai-client.js"),
+  ].join("\n");
+  for (const forbidden of [
+    "integrate.api.nvidia.com",
+    "nox.bmg-inc.web.id",
+    "NVIDIA_API_KEY",
+    "NOX_API_KEY",
+  ]) assert.equal(assets.includes(forbidden), false, `browser asset exposed ${forbidden}`);
+});
+
+test("legacy scripts and the extracted AI client are syntactically valid JavaScript", () => {
+  assert.doesNotThrow(() => new vm.Script(read("public/legacy.js")));
+  assert.doesNotThrow(() => new vm.Script(read("public/modules/ai-client.js")));
+});
+
+test("open-use gateway has no per-user or per-IP usage quota", () => {
+  const route = read("src/app/api/chat/route.ts");
+  assert.doesNotMatch(route, /checkRateLimit|MAX_REQUESTS|PAPER_API_ENABLED/);
+  assert.match(route, /MAX_BODY_BYTES/);
+  assert.match(route, /MAX_PROMPT_LENGTH/);
+  assert.match(route, /sameOriginBrowserRequest/);
+  assert.match(route, /sanitizeStreamEvent/);
+  assert.doesNotMatch(route, /new Response\(upstream\.body/);
+});
+
+test("AI client normalizes JSON responses and preserves the model session", async () => {
+  let request;
+  let storedSession;
+  const context = {
+    window: {},
+    AbortSignal,
+    TextDecoder,
+    Response,
+    fetch: async (url, init) => {
+      request = { url, init };
+      return new Response(JSON.stringify({
+        success: true,
+        result: { message: "page code", think: "reasoning" },
+        sessionId: "session-42",
+      }), { status: 200, headers: { "Content-Type": "application/json" } });
+    },
+  };
+  vm.runInNewContext(read("public/modules/ai-client.js"), context);
+  const result = await context.window.PaperAIClient.callApi({
+    prompt: "Build a page",
+    model: "gpt-6",
+    key: "chat",
+    sessionId: "session-previous",
+    onSession: (value) => { storedSession = value; },
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.text, "page code");
+  assert.equal(result.reasoning, "reasoning");
+  assert.equal(storedSession, "session-42");
+  assert.equal(request.url, "/api/chat");
+  assert.deepEqual(JSON.parse(request.init.body), {
+    prompt: "Build a page",
+    sessionId: "session-previous",
+    model: "gpt-6",
+  });
+});
+
+test("AI client reads sanitized SSE reasoning and content events", async () => {
+  const events = [];
+  const sse = [
+    'data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}\n\n',
+    'data: {"choices":[{"delta":{"content":"hello"}}]}\n\n',
+    "data: [DONE]\n\n",
+  ].join("");
+  const context = {
+    window: {},
+    AbortSignal,
+    TextDecoder,
+    Response,
+    fetch: async () => new Response(sse, {
+      status: 200,
+      headers: { "Content-Type": "text/event-stream" },
+    }),
+  };
+  vm.runInNewContext(read("public/modules/ai-client.js"), context);
+  const result = await context.window.PaperAIClient.callApi({
+    prompt: "test",
+    model: "minimax",
+    onDelta: (event) => events.push(event),
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.text, "hello");
+  assert.equal(result.reasoning, "thinking");
+  assert.deepEqual(events.map((event) => event.type), ["reasoning", "content"]);
+});
