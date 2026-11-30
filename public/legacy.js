@@ -820,6 +820,8 @@ document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
 syncChatModelPicker();syncStudioModelPicker();
 function gsave(){try{localStorage.setItem('pb_gchat',JSON.stringify(gchat.slice(-40)))}catch(e){}}
+function md(t){return window.PaperChatMarkdown?window.PaperChatMarkdown.render(t):legacyMarkdownFallback(t)}
+function legacyMarkdownFallback(t){
 function inl(t){
   return t.split(/(`[^`\n]+`)/).map((p,i)=>{
     if(i%2) return '<code>'+esc2(p.slice(1,-1))+'</code>';
@@ -856,7 +858,8 @@ function blocks(t){
     if(!para.length){para.push(L[i]);i++}
     h+='<p>'+para.map(inl).join('<br>')+'</p>'}
   return h}
-function md(t){return t.split(/(```[\s\S]*?(?:```|$))/).map(p=>{const m=p.startsWith('```')&&p.match(/^```([\w-]*)[^\S\n]*\n?([\s\S]*?)(?:```)?$/);return m?codeBlock(m[1],m[2]):blocks(p)}).join('')}
+
+return t.split(/(```[\s\S]*?(?:```|$))/).map(p=>{const m=p.startsWith('```')&&p.match(/^```([\w-]*)[^\S\n]*\n?([\s\S]*?)(?:```)?$/);return m?codeBlock(m[1],m[2]):blocks(p)}).join('')}
 function isLatestStudioReply(entry){for(let i=chatLog.length-1;i>=0;i--)if(chatLog[i].r==='a'&&!chatLog[i].e)return chatLog[i]===entry;return false}
 function openStudioPreview(){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')}
 let studioPreviewZoom=1;
