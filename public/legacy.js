@@ -33,6 +33,7 @@ const st={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(
 function setMsg(t,err){msg.textContent=t;msg.className=err?'err':''}
 $('#buildCardToggle').addEventListener('click',()=>{const open=$('#buildCardToggle').getAttribute('aria-expanded')!=='true';$('#buildCardToggle').setAttribute('aria-expanded',String(open));$('#load').classList.toggle('is-expanded',open)});
 function parseReply(raw){
+  if(window.PaperPageParser) return window.PaperPageParser.parseReply(raw);
   let t=String(raw||'');
   const tt=t.trim();
   if(tt[0]==='{'||tt[0]==='"'){try{const o=JSON.parse(tt);const v=typeof o==='string'?o:(o.html||o.code||o.response||o.text||'');if(typeof v==='string'&&v)t=v}catch(e){}}
