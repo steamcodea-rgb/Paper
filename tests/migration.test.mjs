@@ -127,3 +127,13 @@ test("model artwork resolves from embedded assets instead of broken root-relativ
   assert.match(app, /MODEL_IMAGE_URLS/);
   assert.doesNotMatch(html + app, /\.\/images(?:%20| )\(1\)\.png|\.\/minimax-color\.webp|\.\/stepfun-color\.webp/);
 });
+
+
+test("React page provides embedded model artwork metadata", () => {
+  const assets = read("src/components/paper/ModelAssets.tsx");
+  const layout = read("src/app/layout.tsx");
+  for (const name of ["paper-model-image-gpt6", "paper-model-image-minimax", "paper-model-image-stepfun"]) {
+    assert.ok(assets.includes(name));
+  }
+  assert.match(layout, /ModelAssets/);
+});
