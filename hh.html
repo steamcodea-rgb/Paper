@@ -1055,6 +1055,50 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 
 </style>
 
+<style id="maker-generation-card-css">
+/* Isolated styling for the first-generation progress card only. */
+#load.load{box-sizing:border-box;display:none;flex-direction:column;align-items:stretch;gap:12px;padding:16px!important;text-align:start!important;overflow:hidden;background:#202226!important;border:1px solid #3b3e44!important;border-radius:14px!important;color:#aeb2b9!important;box-shadow:none!important}
+#load.on{display:flex!important}
+#load .load-head{display:flex;align-items:center;gap:11px;width:100%;min-width:0;margin:0!important;padding:0;border:0;background:transparent;color:inherit;text-align:start;font:inherit;cursor:pointer}
+#load .load-copy{display:grid;gap:2px;min-width:0;flex:1}
+#load .load-copy b{color:#e0e2e5!important;font-size:.92rem!important;font-weight:550!important}
+#load .load-copy small,#load .load-time{color:#9297a0!important}
+#load .load-time{flex:none;font-variant-numeric:tabular-nums}
+#load .build-card-window{display:grid;gap:8px;width:100%;min-width:0}
+#load .build-card-list{display:grid;gap:7px;width:100%;min-width:0}
+#load .build-card-item{display:flex;align-items:center;gap:9px;min-width:0;box-sizing:border-box;padding:8px 10px;border:1px solid #383d45;border-radius:9px;background:#272a30;color:#aeb2b9;font-size:.84rem;line-height:1.55}
+#load .build-card-item.is-active{border-color:#555b65;background:#2d3036;color:#e0e2e5}
+#load .build-card-item.is-done{color:#9299a3}
+#load .build-step-mark{display:grid;place-items:center;flex:none;width:20px;height:20px;border:1px solid #626873;border-radius:50%;color:#d0d4da;font-size:.72rem}
+#load .build-step-mark svg{display:block;width:12px;height:12px}
+#load .build-card-details{min-width:0;color:#c7cbd2;font-size:.82rem;line-height:1.7}
+#load .build-steps-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;align-self:flex-start;min-height:36px;margin:0;padding:5px 10px;border:1px solid #41464f;border-radius:9px;background:#292c32;color:#d0d4da;font:500 .82rem/1.5 var(--sans);cursor:pointer;appearance:none;-webkit-appearance:none}
+#load .build-steps-toggle:focus-visible,#load .load-head:focus-visible,#load .build-plan-toggle:focus-visible,#load .build-thinking-toggle:focus-visible{outline:2px solid #aeb4bf;outline-offset:2px}
+#load .build-steps-chevron,#load .build-plan-chevron{display:block;flex:none;width:16px;height:16px;transition:transform .18s ease}
+#load.steps-open .build-steps-chevron{transform:rotate(90deg)}
+#load:not(.steps-open) .build-card-window{display:none}
+#load .build-thinking{width:100%!important;min-width:0;box-sizing:border-box!important;flex:none;margin:0!important;padding:10px 11px!important;border:1px solid #41464f!important;border-radius:10px!important;background:#272a30!important;color:#d8dce3!important;box-shadow:none!important}
+#load .build-thinking-head{display:flex;align-items:center;font-size:.86rem!important}
+#load .build-thinking-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;gap:9px}
+#load .build-thinking-title{display:flex;align-items:center;gap:8px;min-width:0}
+#load .build-thinking-head img{width:22px!important;height:22px!important;object-fit:contain;flex:none}
+#load .build-thinking-chevron{width:16px!important;height:16px!important;flex:none}
+#load .build-thinking-text{display:none!important;box-sizing:border-box;width:100%;height:auto!important;max-height:180px!important;overflow:auto;margin:9px 0 0!important;padding:9px 10px!important;border:1px solid #3b414b!important;border-radius:8px!important;background:#1d2026!important;color:#c7cdd6!important;font-size:.82rem!important;line-height:1.75!important}
+#load .build-thinking.is-expanded .build-thinking-text{display:block!important}
+#load .build-thinking-text p{margin:0 0 7px!important}
+#load .build-thinking-text p:last-child{margin-bottom:0!important}
+#load .build-plan{display:block;width:100%;min-width:0;box-sizing:border-box;border:1px solid #41464f;border-radius:10px;background:#272a30;overflow:hidden}
+#load .build-plan[hidden],#load .build-thinking[hidden],#load .build-steps-toggle[hidden]{display:none!important}
+#load .build-plan-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:8px 11px;border:0;background:transparent;color:#d8dce3;text-align:start;font:500 .86rem/1.5 var(--sans);cursor:pointer}
+#load .build-plan-window{display:none;box-sizing:border-box;width:100%;max-height:220px;overflow:auto;padding:0 11px 10px}
+#load .build-plan.is-expanded .build-plan-window{display:block}
+#load .build-plan.is-expanded .build-plan-chevron{transform:rotate(90deg)}
+#load .build-plan .brief{margin:0!important;padding-top:8px;border-top:1px solid #41464f;color:#c7cbd2;font-size:.82rem;line-height:1.7}
+#load .build-plan .br{gap:4px 8px}
+#load .build-plan .br b{color:#d7dbe1}
+@media(max-width:600px){#load.load{gap:10px;padding:13px!important}#load .build-card-item{padding:7px 9px;font-size:.8rem}#load .build-thinking-text{max-height:150px!important}#load .build-plan-window{max-height:190px}}
+@media(prefers-reduced-motion:reduce){#load .build-steps-chevron,#load .build-plan-chevron{transition:none}}
+</style>
 <style id="unified-preview-skeleton">
 /* A single full-viewport skeleton shared by Maker and Studio. */
 #frame,.studio .sframe{position:relative!important;isolation:isolate}
