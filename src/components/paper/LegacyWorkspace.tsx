@@ -1,22 +1,58 @@
-import type { CSSProperties } from "react";
+"use client";
 
-const frameStyle: CSSProperties = {
-  display: "block",
-  width: "100%",
-  height: "100%",
-  border: 0,
-  background: "#0c1736",
-};
+import { useEffect } from "react";
+import legacyMarkup from "./legacy-markup";
+
+declare global {
+  interface Window {
+    __paperLegacyBootPromise?: Promise<void>;
+  }
+}
+
+function loadScript(src: string, id: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const existing = document.getElementById(id) as HTMLScriptElement | null;
+    if (existing?.dataset.loaded === "true") {
+      resolve();
+      return;
+    }
+    if (existing) {
+      existing.addEventListener("load", () => resolve(), { once: true });
+      existing.addEventListener("error", () => reject(new Error("Paper script failed to load.")), { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.id = id;
+    script.src = src;
+    script.async = false;
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      resolve();
+    };
+    script.onerror = () => reject(new Error("Paper script failed to load."));
+    document.body.appendChild(script);
+  });
+}
 
 export default function LegacyWorkspace() {
+  useEffect(() => {
+    if (!window.__paperLegacyBootPromise) {
+      window.__paperLegacyBootPromise = (async () => {
+        await loadScript("/modules/ai-client.js", "paper-ai-client");
+        await loadScript("/legacy.js", "paper-legacy-app");
+      })();
+      window.__paperLegacyBootPromise.catch(() => {
+        window.__paperLegacyBootPromise = undefined;
+      });
+    }
+  }, []);
+
   return (
-    <iframe
-      className="legacy-workspace"
-      src="/legacy.html"
-      title="Paper workspace"
-      allow="clipboard-read; clipboard-write"
-      referrerPolicy="same-origin"
-      style={frameStyle}
+    <div
+      id="paper-app-root"
+      className="paper-legacy-root"
+      dangerouslySetInnerHTML={{ __html: legacyMarkup }}
     />
   );
 }
