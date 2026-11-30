@@ -55,6 +55,7 @@ export async function POST(req: NextRequest) {
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let responseStreaming = false;
   req.signal.addEventListener("abort", () => controller.abort(), { once: true });
   try {
     if (model === "minimax" || model === "stepfun") {
@@ -71,7 +72,27 @@ export async function POST(req: NextRequest) {
         }), signal: controller.signal,
       });
       if (!upstream.ok || !upstream.body) return json(502, { success: false, error: "The selected model could not complete the request." });
-      return new Response(upstream.body, { status: 200, headers: {
+      responseStreaming = true;
+      const reader = upstream.body.getReader();
+      const stream = new ReadableStream<Uint8Array>({
+        async pull(target) {
+          try {
+            const part = await reader.read();
+            if (part.done) { target.close(); clearTimeout(timeout); reader.releaseLock(); return; }
+            target.enqueue(part.value);
+          } catch {
+            target.error(new Error("Stream interrupted."));
+            clearTimeout(timeout);
+            try { reader.releaseLock(); } catch {}
+          }
+        },
+        async cancel() {
+          controller.abort();
+          clearTimeout(timeout);
+          try { await reader.cancel(); } catch {}
+        },
+      });
+      return new Response(stream, { status: 200, headers: {
         "Content-Type": "text/event-stream; charset=utf-8", "Cache-Control": "no-store, no-transform",
         Connection: "keep-alive", "X-Accel-Buffering": "no", "X-Content-Type-Options": "nosniff",
       }});
@@ -86,5 +107,5 @@ export async function POST(req: NextRequest) {
     return json(200, data);
   } catch {
     return json(502, { success: false, error: "The AI request failed. Please retry." });
-  } finally { clearTimeout(timeout); }
+  } finally { if (!responseStreaming) clearTimeout(timeout); }
 }
