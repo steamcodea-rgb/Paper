@@ -317,6 +317,7 @@ async function simulateSSE(text,onChunk){
   }finally{reader.releaseLock()}
 }
 async function revealReply(content,text,scroller){
+  if(window.PaperChatRenderer)return window.PaperChatRenderer.revealReply(content,text,scroller,md,chatFollow);
   let revealed='';
   await simulateSSE(text,chunk=>{
     revealed+=chunk;
