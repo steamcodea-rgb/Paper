@@ -527,7 +527,7 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .preview-skeleton{pointer-events:auto!important}
 .preview-skeleton-thinking-slot{width:100%;flex:none;min-height:0;z-index:1}
 @media(prefers-reduced-motion:reduce){.build-thinking-chevron{transition:none}}
-.studio-thinking-live-reasoning{display:block;width:100%;min-width:0;height:1.85em;max-height:1.85em;margin:0;color:var(--mute);font-size:.82rem;line-height:1.8;white-space:normal;overflow:hidden;overflow-wrap:anywhere;direction:rtl;text-align:start;transition:max-height .22s ease,height .22s ease}.studio-thinking-wrap.is-expanded .studio-thinking-live-reasoning{height:auto;max-height:55vh;overflow:auto;overscroll-behavior:contain}
+.studio-thinking-live-reasoning{display:block;width:100%;min-width:0;height:1.85em;max-height:1.85em;margin:0;color:var(--mute);font-size:.82rem;line-height:1.8;white-space:normal;overflow:hidden;overflow-wrap:anywhere;direction:rtl;text-align:start;transition:max-height .22s ease,height .22s ease}.studio-thinking-wrap.is-expanded .studio-thinking-live-reasoning{height:auto;max-height:55vh;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .studio-thinking-live-reasoning:empty{display:block;min-height:0}.studio-thinking-label span.is-thinking{background:linear-gradient(100deg,#777f8e 20%,#e1e5eb 45%,#777f8e 70%);background-size:220% 100%;color:transparent;background-clip:text;-webkit-background-clip:text;animation:thinking-shimmer 1.45s linear infinite}@keyframes thinking-shimmer{to{background-position:-220% 0}}
 .studio-thinking-live-reasoning p{margin:0 0 9px}
 .studio-thinking-live-reasoning h1,.studio-thinking-live-reasoning h2,.studio-thinking-live-reasoning h3,.studio-thinking-live-reasoning h4{margin:12px 0 6px;color:var(--tx);line-height:1.5}
@@ -1162,9 +1162,11 @@ body.chat-mode .sform.conversation-composer::before{display:block}
 </style>
 
 <style>
-/* Thinking auto-follows new content; user touch scrolling is disabled. */
+/* Collapsed thinking follows new content without manual scrolling; expanded thinking is user-scrollable. */
 .build-thinking-text{overflow:hidden!important;overflow-y:hidden!important;overflow-x:hidden!important;touch-action:none!important;overscroll-behavior:none!important;-webkit-overflow-scrolling:auto!important;scrollbar-width:none!important}
 .build-thinking-text::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+.build-thinking.is-expanded .build-thinking-text{overflow-x:hidden!important;overflow-y:auto!important;touch-action:pan-y!important;overscroll-behavior:contain!important;-webkit-overflow-scrolling:touch!important;scrollbar-width:thin!important}
+.build-thinking.is-expanded .build-thinking-text::-webkit-scrollbar{display:block!important;width:5px!important}
 </style>
 </head>
 <body>
@@ -1584,7 +1586,7 @@ async function build(text){
   const buildDelta=event=>{
     if(event.type==='reasoning'&&['stepfun','minimax'].includes(activeModel)){
       thinkingPanel.hidden=false;
-      thinkingText.innerHTML=md(event.total||'');thinkingText.scrollTop=thinkingText.scrollHeight;
+      thinkingText.innerHTML=md(event.total||'');if(!thinkingPanel.classList.contains('is-expanded'))thinkingText.scrollTop=thinkingText.scrollHeight;
       $('#buildThinkingLabel').textContent=modelLabel+' · يفكر';
 
     }else if(event.type==='content'){
@@ -1748,7 +1750,7 @@ function updateStudioStreamProgress(event){if(!event||studioProgressDone)return;
 function updateStudioReasoning(total){
  studioReasoningText=String(total||'');
  const markup=studioReasoningText?md(studioReasoningText):'';
- if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;studioActiveThinkingReasoning.scrollTop=studioActiveThinkingReasoning.scrollHeight;}
+ if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;if(!studioThinkingExpanded)studioActiveThinkingReasoning.scrollTop=studioActiveThinkingReasoning.scrollHeight;}
 }
 function finishStudioProgress(){studioProgressDone=true}
 function getThinkingStatus(result){
