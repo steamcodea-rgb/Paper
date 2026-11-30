@@ -3,9 +3,10 @@ export interface ChatMarkdownOptions {
 }
 
 function escapeHtml(value: string): string {
-  return value.replace(/[&<>"]/g, (character) => ({
+  const entities: Record<string, string> = {
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;",
-  })[character] || character);
+  };
+  return value.replace(/[&<>"]/g, (character) => entities[character] || character);
 }
 
 function renderInline(source: string): string {
