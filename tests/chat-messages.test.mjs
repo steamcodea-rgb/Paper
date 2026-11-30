@@ -90,3 +90,44 @@ test("retry safely ignores missing entries and entries without retry text", asyn
   assert.equal(prepareRetry(history, { r: "a", t: "detached", retryText: "x" }), null);
   assert.deepEqual(history, [reply]);
 });
+
+
+test("stores feedback on the message and in the bounded local history", async () => {
+  const { saveFeedback } = await import("../src/client/chat-feedback.ts");
+  const values = new Map();
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+  };
+  const entry = { r: "a", t: "Useful answer" };
+  const feedback = saveFeedback(storage, entry, "like", "chat", "Clear explanation", "2026-11-30T12:00:00.000Z");
+  assert.deepEqual(entry.feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z" });
+  assert.deepEqual(feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z" });
+  assert.deepEqual(JSON.parse(values.get("pb_feedback")), [{
+    type: "like", note: "Clear explanation", message: "Useful answer",
+    at: "2026-11-30T12:00:00.000Z", source: "chat",
+  }]);
+});
+
+test("keeps only the latest 100 feedback records", async () => {
+  const { saveFeedback } = await import("../src/client/chat-feedback.ts");
+  let stored = JSON.stringify(Array.from({ length: 100 }, (_, i) => ({ id: i })));
+  const storage = { getItem: () => stored, setItem: (_key, value) => { stored = value; } };
+  saveFeedback(storage, { t: "Newest" }, "dislike", "studio", "Issue", "2026-11-30T12:00:00.000Z");
+  const result = JSON.parse(stored);
+  assert.equal(result.length, 100);
+  assert.deepEqual(result[0], { id: 1 });
+  assert.equal(result[99].message, "Newest");
+});
+
+test("recovers from malformed feedback history and unavailable storage", async () => {
+  const { saveFeedback } = await import("../src/client/chat-feedback.ts");
+  let stored = "{broken";
+  const storage = { getItem: () => stored, setItem: (_key, value) => { stored = value; } };
+  const entry = { t: "Answer" };
+  assert.doesNotThrow(() => saveFeedback(storage, entry, "dislike", "studio", "", "2026-11-30T12:00:00.000Z"));
+  assert.equal(JSON.parse(stored).length, 1);
+  const blocked = { getItem: () => { throw new Error("blocked"); }, setItem: () => { throw new Error("blocked"); } };
+  assert.doesNotThrow(() => saveFeedback(blocked, entry, "like", "chat", "ok", "2026-11-30T12:00:00.000Z"));
+  assert.equal(entry.feedback.type, "like");
+});
