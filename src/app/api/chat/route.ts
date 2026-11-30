@@ -8,9 +8,12 @@ const MAX_BODY_BYTES = 32 * 1024;
 const MAX_PROMPT_LENGTH = 30_000;
 const SESSION_ID_LIMIT = 200;
 const REQUEST_TIMEOUT_MS = 55_000;
-const NVIDIA_ENDPOINT = "https://integrate.api.nvidia.com/v1/chat/completions";
-const NOX_ENDPOINT = "https://nox.bmg-inc.web.id/api/v1/ai/chatgpt";
-const MODEL_IDS = { minimax: "minimaxai/minimax-m3.1-flash", stepfun: "stepfun-ai/step-5-preview" } as const;
+const PRIMARY_ENDPOINT = process.env.PAPER_PRIMARY_API_URL;
+const SECONDARY_ENDPOINT = process.env.PAPER_SECONDARY_API_URL;
+const MODEL_IDS = {
+  minimax: process.env.PAPER_MODEL_ID_MINIMAX,
+  stepfun: process.env.PAPER_MODEL_ID_STEPFUN,
+} as const;
 type Model = "gpt-6" | "minimax" | "stepfun";
 
 function json(status: number, body: Record<string, unknown>, extra?: HeadersInit) {
@@ -50,10 +53,10 @@ export async function POST(req: NextRequest) {
   const sessionId = typeof input.sessionId === "string" ? input.sessionId.slice(0, SESSION_ID_LIMIT) : "";
   if (!prompt.trim() || prompt.length > MAX_PROMPT_LENGTH) return json(400, { success: false, error: "Invalid prompt." });
 
-  const nvidiaKey = process.env.NVIDIA_API_KEY?.trim();
-  const noxKey = process.env.NOX_API_KEY?.trim();
-  if ((model === "minimax" || model === "stepfun") && !nvidiaKey) return json(503, { success: false, error: "Selected model is temporarily unavailable." });
-  if (model === "gpt-6" && !noxKey) return json(503, { success: false, error: "Selected model is temporarily unavailable." });
+  const primaryKey = process.env.PAPER_PRIMARY_API_KEY?.trim();
+  const secondaryKey = process.env.PAPER_SECONDARY_API_KEY?.trim();
+  if ((model === "minimax" || model === "stepfun") && (!primaryKey || !PRIMARY_ENDPOINT || !MODEL_IDS[model])) return json(503, { success: false, error: "Selected model is temporarily unavailable." });
+  if (model === "gpt-6" && (!secondaryKey || !SECONDARY_ENDPOINT)) return json(503, { success: false, error: "Selected model is temporarily unavailable." });
 
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -62,11 +65,11 @@ export async function POST(req: NextRequest) {
   try {
     if (model === "minimax" || model === "stepfun") {
       const isStepfun = model === "stepfun";
-      const upstream = await fetch(NVIDIA_ENDPOINT, {
+      const upstream = await fetch(PRIMARY_ENDPOINT!, {
         method: "POST",
-        headers: { Authorization: `Bearer ${nvidiaKey}`, "Content-Type": "application/json", Accept: "text/event-stream" },
+        headers: { Authorization: `Bearer ${primaryKey}`, "Content-Type": "application/json", Accept: "text/event-stream" },
         body: JSON.stringify({
-          model: MODEL_IDS[model], messages: [{ role: "user", content: prompt }],
+          model: MODEL_IDS[model]!, messages: [{ role: "user", content: prompt }],
           temperature: isStepfun ? 1 : 0.7, top_p: isStepfun ? 0.95 : 0.9,
           max_tokens: isStepfun ? 32768 : 16384,
           ...(isStepfun ? { chat_template_kwargs: { enable_thinking: true, preserve_thinking: true } } : { reasoning_effort: "high" }),
@@ -100,8 +103,8 @@ export async function POST(req: NextRequest) {
       }});
     }
 
-    const upstream = await fetch(NOX_ENDPOINT, {
-      method: "POST", headers: { Authorization: `Bearer ${noxKey}`, "Content-Type": "application/json", Accept: "application/json" },
+    const upstream = await fetch(SECONDARY_ENDPOINT!, {
+      method: "POST", headers: { Authorization: `Bearer ${secondaryKey}`, "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({ message: prompt, model: "default", ...(sessionId ? { sessionId } : {}) }), signal: controller.signal,
     });
     const data = await upstream.json().catch(() => null) as Record<string, unknown> | null;
