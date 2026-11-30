@@ -939,12 +939,11 @@ async function csend(text){
  const turn=await executeChatTurn(CHAT_SYS+'\n\n### USER MESSAGE ###\n'+text+'\n### END USER MESSAGE ###',chatModel,chatAbortController.signal,'chat',event=>{
   if(event.type==='reasoning')updateStudioStreamProgress(event);
  });
- const {result:r,partialAnswer:liveContent,durationMs:duration,status,reasoning,answerStarted}=turn;
- const stopped=status==='stopped';
- const partial=liveContent.trim();
- studioAnswerStarted=answerStarted;
- const entry={r:'a',t:r.ok?(r.text.trim()||'...'):(partial?partial+'\n\n'+(stopped?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg),e:r.ok||!!partial?0:1,retryText:r.ok?null:text,thinkingDurationMs:duration,thinkingReasoning:reasoning||studioReasoningText,thinkingModel:chatModel,thinkingExpanded:studioThinkingExpanded,answerStarted};
- finishStudioProgress(status);entry.thinkingStatus=status;gchat.push(entry);
+ const entry=window.PaperChatMessages
+  ?window.PaperChatMessages.createConversationReply(turn,text,chatModel,studioThinkingExpanded,studioReasoningText)
+  :(()=>{const {result:r,partialAnswer:liveContent,durationMs:duration,status,reasoning,answerStarted}=turn;const partial=liveContent.trim();studioAnswerStarted=answerStarted;return {r:'a',t:r.ok?(r.text.trim()||'...'):(partial?partial+'\\n\\n'+(status==='stopped'?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg),e:r.ok||!!partial?0:1,retryText:r.ok?null:text,thinkingDurationMs:duration,thinkingReasoning:reasoning||studioReasoningText,thinkingModel:chatModel,thinkingExpanded:studioThinkingExpanded,answerStarted,thinkingStatus:status}})();
+ studioAnswerStarted=entry.answerStarted;
+ finishStudioProgress(entry.thinkingStatus);gchat.push(entry);
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(status==='stopped'?false:true);setStopButton($('#cgo'),false);
 }
 
