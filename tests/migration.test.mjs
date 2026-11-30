@@ -202,5 +202,5 @@ test("the development workshop is an independent React view", () => {
   assert.match(studio, /className="studio" id="studio"/);
   assert.match(studio, /dangerouslySetInnerHTML/);
   assert.ok(studio.includes('id=\\"spv\\"'));
-  assert.match(workspace, /<StudioView \\/>/);
+  assert.ok(workspace.includes("<StudioView />"));
 });
