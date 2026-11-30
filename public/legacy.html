@@ -1394,7 +1394,7 @@ function normalizeReasoning(source){
  if(typeof details==='string')return details;
  return '';
 }
-async function readmodel providerStream(response,onStage,onDelta){
+async function readModelStream(response,onStage,onDelta){
  let answer='',reasoning='',firstEvent=false,reasoningStarted=false,answerStarted=false;
  const emit=(type,piece)=>{
   if(typeof piece!=='string'||!piece)return;
@@ -1474,7 +1474,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
    }
    let answer='',reasoning='';
    if(type.includes('text/event-stream')){
-    const streamed=await readmodel providerStream(response,onStage,onDelta);
+    const streamed=await readModelStream(response,onStage,onDelta);
     answer=streamed.text;reasoning=streamed.reasoning;
    }else{
     const data=await response.json().catch(()=>({}));
