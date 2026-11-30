@@ -148,16 +148,18 @@ test("React document provides all embedded model artwork metadata", () => {
 
 test("all legacy application ID selectors still exist across extracted React views", () => {
   const source = read("src/components/paper/legacy-markup.ts");
-  const match = source.match(/const legacyMarkup = ([\s\S]*);\nexport default legacyMarkup;/);
-  assert.ok(match, "overlay markup export is readable");
-  const markup = JSON.parse(match[1]);
-  const componentFiles = [
-    "WorkspaceHeader.tsx",
-    "BuilderView.tsx",
-    "ChatView.tsx",
-    "LibraryView.tsx",
-  ].map((file) => read("src/components/paper/" + file));
-  const combined = [markup, ...componentFiles].join("\n");
+  const overlayMatch = source.match(/const legacyMarkup = ([\s\S]*);\nexport default legacyMarkup;/);
+  assert.ok(overlayMatch, "overlay markup export is readable");
+  const overlayMarkup = JSON.parse(overlayMatch[1]);
+  const header = read("src/components/paper/WorkspaceHeader.tsx");
+  const viewSources = ["BuilderView.tsx", "ChatView.tsx", "LibraryView.tsx"]
+    .map((file) => read("src/components/paper/" + file));
+  const viewMarkup = viewSources.map((view) => {
+    const match = view.match(/const markup = ([\s\S]*);\nexport default function/);
+    assert.ok(match, "view markup export is readable");
+    return JSON.parse(match[1]);
+  });
+  const combined = [overlayMarkup, header, ...viewMarkup].join("\n");
   const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
   const app = read("public/legacy.js");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
