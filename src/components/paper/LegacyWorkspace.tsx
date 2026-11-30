@@ -2,6 +2,7 @@
 
 import { useEffect } from "react";
 import { paperAIClient } from "@/client/ai-client";
+import { paperPageParser } from "@/client/page-parser";
 import DialogLayer from "./DialogLayer";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
@@ -13,6 +14,7 @@ declare global {
   interface Window {
     __paperLegacyBootPromise?: Promise<void>;
     PaperAIClient?: typeof paperAIClient;
+    PaperPageParser?: typeof paperPageParser;
   }
 }
 
@@ -47,6 +49,7 @@ export default function LegacyWorkspace() {
     if (!window.__paperLegacyBootPromise) {
       window.__paperLegacyBootPromise = (async () => {
         window.PaperAIClient = paperAIClient;
+        window.PaperPageParser = paperPageParser;
         await loadScript("/legacy.js", "paper-legacy-app");
       })();
       window.__paperLegacyBootPromise.catch(() => {
