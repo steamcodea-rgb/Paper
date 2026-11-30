@@ -49,7 +49,7 @@ test("open-use gateway has no per-user or per-IP usage quota", () => {
   const route = read("src/app/api/chat/route.ts");
   assert.doesNotMatch(route, /checkRateLimit|MAX_REQUESTS|PAPER_API_ENABLED/);
   assert.match(route, /MAX_BODY_BYTES/);
-  assert.match(route, /MAX_PROMPT_LENGTH/);
+  assert.match(read("src/server/ai/validation.ts"), /MAX_PROMPT_LENGTH/);
   assert.match(route, /sameOriginBrowserRequest/);
   assert.match(route, /sanitizeStreamEvent/);
   assert.doesNotMatch(route, /new Response\(upstream\.body/);
