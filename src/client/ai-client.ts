@@ -219,7 +219,9 @@ async function callApi(options: CallApiOptions): Promise<ApiResponse> {
       }
       throw new Error("أعاد مزود الذكاء الاصطناعي استجابة فارغة.");
     } catch (caught: unknown) {
-      const error = caught instanceof Error ? caught as ApiError : new Error(String(caught));
+      let error: ApiError;
+      if (caught instanceof Error) error = caught as ApiError;
+      else error = new Error(String(caught)) as ApiError;
       const status = error.status || 0;
       const detail = error.message || "";
       if (signal?.aborted || error.name === "AbortError") {
