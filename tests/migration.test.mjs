@@ -146,20 +146,26 @@ test("React document provides all embedded model artwork metadata", () => {
   assert.match(layout, /ModelAssets/);
 });
 
-test("all legacy application ID selectors still exist across React and retained markup", () => {
+test("all legacy application ID selectors still exist across extracted React views", () => {
   const source = read("src/components/paper/legacy-markup.ts");
   const match = source.match(/const legacyMarkup = ([\s\S]*);\nexport default legacyMarkup;/);
-  assert.ok(match, "legacy markup export is readable");
+  assert.ok(match, "overlay markup export is readable");
   const markup = JSON.parse(match[1]);
-  const header = read("src/components/paper/WorkspaceHeader.tsx");
-  const combined = markup + "\n" + header;
+  const componentFiles = [
+    "WorkspaceHeader.tsx",
+    "BuilderView.tsx",
+    "ChatView.tsx",
+    "LibraryView.tsx",
+  ].map((file) => read("src/components/paper/" + file));
+  const combined = [markup, ...componentFiles].join("\n");
   const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
   const app = read("public/legacy.js");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
   const missing = [...new Set(selectors.filter((id) => !ids.has(id)))];
   assert.deepEqual(missing, []);
-  assert.ok(ids.has("nav") && ids.has("kBtn") && ids.has("worksBtn"));
-  assert.ok(ids.has("pv") && ids.has("spv") && ids.has("studio"));
+  for (const id of ["nav", "kBtn", "worksBtn", "v-build", "v-chat", "v-lib", "pv", "spv", "studio"]) {
+    assert.ok(ids.has(id), "missing DOM anchor: " + id);
+  }
 });
 
 test("the header and navigation are rendered as React JSX components", () => {
@@ -169,4 +175,19 @@ test("the header and navigation are rendered as React JSX components", () => {
   assert.match(header, /<nav className="nav" id="nav"/);
   assert.match(workspace, /<WorkspaceHeader \/>/);
   assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /<header>|<nav class=/);
+});
+
+test("builder, chat, and library are separated React view components", () => {
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  for (const [file, component] of [
+    ["BuilderView.tsx", /id="v-build"/],
+    ["ChatView.tsx", /id="v-chat"/],
+    ["LibraryView.tsx", /id="v-lib"/],
+  ]) {
+    const source = read("src/components/paper/" + file);
+    assert.match(source, component);
+    assert.match(source, /dangerouslySetInnerHTML/);
+    assert.match(workspace, new RegExp(file.replace(".tsx", "")));
+  }
+  assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /id="v-build"|id="v-chat"|id="v-lib"/);
 });
