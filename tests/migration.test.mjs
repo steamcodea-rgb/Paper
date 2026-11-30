@@ -12,7 +12,7 @@ test("Next.js page mounts the workspace directly in the React document", () => {
   const page = read("src/app/page.tsx");
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(page, /LegacyWorkspace/);
-  assert.match(component, /dangerouslySetInnerHTML/);
+  assert.match(read("src/components/paper/DialogLayer.tsx"), /dangerouslySetInnerHTML/);
   assert.match(component, /paperAIClient/);
   assert.match(component, /window\.PaperAIClient = paperAIClient/);
   assert.match(component, /loadScript\("\/legacy\.js"/);
