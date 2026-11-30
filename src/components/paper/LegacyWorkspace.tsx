@@ -6,6 +6,7 @@ import { paperPageParser } from "@/client/page-parser";
 import { paperThinking } from "@/client/thinking";
 import { paperPreview } from "@/client/preview";
 import { paperChatMarkdown } from "@/client/chat-markdown";
+import { paperChatTurn } from "@/client/chat-turn";
 import DialogLayer from "./DialogLayer";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
@@ -21,6 +22,7 @@ declare global {
     PaperThinking?: typeof paperThinking;
     PaperPreview?: typeof paperPreview;
     PaperChatMarkdown?: typeof paperChatMarkdown;
+    PaperChatTurn?: typeof paperChatTurn;
   }
 }
 
@@ -59,6 +61,7 @@ export default function LegacyWorkspace() {
         window.PaperThinking = paperThinking;
         window.PaperPreview = paperPreview;
         window.PaperChatMarkdown = paperChatMarkdown;
+        window.PaperChatTurn = paperChatTurn;
         await loadScript("/legacy.js", "paper-legacy-app");
       })();
       window.__paperLegacyBootPromise.catch(() => {
