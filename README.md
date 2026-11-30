@@ -32,7 +32,7 @@ npm start
 
 ## Server environment
 
-Configure these values in the hosting provider's server environment only. Keep `PAPER_API_ENABLED=false` until authentication and shared account quotas have been implemented and verified.
+Configure these values in the hosting provider's server environment only. Paper currently allows open usage without account quotas. The gateway applies request validation and payload-size safeguards; these are technical abuse protections, not user usage plans.
 
 | Variable | Purpose |
 | --- | --- |
@@ -42,7 +42,7 @@ Configure these values in the hosting provider's server environment only. Keep `
 
 Never use `NEXT_PUBLIC_` for these values. The browser calls only the same-origin `/api/chat` endpoint. Upstream URLs, credentials, and model identifiers are read from server environment variables; they are not embedded in the browser assets.
 
-## Security status — migration stage 1
+## Security status — open-use gateway
 
 Implemented in this stage:
 
@@ -52,16 +52,15 @@ Implemented in this stage:
 - Same-origin browser request check when an Origin header is present.
 - Generic upstream errors that do not forward provider error bodies.
 - No-store response headers.
-- Request throttling as an initial guard.
 - Server-side provider credentials and routing.
 
 Important limitations that must be resolved before treating the service as production-hardened:
 
-1. Authentication and per-account authorization are not yet integrated. Do not expose paid or costly model access publicly until this is implemented.
-2. The current in-memory rate limiter is per server instance and is not a global quota. Replace it with an atomic shared store and account-level limits.
-3. Project ownership, session ownership, abuse monitoring, concurrency quotas, and durable usage accounting are still pending.
-4. The current compatibility UI still runs in the browser. Its features are being extracted into server/client modules incrementally.
-5. A browser Origin check is not authentication and does not stop scripts or bots that can forge HTTP headers.
+1. No login requirement or user usage quotas are implemented by design. The service is open-use.
+2. Same-origin validation and payload-size validation are abuse barriers, not authentication. A determined automated client can forge browser headers.
+3. Shared infrastructure-level abuse protection (for example, a challenge/WAF rule) may still be needed if the public endpoint is attacked. It must not become a normal-user usage quota.
+4. Project ownership, cloud persistence, and session ownership remain pending.
+5. The legacy editor is still mounted in a compatibility iframe. The AI transport has been extracted into its own browser module; visual feature extraction into React components is ongoing.
 
 ## Supabase
 
