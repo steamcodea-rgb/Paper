@@ -146,15 +146,27 @@ test("React document provides all embedded model artwork metadata", () => {
   assert.match(layout, /ModelAssets/);
 });
 
-test("all legacy application ID selectors still exist in the React-mounted markup", () => {
+test("all legacy application ID selectors still exist across React and retained markup", () => {
   const source = read("src/components/paper/legacy-markup.ts");
   const match = source.match(/const legacyMarkup = ([\s\S]*);\nexport default legacyMarkup;/);
   assert.ok(match, "legacy markup export is readable");
   const markup = JSON.parse(match[1]);
-  const ids = new Set([...markup.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
+  const header = read("src/components/paper/WorkspaceHeader.tsx");
+  const combined = markup + "\n" + header;
+  const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
   const app = read("public/legacy.js");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
   const missing = [...new Set(selectors.filter((id) => !ids.has(id)))];
   assert.deepEqual(missing, []);
+  assert.ok(ids.has("nav") && ids.has("kBtn") && ids.has("worksBtn"));
   assert.ok(ids.has("pv") && ids.has("spv") && ids.has("studio"));
+});
+
+test("the header and navigation are rendered as React JSX components", () => {
+  const header = read("src/components/paper/WorkspaceHeader.tsx");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  assert.match(header, /<header>/);
+  assert.match(header, /<nav className="nav" id="nav"/);
+  assert.match(workspace, /<WorkspaceHeader \/>/);
+  assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /<header>|<nav class=/);
 });
