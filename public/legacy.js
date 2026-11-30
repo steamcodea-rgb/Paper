@@ -444,7 +444,11 @@ async function sendChat(text){
   if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
   const turn=await executeChatTurn(prompt,selectedBuildModel,studioAbortController.signal,'studio',updateStudioStreamProgress);
   const {result:r,partialAnswer,durationMs:duration,status,reasoning}=turn;
-  if(!r.ok) chatLog.push({r:'a',t:partialAnswer.trim()?partialAnswer+'\n\n'+(status==='stopped'?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg,e:partialAnswer.trim()?0:1,retryText:text,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:status,thinkingReasoning:reasoning||studioReasoningText});
+  if(!r.ok){
+    const failureEntry=window.PaperChatMessages?.createConversationReply(turn,text,selectedBuildModel,studioThinkingExpanded,studioReasoningText);
+    if(failureEntry)chatLog.push(failureEntry);
+    else chatLog.push({r:'a',t:partialAnswer.trim()?partialAnswer+'\n\n'+(status==='stopped'?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg,e:partialAnswer.trim()?0:1,retryText:text,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:status,thinkingReasoning:reasoning||studioReasoningText});
+  }
   else{const pr=parseReply(r.text);if(pr.html){html=polish(pr.html);show(html);advanceStudioApiStage('applied');chatLog.push({r:'a',t:pr.say||'عدّلت الصفحة كما طلبت.',ok:1,previewReady:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else if(/```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i.test(r.text)){chatLog.push({r:'a',t:'لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.',e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}else chatLog.push({r:'a',t:pr.say||'...',thinkingDurationMs:duration,thinkingModel:selectedBuildModel});}
   if(!r.ok)studio.classList.remove('preview-loading');
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
