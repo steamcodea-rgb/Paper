@@ -117,3 +117,13 @@ test("AI client reads sanitized SSE reasoning and content events", async () => {
   assert.equal(result.reasoning, "thinking");
   assert.deepEqual(events.map((event) => event.type), ["reasoning", "content"]);
 });
+
+test("model artwork resolves from embedded assets instead of broken root-relative URLs", () => {
+  const html = read("public/legacy.html");
+  const app = read("public/legacy.js");
+  assert.match(html, /name="paper-model-image-gpt6" content="data:image\/png;base64,/);
+  assert.match(html, /name="paper-model-image-minimax" content="data:image\/webp;base64,/);
+  assert.match(html, /name="paper-model-image-stepfun" content="data:image\/webp;base64,/);
+  assert.match(app, /MODEL_IMAGE_URLS/);
+  assert.doesNotMatch(html + app, /\.\/images(?:%20| )\(1\)\.png|\.\/minimax-color\.webp|\.\/stepfun-color\.webp/);
+});
