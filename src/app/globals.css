@@ -1,0 +1,4 @@
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0c1736}
+.workspace-shell{width:100%;height:100dvh;min-height:100dvh;overflow:hidden}
+.legacy-workspace{display:block;width:100%;height:100%;border:0;background:#0c1736}
