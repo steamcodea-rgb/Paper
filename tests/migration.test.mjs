@@ -8,11 +8,14 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("Next.js page mounts the reusable Paper workspace component", () => {
+test("Next.js page mounts the workspace directly in the React document", () => {
   const page = read("src/app/page.tsx");
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(page, /LegacyWorkspace/);
-  assert.match(component, /src="\/legacy\.html"/);
+  assert.match(component, /dangerouslySetInnerHTML/);
+  assert.match(component, /loadScript\("\/modules\/ai-client\.js"/);
+  assert.match(component, /loadScript\("\/legacy\.js"/);
+  assert.doesNotMatch(component, /<iframe/);
 });
 
 test("AI transport is loaded before the legacy application", () => {
@@ -135,5 +138,17 @@ test("React page provides embedded model artwork metadata", () => {
   for (const name of ["paper-model-image-gpt6", "paper-model-image-minimax", "paper-model-image-stepfun"]) {
     assert.ok(assets.includes(name));
   }
+  assert.match(layout, /ModelAssets/);
+});
+
+test("React document provides all embedded model artwork metadata", () => {
+  const assets = read("src/components/paper/ModelAssets.tsx");
+  const values = read("src/components/paper/model-assets.ts");
+  const layout = read("src/app/layout.tsx");
+  for (const name of ["paper-model-image-gpt6", "paper-model-image-minimax", "paper-model-image-stepfun"]) {
+    assert.ok(assets.includes(name));
+  }
+  assert.match(values, /data:image\/png;base64,/);
+  assert.match(values, /data:image\/webp;base64,/);
   assert.match(layout, /ModelAssets/);
 });
