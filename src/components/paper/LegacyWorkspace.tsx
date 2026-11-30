@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { paperAIClient } from "@/client/ai-client";
-import { overlaysBefore, overlaysAfter } from "./legacy-markup";
+import DialogLayer from "./DialogLayer";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
 import BuilderView from "./BuilderView";
@@ -62,9 +62,7 @@ export default function LegacyWorkspace() {
         <BuilderView />
         <ChatView />
         <LibraryView />
-        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: overlaysBefore }} />
-        <StudioView />
-        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: overlaysAfter }} />
+        <DialogLayer><StudioView /></DialogLayer>
       </div>
     </div>
   );
