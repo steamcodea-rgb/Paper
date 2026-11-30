@@ -29,6 +29,8 @@ function originAllowed(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
+  // Fail closed until real user authentication and account quotas are connected.
+  if (process.env.PAPER_API_ENABLED !== "true") return json(503, { success: false, error: "AI service is temporarily unavailable." });
   if (!originAllowed(req)) return json(403, { success: false, error: "Request rejected." });
   const limit = checkRateLimit(getClientKey(req));
   if (!limit.allowed) return json(429, { success: false, error: "Too many requests. Try again shortly." }, { "Retry-After": String(limit.retryAfter) });
