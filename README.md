@@ -32,16 +32,15 @@ npm start
 
 ## Server environment
 
-Configure these variables in the hosting provider's server environment only. Keep `PAPER_API_ENABLED=false` until authentication and shared account quotas have been implemented and verified:
+Configure these values in the hosting provider's server environment only. Keep `PAPER_API_ENABLED=false` until authentication and shared account quotas have been implemented and verified.
 
 | Variable | Purpose |
 | --- | --- |
-| `NVIDIA_API_KEY` | Server-side credential for the models routed through the private gateway |
-| `NOX_API_KEY` | Server-side credential for the GPT-6 route |
+| `PAPER_PRIMARY_API_URL` / `PAPER_PRIMARY_API_KEY` | Private primary model gateway configuration |
+| `PAPER_SECONDARY_API_URL` / `PAPER_SECONDARY_API_KEY` | Private secondary model gateway configuration |
+| `PAPER_MODEL_ID_MINIMAX` / `PAPER_MODEL_ID_STEPFUN` | Model identifiers resolved only by the server |
 
-Never prefix provider credentials with `NEXT_PUBLIC_`. Do not put credentials in HTML, browser JavaScript, client components, or responses.
-
-The browser calls only the same-origin `/api/chat` endpoint. Provider endpoints and credentials are held in the server route.
+Never use `NEXT_PUBLIC_` for these values. The browser calls only the same-origin `/api/chat` endpoint. Upstream URLs, credentials, and model identifiers are read from server environment variables; they are not embedded in the browser assets.
 
 ## Security status — migration stage 1
 
