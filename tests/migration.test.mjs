@@ -201,6 +201,6 @@ test("the development workshop is an independent React view", () => {
   const workspace = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(studio, /className="studio" id="studio"/);
   assert.match(studio, /dangerouslySetInnerHTML/);
-  assert.match(studio, /id=\\\\"spv\\\\"/);
+  assert.ok(studio.includes('id=\\"spv\\"'));
   assert.match(workspace, /<StudioView \\/>/);
 });
