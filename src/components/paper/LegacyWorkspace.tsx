@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { paperAIClient } from "@/client/ai-client";
 import { overlaysBefore, overlaysAfter } from "./legacy-markup";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
@@ -11,6 +12,7 @@ import LibraryView from "./LibraryView";
 declare global {
   interface Window {
     __paperLegacyBootPromise?: Promise<void>;
+    PaperAIClient?: typeof paperAIClient;
   }
 }
 
@@ -44,7 +46,7 @@ export default function LegacyWorkspace() {
   useEffect(() => {
     if (!window.__paperLegacyBootPromise) {
       window.__paperLegacyBootPromise = (async () => {
-        await loadScript("/modules/ai-client.js", "paper-ai-client");
+        window.PaperAIClient = paperAIClient;
         await loadScript("/legacy.js", "paper-legacy-app");
       })();
       window.__paperLegacyBootPromise.catch(() => {
