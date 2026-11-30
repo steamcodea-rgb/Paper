@@ -93,8 +93,8 @@ body.chat-mode{overflow:hidden;min-height:100dvh;background:var(--bg)}
 body.chat-mode>.wrap{display:block!important}
 body.chat-mode>.wrap>header,
 body.chat-mode>.wrap>#nav,
-body.chat-mode>.wrap>#v-build,
-body.chat-mode>.wrap>#v-lib{display:none!important}
+body.chat-mode>.wrap #v-build,
+body.chat-mode>.wrap #v-lib{display:none!important}
 body.chat-mode #v-chat{
   position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;
   width:100%;height:100dvh;max-width:none;margin:0;padding:
@@ -1706,3 +1706,4 @@ function renderComp(){
 /* --- extracted style block --- */
 
 '+BASE+'
+.legacy-content{display:contents}
