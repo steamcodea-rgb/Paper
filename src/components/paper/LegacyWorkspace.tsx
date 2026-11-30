@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import legacyMarkup from "./legacy-markup";
+import { overlaysBefore, overlaysAfter } from "./legacy-markup";
+import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
 import BuilderView from "./BuilderView";
 import ChatView from "./ChatView";
@@ -59,7 +60,9 @@ export default function LegacyWorkspace() {
         <BuilderView />
         <ChatView />
         <LibraryView />
-        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: legacyMarkup }} />
+        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: overlaysBefore }} />
+        <StudioView />
+        <div className="legacy-content" dangerouslySetInnerHTML={{ __html: overlaysAfter }} />
       </div>
     </div>
   );
