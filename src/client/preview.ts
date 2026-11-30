@@ -28,4 +28,49 @@ export function extractPreviewCode(source: string, part: PreviewCodePart = "html
     : "لا يوجد JavaScript مضمّن في الصفحة.";
 }
 
-export const paperPreview = Object.freeze({ normalizePreviewPath, extractPreviewCode });
+
+export interface StudioPreviewOptions {
+  html: string;
+  setDocument: (frame: HTMLIFrameElement, html: string) => void;
+  onOpen: () => void;
+}
+
+export function appendStudioPreview(container: HTMLElement, options: StudioPreviewOptions): HTMLDivElement {
+  const card = document.createElement("div");
+  card.className = "studio-preview-result";
+  card.setAttribute("role", "button");
+  card.setAttribute("tabindex", "0");
+  card.setAttribute("aria-label", "فتح معاينة الصفحة بعد التعديل");
+  card.innerHTML = '<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
+
+  const viewport = card.querySelector<HTMLElement>(".mini-page");
+  const frame = document.createElement("iframe");
+  frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+  frame.setAttribute("title", "معاينة سطح المكتب المصغرة");
+  frame.style.setProperty("width", "1200px", "important");
+  frame.style.setProperty("min-width", "1200px", "important");
+  frame.style.setProperty("max-width", "none", "important");
+  frame.style.setProperty("height", "760px", "important");
+  const fitMiniDesktop = (): void => {
+    if (!viewport) return;
+    frame.style.transform = "scale(" + viewport.clientWidth / 1200 + ")";
+  };
+  viewport?.appendChild(frame);
+  fitMiniDesktop();
+  if (viewport && "ResizeObserver" in window) {
+    new ResizeObserver(fitMiniDesktop).observe(viewport);
+  }
+
+  options.setDocument(frame, options.html);
+  card.addEventListener("click", options.onOpen);
+  card.addEventListener("keydown", (event: KeyboardEvent) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      options.onOpen();
+    }
+  });
+  container.appendChild(card);
+  return card;
+}
+
+export const paperPreview = Object.freeze({ normalizePreviewPath, extractPreviewCode, appendStudioPreview });
