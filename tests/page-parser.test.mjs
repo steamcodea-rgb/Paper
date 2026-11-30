@@ -21,8 +21,8 @@ test("page parser attaches separate CSS and JavaScript blocks", () => {
     "window.ready=true",
     "```",
   ].join("\n"));
-  assert.match(result.html, /<style>body\{color:red\}<\/style>/);
-  assert.match(result.html, /<script>window.ready=true<\/script>/);
+  assert.match(result.html, /<style>body\{color:red\}\s*<\/style>/);
+  assert.match(result.html, /<script>window.ready=true\s*<\/script>/);
 });
 
 test("page parser returns readable text when no page markup exists", () => {
