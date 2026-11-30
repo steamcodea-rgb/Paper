@@ -124,8 +124,9 @@ test("AI client reads sanitized SSE reasoning and content events", async () => {
 test("model artwork resolves from embedded assets instead of broken root-relative URLs", () => {
   const html = read("public/legacy.html");
   const app = read("public/legacy.js");
-  const markup = read("src/components/paper/legacy-markup.ts");
-  assert.ok(markup.includes("data:image/gif;base64,"));
+  const builder = read("src/components/paper/BuilderView.tsx");
+  const studio = read("src/components/paper/StudioView.tsx");
+  assert.ok(builder.includes("data:image/gif;base64,") || studio.includes("data:image/gif;base64,"));
   assert.match(html, /name="paper-model-image-gpt6" content="data:image\/png;base64,/);
   assert.match(html, /name="paper-model-image-minimax" content="data:image\/webp;base64,/);
   assert.match(html, /name="paper-model-image-stepfun" content="data:image\/webp;base64,/);
@@ -148,18 +149,19 @@ test("React document provides all embedded model artwork metadata", () => {
 
 test("all legacy application ID selectors still exist across extracted React views", () => {
   const source = read("src/components/paper/legacy-markup.ts");
-  const overlayMatch = source.match(/const legacyMarkup = ([\s\S]*);\nexport default legacyMarkup;/);
-  assert.ok(overlayMatch, "overlay markup export is readable");
-  const overlayMarkup = JSON.parse(overlayMatch[1]);
+  const beforeMatch = source.match(/export const overlaysBefore = ([\s\S]*);\nexport const overlaysAfter = ([\s\S]*);/);
+  assert.ok(beforeMatch, "overlay markup exports are readable");
+  const before = JSON.parse(beforeMatch[1]);
+  const after = JSON.parse(beforeMatch[2]);
   const header = read("src/components/paper/WorkspaceHeader.tsx");
-  const viewSources = ["BuilderView.tsx", "ChatView.tsx", "LibraryView.tsx"]
+  const viewSources = ["BuilderView.tsx", "ChatView.tsx", "LibraryView.tsx", "StudioView.tsx"]
     .map((file) => read("src/components/paper/" + file));
   const viewMarkup = viewSources.map((view) => {
     const match = view.match(/const markup = ([\s\S]*);\nexport default function/);
     assert.ok(match, "view markup export is readable");
     return JSON.parse(match[1]);
   });
-  const combined = [overlayMarkup, header, ...viewSources, ...viewMarkup].join("\n");
+  const combined = [before, after, header, ...viewSources, ...viewMarkup].join("\n");
   const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
   const app = read("public/legacy.js");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
@@ -192,4 +194,13 @@ test("builder, chat, and library are separated React view components", () => {
     assert.match(workspace, new RegExp(file.replace(".tsx", "")));
   }
   assert.doesNotMatch(read("src/components/paper/legacy-markup.ts"), /id="v-build"|id="v-chat"|id="v-lib"/);
+});
+
+test("the development workshop is an independent React view", () => {
+  const studio = read("src/components/paper/StudioView.tsx");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  assert.match(studio, /className="studio" id="studio"/);
+  assert.match(studio, /dangerouslySetInnerHTML/);
+  assert.match(studio, /id=\\\\"spv\\\\"/);
+  assert.match(workspace, /<StudioView \\/>/);
 });
