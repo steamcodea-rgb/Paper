@@ -159,7 +159,7 @@ test("all legacy application ID selectors still exist across extracted React vie
     assert.ok(match, "view markup export is readable");
     return JSON.parse(match[1]);
   });
-  const combined = [overlayMarkup, header, ...viewMarkup].join("\n");
+  const combined = [overlayMarkup, header, ...viewSources, ...viewMarkup].join("\n");
   const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
   const app = read("public/legacy.js");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
