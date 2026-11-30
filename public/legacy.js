@@ -401,6 +401,7 @@ function appendStudioProgress(container,studioMode=false){
  chatFollow(container)
 }
 function appendStudioPreview(container){
+ if(window.PaperPreview) return window.PaperPreview.appendStudioPreview(container,{html,setDocument:setDoc,onOpen:openStudioPreview});
  const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
  card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
  const viewport=card.querySelector('.mini-page');const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة سطح المكتب المصغرة');frame.style.setProperty('width','1200px','important');frame.style.setProperty('min-width','1200px','important');frame.style.setProperty('max-width','none','important');frame.style.setProperty('height','760px','important');const fitMiniDesktop=()=>{const scale=viewport.clientWidth/1200;frame.style.transform='scale('+scale+')';};viewport.appendChild(frame);fitMiniDesktop();if('ResizeObserver'in window)new ResizeObserver(fitMiniDesktop).observe(viewport);setDoc(frame,html);
