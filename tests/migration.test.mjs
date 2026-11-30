@@ -124,6 +124,9 @@ test("AI client reads sanitized SSE reasoning and content events", async () => {
 test("model artwork resolves from embedded assets instead of broken root-relative URLs", () => {
   const html = read("public/legacy.html");
   const app = read("public/legacy.js");
+  const markup = read("src/components/paper/legacy-markup.ts");
+  assert.match(markup, /data:image\\/gif;base64,/);
+  assert.doesNotMatch(markup, /src=\\\\"\\\\"/);
   assert.match(html, /name="paper-model-image-gpt6" content="data:image\/png;base64,/);
   assert.match(html, /name="paper-model-image-minimax" content="data:image\/webp;base64,/);
   assert.match(html, /name="paper-model-image-stepfun" content="data:image\/webp;base64,/);
