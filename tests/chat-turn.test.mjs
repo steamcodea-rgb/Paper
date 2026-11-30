@@ -52,3 +52,12 @@ test("converts unexpected request exceptions into a safe failure", async () => {
   assert.equal(outcome.result.ok, false);
   if (!outcome.result.ok) assert.doesNotMatch(outcome.result.msg, /private provider detail/);
 });
+
+test("recognizes aborts thrown by the request adapter", async () => {
+  const controller = new AbortController();
+  const outcome = await runChatTurn({
+    prompt: "hello", model: "gpt-6", signal: controller.signal,
+    request: async () => { controller.abort(); throw new Error("AbortError"); },
+  });
+  assert.equal(outcome.status, "stopped");
+});
