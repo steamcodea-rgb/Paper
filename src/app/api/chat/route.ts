@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit } from "@/server/security/rate-limit";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 const MAX_BODY_BYTES = 32 * 1024;
 const MAX_PROMPT_LENGTH = 30_000;
 const SESSION_ID_LIMIT = 200;
-const REQUEST_TIMEOUT_MS = 55_000;
+const REQUEST_TIMEOUT_MS = 295_000;
 const PRIMARY_ENDPOINT = process.env.PAPER_PRIMARY_API_URL;
 const SECONDARY_ENDPOINT = process.env.PAPER_SECONDARY_API_URL;
 const MODEL_IDS = {
