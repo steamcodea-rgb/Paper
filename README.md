@@ -1,66 +1,73 @@
-# وَرَّاق — Gm
+# Paper
 
-واجهة عربية لإنشاء صفحات ومواقع ويب باستخدام الذكاء الاصطناعي، مع محرر HTML ومعاينة تفاعلية وورشة لتطوير الصفحة بعد إنشائها.
+Paper is an Arabic-first AI page builder with a visual preview, an editor, a build flow, and a development workshop.
 
-## المزايا
+## Next.js migration
 
-- إنشاء صفحات HTML من وصف نصي باستخدام واجهة API.
-- واجهة عربية باتجاه RTL وتصميم متجاوب.
-- معاينة موحدة داخل `iframe` مع عرض سطح المكتب وإمكانية تغيير الحجم.
-- محرر لعرض كود HTML وتطبيق التعديلات.
-- ورشة محادثة لمواصلة تطوير الصفحة.
-- مكتبة مكونات وأيقونات وأوامر جاهزة.
-- حفظ المشروع والمحادثات والإعدادات محلياً في المتصفح.
-- سجل أخطاء وفحص محلي أولي للكود.
-- يُعرض تفكير النموذج مباشرة من تدفق SSE بتنسيق Markdown، دون خطوات ثابتة أو مراحل مصطنعة.
+The repository is being migrated incrementally to Next.js App Router.
 
-## النشر على Vercel
+- `src/app` contains the Next.js application routes and layouts.
+- `src/app/api/chat/route.ts` is the server-side AI gateway.
+- `src/server` contains server-only infrastructure and security utilities.
+- `public/legacy.html` temporarily hosts the existing editor so the migration does not discard working UI behavior.
+- The root Next.js page currently mounts that compatibility UI. The next migration stages will extract the builder, chat, thinking, preview, and project-state features into independent React components and services.
 
-المشروع يستخدم وظيفة Vercel Serverless في `api/chat.js`. افتح المستودع في Vercel وانشره كمشروع من جذر المستودع. يعرض المسار الرئيسي ملف `hh.html`، بينما يستقبل `/api/chat` طلبات الذكاء الاصطناعي.
+The compatibility page is temporary, not the final component architecture.
 
-### متغيرات البيئة
+## Development
 
-من إعدادات مشروع Vercel افتح **Settings → Environment Variables** وأضف:
+Requirements: Node.js 20.9 or newer.
 
-| الاسم | القيمة |
-|---|---|
-| `NVIDIA_API_KEY` | مفتاح NVIDIA API الخاص بك |
-| النموذج | `deepseek-ai/deepseek-v4.1-flash` (محدد داخل الخادم) |
-| `NOX_API_KEY` | اختياري؛ اتركه غير موجود أو فارغاً لتعطيل Nox |
+```bash
+npm install
+npm run dev
+```
 
-بعد إضافة المتغيرات أو تغييرها، أعد نشر المشروع حتى تُطبّق على Functions.
+Build and run:
 
-### آلية اختيار المزود
+```bash
+npm run build
+npm start
+```
 
-1. يستخدم الخادم NVIDIA عندما يكون `NVIDIA_API_KEY` مضبوطاً.
-2. إذا لم يكن مفتاح NVIDIA موجوداً، يستخدم Nox فقط إذا كان `NOX_API_KEY` مضبوطاً.
-3. إذا لم يوجد أي مفتاح، يعيد الخادم خطأ إعداد واضحاً ولا يرسل طلباً إلى مزود خارجي.
-4. لا ينتقل تلقائياً إلى Nox عند فشل NVIDIA؛ هذا يمنع تغيير المزود دون قصد.
-5. مفتاحا المزودين لا يظهران في HTML ولا يُرسلان إلى المتصفح.
+## Server environment
 
-### الاتصال والاستجابات
+Configure these variables in the hosting provider's server environment only:
 
-- الواجهة ترسل الطلب إلى المسار الداخلي `/api/chat` على نفس نطاق الموقع.
-- وظيفة Vercel تتصل بمزود الذكاء الاصطناعي من جهة الخادم.
-- NVIDIA يعيد SSE Streaming؛ الخادم يمرر كل حدث فور وصوله، والواجهة تعرض `reasoning_content` بتنسيق Markdown في مساحة كاملة، ثم تعرض `content` كإجابة مستقلة. لا تنشئ الواجهة خطوات تفكير ثابتة أو أوصاف مراحل مصطنعة.
-- Nox يحتفظ بعقد الطلب الحالي `message` و`sessionId` ويعيد استجابته JSON.
-- الحد الأقصى للنص المرسل 30,000 حرف، ومهلة الاتصال لدى الوظيفة 300 ثانية، مع مراعاة الحد الأقصى لمدة تنفيذ Functions في خطة Vercel.
+| Variable | Purpose |
+| --- | --- |
+| `NVIDIA_API_KEY` | Server-side credential for the models routed through the private gateway |
+| `NOX_API_KEY` | Server-side credential for the GPT-6 route |
 
-## التشغيل المحلي
+Never prefix provider credentials with `NEXT_PUBLIC_`. Do not put credentials in HTML, browser JavaScript, client components, or responses.
 
-فتح `hh.html` مباشرة من نظام الملفات لن يشغّل وسيط API. لاختبار الاتصال محلياً يلزم تشغيل المشروع عبر بيئة تدعم مسار `/api/chat` ومتغيرات البيئة، أو نشره على Vercel. لا تضع مفاتيح المزودين داخل `hh.html`.
+The browser calls only the same-origin `/api/chat` endpoint. Provider endpoints and credentials are held in the server route.
 
-## الأمان والحدود
+## Security status — migration stage 1
 
-- مفاتيح NVIDIA وNox محفوظة في Environment Variables على الخادم.
-- لا يوجد مفتاح سري مضمن في ملفات الواجهة أو المستودع.
-- بيانات المشاريع والمحادثات والإعدادات تظل في تخزين المتصفح المحلي؛ لا توجد قاعدة بيانات مشتركة في هذا الإصدار.
-- المعاينة تستخدم iframe معزولاً.
-- الفحص المحلي للكود فحص أولي وليس بديلاً عن أدوات lint أو الاختبارات المتخصصة.
+Implemented in this stage:
 
-## الملفات الأساسية
+- Request body size and prompt length validation.
+- Strict model allow-list.
+- Session identifier length cap.
+- Same-origin browser request check when an Origin header is present.
+- Generic upstream errors that do not forward provider error bodies.
+- No-store response headers.
+- Request throttling as an initial guard.
+- Server-side provider credentials and routing.
 
-- `hh.html` — واجهة التطبيق ومنطق المحادثة والمعاينة.
-- `api/chat.js` — وسيط Vercel لمزودي NVIDIA وNox.
-- `vercel.json` — توجيه المسار الرئيسي إلى صفحة التطبيق.
-- `README.md` — التوثيق وإعداد النشر.
+Important limitations that must be resolved before treating the service as production-hardened:
+
+1. Authentication and per-account authorization are not yet integrated. Do not expose paid or costly model access publicly until this is implemented.
+2. The current in-memory rate limiter is per server instance and is not a global quota. Replace it with an atomic shared store and account-level limits.
+3. Project ownership, session ownership, abuse monitoring, concurrency quotas, and durable usage accounting are still pending.
+4. The current compatibility UI still runs in the browser. Its features are being extracted into server/client modules incrementally.
+5. A browser Origin check is not authentication and does not stop scripts or bots that can forge HTTP headers.
+
+## Supabase
+
+The connected Supabase account was reachable during setup, but its project listing was empty. No Supabase project, database, or authentication configuration was changed. Authentication integration must wait until the intended Supabase project is available and verified.
+
+## Data
+
+Until the project database and authenticated ownership model are implemented, existing project data remains in browser storage as in the previous version. Do not assume cross-device synchronization or server-side project backups.
