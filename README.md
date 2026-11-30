@@ -49,7 +49,7 @@ Implemented in this stage:
 - Request body size and prompt length validation.
 - Strict model allow-list.
 - Session identifier length cap.
-- Same-origin browser request check when an Origin header is present.
+- Required same-origin browser request validation for API calls.
 - Generic upstream errors that do not forward provider error bodies.
 - No-store response headers.
 - Server-side provider credentials and routing.
