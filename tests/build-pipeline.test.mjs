@@ -71,7 +71,10 @@ test("drops the brief when the composed prompt exceeds the existing size limit",
   let usedBrief = "not called";
   const { options } = base({
     brief: "x".repeat(30000),
-    wrapPrompt: (_idea, _current, plan) => { usedBrief = plan; return "small prompt"; },
+    wrapPrompt: (_idea, _current, plan) => {
+      usedBrief = plan;
+      return plan ? "x".repeat(30000) : "small prompt";
+    },
   });
   await runBuildPipeline(options);
   assert.equal(usedBrief, "");
