@@ -76,7 +76,7 @@ export function prepareRetry(
 export interface StudioPageParseResult { html: string; say?: string }
 export interface StudioReplyResolution { entry: ConversationReplyEntry; html?: string }
 
-const HTML_LIKE_RESPONSE = /```|<!doctype|<html|<style|<script|@media|:root\\s*\\{|[.#]?[a-z][\\w.-]*\\s*\\{[\\s\\S]{0,300}?:[\\s\\S]{0,300};/i;
+const HTML_LIKE_RESPONSE = /```|<!doctype|<html|<style|<script|@media|:root\s*\\{|[.#]?[a-z][\w.-]*\s*\\{[\s\S]{0,300}?:[\s\S]{0,300};/i;
 const INVALID_STUDIO_HTML = "لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.";
 
 export function resolveStudioReply(
