@@ -76,3 +76,32 @@ test("drops the brief when the composed prompt exceeds the existing size limit",
   await runBuildPipeline(options);
   assert.equal(usedBrief, "");
 });
+
+test("stops after an aborted planning request without sending page generation", async () => {
+  const controller = new AbortController();
+  const { options, calls } = base({
+    includePlan: true,
+    signal: controller.signal,
+    callApi: async (prompt) => {
+      calls.push(prompt);
+      controller.abort();
+      return { ok: false, msg: "تم إيقاف الاستجابة.", failureType: "stopped" };
+    },
+  });
+  const result = await runBuildPipeline(options);
+  assert.equal(calls.length, 1);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /إيقاف/);
+});
+
+test("converts unexpected provider exceptions into a controlled failure", async () => {
+  let failedStage = false;
+  const { options } = base({
+    callApi: async () => { throw new Error("unexpected"); },
+    onStage: (stage) => { if (stage === "failed") failedStage = true; },
+  });
+  const result = await runBuildPipeline(options);
+  assert.equal(result.ok, false);
+  assert.match(result.error, /غير متوقع/);
+  assert.equal(failedStage, true);
+});
