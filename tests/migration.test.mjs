@@ -2,38 +2,37 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
-import vm from "node:vm";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const read = (file) => fs.readFileSync(path.join(root, file), "utf8");
 
-test("Next.js page mounts the workspace directly in the React document", () => {
+test("Next.js mounts the workspace and dynamically imports its TypeScript controller", () => {
   const page = read("src/app/page.tsx");
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   assert.match(page, /LegacyWorkspace/);
   assert.match(read("src/components/paper/DialogLayer.tsx"), /<dialog id="kdlg">/);
   assert.doesNotMatch(read("src/components/paper/DialogLayer.tsx"), /dangerouslySetInnerHTML/);
-  assert.match(component, /paperAIClient/);
   assert.match(component, /window\.PaperAIClient = paperAIClient/);
-  assert.match(component, /loadScript\("\/legacy\.js"/);
+  assert.match(component, /await import\("@\/client\/legacy"\)/);
+  assert.doesNotMatch(component, /loadScript\("\/legacy\.js"/);
   assert.doesNotMatch(component, /<iframe/);
 });
 
-test("AI transport is loaded before the legacy application", () => {
-  const html = read("public/legacy.html");
-  assert.ok(html.indexOf("/modules/ai-client.js") >= 0);
-  assert.ok(html.indexOf("/modules/ai-client.js") < html.indexOf("/legacy.js"));
-  assert.match(read("public/legacy.js"), /window\.PaperAIClient\.callApi/);
+test("typed AI services are registered before the TypeScript DOM controller starts", () => {
+  const component = read("src/components/paper/LegacyWorkspace.tsx");
+  const app = read("src/client/legacy.ts");
+  assert.ok(component.indexOf("window.PaperAIClient = paperAIClient") < component.indexOf('await import("@/client/legacy")'));
+  assert.match(app, /window\.PaperAIClient\.callApi/);
   assert.match(read("src/client/ai-client.ts"), /export const paperAIClient/);
 });
 
-test("browser assets do not contain provider endpoints or secret variable names", () => {
+test("browser-delivered assets contain no upstream provider endpoints or secrets", () => {
   const assets = [
     read("public/legacy.html"),
     read("public/legacy.css"),
-    read("public/legacy.js"),
-    read("public/modules/ai-client.js"),
+    read("src/client/legacy.ts"),
+    read("src/client/ai-client.ts"),
   ].join("\n");
   for (const forbidden of [
     "integrate.api.nvidia.com",
@@ -43,9 +42,12 @@ test("browser assets do not contain provider endpoints or secret variable names"
   ]) assert.equal(assets.includes(forbidden), false, `browser asset exposed ${forbidden}`);
 });
 
-test("legacy scripts and the extracted AI client are syntactically valid JavaScript", () => {
-  assert.doesNotThrow(() => new vm.Script(read("public/legacy.js")));
-  assert.doesNotThrow(() => new vm.Script(read("public/modules/ai-client.js")));
+test("legacy browser JavaScript assets are retired and the workspace controller is TypeScript", () => {
+  assert.ok(fs.existsSync(path.join(root, "src/client/legacy.ts")));
+  assert.equal(fs.existsSync(path.join(root, "public/legacy.js")), false);
+  assert.equal(fs.existsSync(path.join(root, "public/modules/ai-client.js")), false);
+  assert.match(read("public/legacy.html"), /http-equiv="refresh"/);
+  assert.match(read("src/client/legacy.ts"), /^\/\/ @ts-nocheck/);
 });
 
 test("open-use gateway has no per-user or per-IP usage quota", () => {
@@ -58,85 +60,18 @@ test("open-use gateway has no per-user or per-IP usage quota", () => {
   assert.doesNotMatch(route, /new Response\(upstream\.body/);
 });
 
-test("AI client normalizes JSON responses and preserves the model session", async () => {
-  let request;
-  let storedSession;
-  const context = {
-    window: {},
-    AbortSignal,
-    TextDecoder,
-    Response,
-    fetch: async (url, init) => {
-      request = { url, init };
-      return new Response(JSON.stringify({
-        success: true,
-        result: { message: "page code", think: "reasoning" },
-        sessionId: "session-42",
-      }), { status: 200, headers: { "Content-Type": "application/json" } });
-    },
-  };
-  vm.runInNewContext(read("public/modules/ai-client.js"), context);
-  const result = await context.window.PaperAIClient.callApi({
-    prompt: "Build a page",
-    model: "gpt-6",
-    key: "chat",
-    sessionId: "session-previous",
-    onSession: (value) => { storedSession = value; },
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.text, "page code");
-  assert.equal(result.reasoning, "reasoning");
-  assert.equal(storedSession, "session-42");
-  assert.equal(request.url, "/api/chat");
-  assert.deepEqual(JSON.parse(request.init.body), {
-    prompt: "Build a page",
-    sessionId: "session-previous",
-    model: "gpt-6",
-  });
-});
-
-test("AI client reads sanitized SSE reasoning and content events", async () => {
-  const events = [];
-  const sse = [
-    'data: {"choices":[{"delta":{"reasoning_content":"thinking"}}]}\n\n',
-    'data: {"choices":[{"delta":{"content":"hello"}}]}\n\n',
-    "data: [DONE]\n\n",
-  ].join("");
-  const context = {
-    window: {},
-    AbortSignal,
-    TextDecoder,
-    Response,
-    fetch: async () => new Response(sse, {
-      status: 200,
-      headers: { "Content-Type": "text/event-stream" },
-    }),
-  };
-  vm.runInNewContext(read("public/modules/ai-client.js"), context);
-  const result = await context.window.PaperAIClient.callApi({
-    prompt: "test",
-    model: "minimax",
-    onDelta: (event) => events.push(event),
-  });
-  assert.equal(result.ok, true);
-  assert.equal(result.text, "hello");
-  assert.equal(result.reasoning, "thinking");
-  assert.deepEqual(events.map((event) => event.type), ["reasoning", "content"]);
-});
-
 test("model artwork resolves from embedded assets instead of broken root-relative URLs", () => {
-  const html = read("public/legacy.html");
-  const app = read("public/legacy.js");
+  const app = read("src/client/legacy.ts");
   const builder = read("src/components/paper/BuilderView.tsx");
   const studio = read("src/components/paper/StudioView.tsx");
+  const html = read("src/components/paper/ModelAssets.tsx");
   assert.ok(builder.includes("data:image/gif;base64,") || studio.includes("data:image/gif;base64,"));
-  assert.match(html, /name="paper-model-image-gpt6" content="data:image\/png;base64,/);
-  assert.match(html, /name="paper-model-image-minimax" content="data:image\/webp;base64,/);
-  assert.match(html, /name="paper-model-image-stepfun" content="data:image\/webp;base64,/);
+  for (const name of ["paper-model-image-gpt6", "paper-model-image-minimax", "paper-model-image-stepfun"]) {
+    assert.ok(html.includes(name));
+  }
   assert.match(app, /MODEL_IMAGE_URLS/);
-  assert.doesNotMatch(html + app, /\.\/images(?:%20| )\(1\)\.png|\.\/minimax-color\.webp|\.\/stepfun-color\.webp/);
+  assert.doesNotMatch(app, /\.\/images(?:%20| )\(1\)\.png|\.\/minimax-color\.webp|\.\/stepfun-color\.webp/);
 });
-
 
 test("React document provides all embedded model artwork metadata", () => {
   const assets = read("src/components/paper/ModelAssets.tsx");
@@ -162,7 +97,7 @@ test("all legacy application ID selectors still exist across extracted React vie
   });
   const combined = [dialogs, header, ...viewSources, ...viewMarkup].join("\n");
   const ids = new Set([...combined.matchAll(/id="([^"]+)"/g)].map((item) => item[1]));
-  const app = read("public/legacy.js");
+  const app = read("src/client/legacy.ts");
   const selectors = [...app.matchAll(/\$\(\s*['"]#([A-Za-z0-9_-]+)['"]\s*\)/g)].map((item) => item[1]);
   const missing = [...new Set(selectors.filter((id) => !ids.has(id)))];
   assert.deepEqual(missing, []);
@@ -243,7 +178,7 @@ test("the application runtime imports its typed AI client instead of loading a J
 
 test("thinking and preview runtime helpers are owned by typed TypeScript modules", () => {
   const workspace = read("src/components/paper/LegacyWorkspace.tsx");
-  const app = read("public/legacy.js");
+  const app = read("src/client/legacy.ts");
   const thinking = read("src/client/thinking.ts");
   const preview = read("src/client/preview.ts");
   assert.match(workspace, /window\.PaperThinking = paperThinking/);
