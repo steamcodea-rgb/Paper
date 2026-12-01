@@ -1,3 +1,4 @@
+import { parsePageReply } from "./page-parser";
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 /**
@@ -44,31 +45,7 @@ const st={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(
 function setMsg(t,err){msg.textContent=t;msg.className=err?'err':''}
 $('#buildCardToggle').addEventListener('click',()=>{const open=$('#buildCardToggle').getAttribute('aria-expanded')!=='true';$('#buildCardToggle').setAttribute('aria-expanded',String(open));$('#load').classList.toggle('is-expanded',open)});
 function parseReply(raw){
-  if(window.PaperPageParser) return window.PaperPageParser.parseReply(raw);
-  let t=String(raw||'');
-  const tt=t.trim();
-  if(tt[0]==='{'||tt[0]==='"'){try{const o=JSON.parse(tt);const v=typeof o==='string'?o:(o.html||o.code||o.response||o.text||'');if(typeof v==='string'&&v)t=v}catch(e){}}
-  if(!/\n/.test(t)&&/\\n/.test(t)) t=t.replace(/\\n/g,'\n').replace(/\\"/g,'"').replace(/\\t/g,'\t');
-  if(/&lt;(!doctype|html|head|body|div)/i.test(t)&&!/<(html|body|div)/i.test(t)) t=t.replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&amp;/g,'&');
-  const by={h:[],c:[],j:[]};
-  for(const m of t.matchAll(/```([\w-]*)[^\S\n]*\n?([\s\S]*?)(?:```|$)/g)){
-    const l=m[1].toLowerCase();
-    if(l==='css') by.c.push(m[2]); else if(l==='js'||l==='javascript') by.j.push(m[2]); else if(l===''||l==='html'||l==='xml'||l==='svg') by.h.push(m[2]);
-  }
-  let h='',rest='';
-  const cand=by.h.filter(c=>/<\w+/.test(c)).sort((a,b)=>b.length-a.length)[0];
-  if(cand){h=cand;rest=t.replace(/```[\s\S]*?(```|$)/g,'');}
-  else{
-    const i=t.search(/<!doctype html|<html[\s>]/i);
-    if(i>=0){const e=t.toLowerCase().lastIndexOf('</html>');h=t.slice(i,e>i?e+7:undefined);rest=t.slice(0,i)+(e>i?t.slice(e+7):'');}
-    else{const m=t.match(/<(div|main|section|header|body|style|nav|article)[\s>][\s\S]*<\/\1>/i);if(m){h=m[0];rest=t.replace(m[0],()=>'');}}
-  }
-  if(h.trim().length<80||!/<\/?(html|body|div|main|section|header|svg|canvas|style)/i.test(h)) return {html:'',say:t.replace(/```[\s\S]*?(```|$)/g,'').trim().slice(0,600)||t.trim().slice(0,600)};
-  if(by.c.length&&!/<style/i.test(h)){const x='<style>'+by.c.join('\n')+'</style>';h=h.includes('</head>')?h.replace('</head>',()=>x+'</head>'):x+h}
-  if(by.j.length&&!/<scr[i]pt/i.test(h)){const x='<scr'+'ipt>'+by.j.join('\n')+'</scr'+'ipt>';h=h.includes('</body>')?h.replace('</body>',()=>x+'</body>'):h+x}
-  if(/<html/i.test(h)){if(!/<\/html>/i.test(h)) h+=(/<\/body>/i.test(h)?'':'\n</body>')+'\n</html>'; if(!/<!doctype/i.test(h)) h='<!DOCTYPE html>\n'+h;}
-  else h='<!DOCTYPE html><html lang="ar" dir="rtl">'+(/<body/i.test(h)?h:'<body>'+h+'</body>')+'</html>';
-  return {html:h.trim(),say:rest.replace(/\n{3,}/g,'\n\n').trim().slice(0,600)};
+  return parsePageReply(raw);
 }
 const extract=t=>parseReply(t).html;
 function show(h){
