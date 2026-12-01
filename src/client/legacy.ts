@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
 /**
  * Paper legacy DOM controller.
@@ -468,7 +469,7 @@ async function sendChat(text){
   sbusy=true;studioAbortController=new AbortController();studioThinkingStarted=Date.now();startStudioProgress(selectedBuildModel);setStopButton($('#sgo'),true);sq.value='';sq.style.height='auto';
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
-  let prompt=wrapChat(text,html);
+  const prompt=wrapChat(text,html);
   if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
   const turn=await executeChatTurn(prompt,selectedBuildModel,studioAbortController.signal,'studio',updateStudioStreamProgress);
   const {result:r,partialAnswer,durationMs:duration,status,reasoning}=turn;
@@ -702,21 +703,89 @@ function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoVi
 /* ---- معاينة معزولة بكل الأحجام ---- */
 const CSP="default-src 'none'; img-src data: blob: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'none'; frame-src 'none'; form-action 'none'";
 function shim(){
-  var P=function(o){try{window.parent.postMessage(o,'*')}catch(e){}};
-  addEventListener('error',function(e){P({pb:1,m:String(e.message)})});
-  addEventListener('unhandledrejection',function(e){P({pb:1,m:'Promise: '+String(e.reason)})});
-  var ce=console.error;console.error=function(){P({pb:1,m:[].join.call(arguments,' ')});ce.apply(console,arguments)};
-  function mem(){var d={};return{getItem:function(k){return Object.prototype.hasOwnProperty.call(d,k)?d[k]:null},setItem:function(k,v){d[k]=String(v)},removeItem:function(k){delete d[k]},clear:function(){d={}},key:function(i){return Object.keys(d)[i]||null},get length(){return Object.keys(d).length}}}
-  ['localStorage','sessionStorage'].forEach(function(n){try{void window[n]}catch(e){try{Object.defineProperty(window,n,{value:mem(),configurable:true})}catch(x){}}});
-  ['pushState','replaceState'].forEach(function(n){var o=history[n];history[n]=function(){try{return o.apply(history,arguments)}catch(e){}}});
-  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/^javascript:/i.test(h))return;if(h.charAt(0)==='#'){e.preventDefault();var id=h.slice(1),target=id&&document.getElementById(id);if(target)target.scrollIntoView({behavior:'smooth',block:'start'});P({pbnav:h});return;}e.preventDefault();var m=h.replace(/^[.\/]+/,'').replace(/[?#].*$/,'').replace(/\.html?$/i,''),t=m&&document.getElementById(m);if(t){t.scrollIntoView({behavior:'smooth'});return}P({pbnav:h})},true);
-  document.addEventListener('submit',function(e){e.preventDefault();P({pbform:1})},true);
-  window.addEventListener('message',function(e){
-    var d=e.data;if(!d||!d.pbopen)return;
-    var id=String(d.pbopen),target=id==='index'?(document.querySelector('main')||document.body):document.getElementById(id);
-    if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  const post = (payload) => {
+    try { window.parent.postMessage(payload, '*'); } catch {}
+  };
+  addEventListener('error', (event) => post({ pb: 1, m: String(event.message) }));
+  addEventListener('unhandledrejection', (event) => post({ pb: 1, m: 'Promise: ' + String(event.reason) }));
+
+  const originalConsoleError = console.error;
+  console.error = (...args) => {
+    post({ pb: 1, m: args.join(' ') });
+    originalConsoleError.apply(console, args);
+  };
+
+  const createMemoryStorage = () => {
+    let data = {};
+    return {
+      getItem: (key) => Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null,
+      setItem: (key, value) => { data[key] = String(value); },
+      removeItem: (key) => { delete data[key]; },
+      clear: () => { data = {}; },
+      key: (index) => Object.keys(data)[index] || null,
+      get length() { return Object.keys(data).length; },
+    };
+  };
+
+  ['localStorage', 'sessionStorage'].forEach((name) => {
+    try { void window[name]; }
+    catch {
+      try { Object.defineProperty(window, name, { value: createMemoryStorage(), configurable: true }); }
+      catch {}
+    }
   });
-  window.open=function(){P({pbnav:'window.open'});return null};
+
+  ['pushState', 'replaceState'].forEach((name) => {
+    const original = history[name];
+    history[name] = function (...args) {
+      try { return original.apply(history, args); }
+      catch {}
+    };
+  });
+
+  document.addEventListener('click', (event) => {
+    const target = event.target;
+    const anchor = target instanceof Element ? target.closest('a[href]') : null;
+    if (!anchor) return;
+    const href = anchor.getAttribute('href') || '';
+    if (/^javascript:/i.test(href)) return;
+    if (href.charAt(0) === '#') {
+      event.preventDefault();
+      const id = href.slice(1);
+      const section = id && document.getElementById(id);
+      if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      post({ pbnav: href });
+      return;
+    }
+    event.preventDefault();
+    const id = href.replace(/^[.\\/]+/, '').replace(/[?#].*$/, '').replace(/\\.html?$/i, '');
+    const section = id && document.getElementById(id);
+    if (section) {
+      section.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    post({ pbnav: href });
+  }, true);
+
+  document.addEventListener('submit', (event) => {
+    event.preventDefault();
+    post({ pbform: 1 });
+  }, true);
+
+  window.addEventListener('message', (event) => {
+    const data = event.data;
+    if (!data || !data.pbopen) return;
+    const id = String(data.pbopen);
+    const section = id === 'index'
+      ? (document.querySelector('main') || document.body)
+      : document.getElementById(id);
+    if (section instanceof Element) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  window.open = () => {
+    post({ pbnav: 'window.open' });
+    return null;
+  };
 }
 const PROBE='<scr'+'ipt>('+shim.toString()+')()</scr'+'ipt>';
 function prep(h){

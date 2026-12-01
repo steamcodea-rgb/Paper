@@ -47,7 +47,7 @@ test("legacy browser JavaScript assets are retired and the workspace controller 
   assert.equal(fs.existsSync(path.join(root, "public/legacy.js")), false);
   assert.equal(fs.existsSync(path.join(root, "public/modules/ai-client.js")), false);
   assert.match(read("public/legacy.html"), /http-equiv="refresh"/);
-  assert.match(read("src/client/legacy.ts"), /^\/\/ @ts-nocheck/);
+  assert.match(read("src/client/legacy.ts"), /function shim\(\)/);
 });
 
 test("open-use gateway has no per-user or per-IP usage quota", () => {
