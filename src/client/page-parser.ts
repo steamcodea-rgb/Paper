@@ -95,12 +95,12 @@ export function parsePageReply(raw: unknown): ParsedPageReply {
 export function polishPageHtml(input: string): string {
   let html = input;
   if (!/<html/i.test(html)) return html;
-  const rtl = /[\\u0600-\\u06FF]/.test(html.replace(/<[^>]*>/g, " ").slice(0, 4000));
-  if (!/<!doctype/i.test(html)) html = "<!DOCTYPE html>\\n" + html;
-  html = html.replace(/<html\\b([^>]*)>/i, (match, attributes: string) =>
+  const rtl = /[\u0600-\u06FF]/.test(html.replace(/<[^>]*>/g, " ").slice(0, 4000));
+  if (!/<!doctype/i.test(html)) html = "<!DOCTYPE html>\n" + html;
+  html = html.replace(/<html\b([^>]*)>/i, (match, attributes: string) =>
     match.slice(0, 5) +
-    (/\\blang=/i.test(attributes) ? "" : ' lang="' + (rtl ? "ar" : "en") + '"') +
-    (/\\bdir=/i.test(attributes) ? "" : ' dir="' + (rtl ? "rtl" : "ltr") + '"') +
+    (/\blang=/i.test(attributes) ? "" : ' lang="' + (rtl ? "ar" : "en") + '"') +
+    (/\bdir=/i.test(attributes) ? "" : ' dir="' + (rtl ? "rtl" : "ltr") + '"') +
     attributes + ">"
   );
   if (/<head[^>]*>/i.test(html)) {
