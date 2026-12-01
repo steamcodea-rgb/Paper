@@ -1083,7 +1083,7 @@ document.querySelectorAll('#v-lib .tab').forEach(t=>t.onclick=()=>{document.quer
 renderComp();renderIcons('');renderProm();
 
 /* ===== جلسات ChatGPT + صور Star X ===== */
-let sess=window.PaperSessionStore.loadSessions(localStorage);
+const sess=window.PaperSessionStore.loadSessions(localStorage);
 function putSess(){window.PaperSessionStore.saveSessions(localStorage,sess)}
 $('#fresh').addEventListener('click',()=>{delete sess.studio;putSess()});
 
