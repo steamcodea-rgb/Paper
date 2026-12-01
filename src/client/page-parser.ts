@@ -91,6 +91,29 @@ export function parsePageReply(raw: unknown): ParsedPageReply {
   return { html: html.trim(), say: remaining.replace(/\n{3,}/g, "\n\n").trim().slice(0, 600) };
 }
 
+
+export function polishPageHtml(input: string): string {
+  let html = input;
+  if (!/<html/i.test(html)) return html;
+  const rtl = /[\\u0600-\\u06FF]/.test(html.replace(/<[^>]*>/g, " ").slice(0, 4000));
+  if (!/<!doctype/i.test(html)) html = "<!DOCTYPE html>\\n" + html;
+  html = html.replace(/<html\\b([^>]*)>/i, (match, attributes: string) =>
+    match.slice(0, 5) +
+    (/\\blang=/i.test(attributes) ? "" : ' lang="' + (rtl ? "ar" : "en") + '"') +
+    (/\\bdir=/i.test(attributes) ? "" : ' dir="' + (rtl ? "rtl" : "ltr") + '"') +
+    attributes + ">"
+  );
+  if (/<head[^>]*>/i.test(html)) {
+    if (!/<meta[^>]+viewport/i.test(html)) {
+      html = html.replace(/<head[^>]*>/i, (match) => match + '<meta name="viewport" content="width=device-width, initial-scale=1">');
+    }
+    if (!/<meta[^>]+charset/i.test(html)) {
+      html = html.replace(/<head[^>]*>/i, (match) => match + '<meta charset="utf-8">');
+    }
+  }
+  return html;
+}
+
 export const paperPageParser = Object.freeze({
   parseReply: parsePageReply,
   extract: (raw: unknown): string => parsePageReply(raw).html,

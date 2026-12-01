@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
-import { parsePageReply } from "./page-parser";
+import { parsePageReply, polishPageHtml } from "./page-parser";
 /**
  * Paper legacy DOM controller.
  *
@@ -425,12 +425,7 @@ function appendStudioProgress(container,studioMode=false){
  chatFollow(container)
 }
 function appendStudioPreview(container){
- if(window.PaperPreview) return window.PaperPreview.appendStudioPreview(container,{html,setDocument:setDoc,onOpen:openStudioPreview});
- const card=document.createElement('div');card.className='studio-preview-result';card.setAttribute('role','button');card.setAttribute('tabindex','0');card.setAttribute('aria-label','فتح معاينة الصفحة بعد التعديل');
- card.innerHTML='<span class="mini-page" aria-hidden="true"></span><span class="preview-result-copy"><strong>معاينة الصفحة</strong><small>فتح النسخة المحدّثة ←</small></span>';
- const viewport=card.querySelector('.mini-page');const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-scripts allow-forms allow-modals');frame.setAttribute('title','معاينة سطح المكتب المصغرة');frame.style.setProperty('width','1200px','important');frame.style.setProperty('min-width','1200px','important');frame.style.setProperty('max-width','none','important');frame.style.setProperty('height','760px','important');const fitMiniDesktop=()=>{const scale=viewport.clientWidth/1200;frame.style.transform='scale('+scale+')';};viewport.appendChild(frame);fitMiniDesktop();if('ResizeObserver'in window)new ResizeObserver(fitMiniDesktop).observe(viewport);setDoc(frame,html);
- const open=()=>openStudioPreview();card.addEventListener('click',open);card.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});
- container.appendChild(card);
+ return window.PaperPreview.appendStudioPreview(container,{html,setDocument:setDoc,onOpen:openStudioPreview});
 }
 setInterval(()=>{document.querySelectorAll('.thinking-clock[data-start]').forEach(c=>{const elapsed=Math.max(0,Date.now()-(Number(c.dataset.start)||Date.now()));c.textContent='يفكر... '+Math.floor(elapsed/1000)+' ث';})},1000);
 function addThinkingDuration(element,entry){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;createThinkingToggle(element,entry,false)}
@@ -971,8 +966,8 @@ function isLatestStudioReply(entry){for(let i=chatLog.length-1;i>=0;i--)if(chatL
 function openStudioPreview(){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')}
 let studioPreviewZoom=1;
 function showStudioCodePart(part='html'){
- const source=html||'',styles=[...source.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m=>m[1]),scripts=[...source.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
- const content=window.PaperPreview?window.PaperPreview.extractPreviewCode(source,part):(part==='css'?(styles.join('\n\n')||'لا يوجد CSS مضمّن في الصفحة.'):part==='js'?(scripts.join('\n\n')||'لا يوجد JavaScript مضمّن في الصفحة.'):source);
+ const source=html||'';
+ const content=window.PaperPreview.extractPreviewCode(source,part);
  $('#studioCode').textContent=content;
  document.querySelectorAll('#studioCodeTabs [data-codepart]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.codepart===part)));
 }
@@ -1120,35 +1115,14 @@ function showBrief(b){
     el.appendChild(row)});
   el.hidden=false;
 }
-function polish(h){
-  if(!/<html/i.test(h)) return h;
-  const rtl=/[\u0600-\u06FF]/.test(h.replace(/<[^>]*>/g,' ').slice(0,4000));
-  if(!/<!doctype/i.test(h)) h='<!DOCTYPE html>\n'+h;
-  h=h.replace(/<html\b([^>]*)>/i,(m,a)=>'<html'+(/\blang=/i.test(a)?'':' lang="'+(rtl?'ar':'en')+'"')+(/\bdir=/i.test(a)?'':' dir="'+(rtl?'rtl':'ltr')+'"')+a+'>');
-  if(/<head[^>]*>/i.test(h)){
-    if(!/<meta[^>]+viewport/i.test(h)) h=h.replace(/<head[^>]*>/i,m=>m+'<meta name="viewport" content="width=device-width, initial-scale=1">');
-    if(!/<meta[^>]+charset/i.test(h)) h=h.replace(/<head[^>]*>/i,m=>m+'<meta charset="utf-8">');
-  }
-  return h;
-}
+function polish(h){return polishPageHtml(h)}
 function setDoc(f,h){f._exp=true;f.srcdoc=prep(h)}
 /* Browser-local preview navigation with a browser-style address field.
    The address is virtual: the current project remains a single HTML document. */
 let previewPath='/index.html';
 const PREVIEW_ORIGIN=/^https?:$/.test(location.protocol)?location.origin:'http://localhost:8158';
 function normalizePreviewPath(value){
- if(window.PaperPreview) return window.PaperPreview.normalizePreviewPath(value);
-  let raw=String(value||'/').trim();
-  try{raw=decodeURIComponent(raw)}catch(e){}
-  raw=raw.split('#')[0].split('?')[0];
-  if(!raw||raw==='/')return '/index.html';
-  if(!raw.startsWith('/'))raw='/'+raw;
-  raw=raw.replace(/\\/g,'/').replace(/\/+/g,'/');
-  const parts=[];
-  raw.split('/').forEach(p=>{if(!p||p==='.')return;if(p==='..')parts.pop();else parts.push(p)});
-  raw='/'+parts.join('/');
-  if(!/\.[a-z0-9]{1,8}$/i.test(raw))raw=raw.replace(/\/$/,'')+'/index.html';
-  return raw;
+ return window.PaperPreview.normalizePreviewPath(value);
 }
 function updatePreviewAddress(path){
   const address=PREVIEW_ORIGIN+normalizePreviewPath(path);
