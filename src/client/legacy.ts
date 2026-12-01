@@ -1,3 +1,12 @@
+// @ts-nocheck
+/**
+ * Paper legacy DOM controller.
+ *
+ * This file is compiled and bundled by Next.js as TypeScript. Its imperative
+ * DOM surface is intentionally isolated while the remaining controllers are
+ * extracted into strictly typed modules under src/client.
+ * Do not add new application logic here; extend the typed modules instead.
+ */
 
 // إعدادات الاتصال: المفاتيح السرية محفوظة في Vercel Environment Variables فقط.
 const CHAT_API_URL = '/api/chat';

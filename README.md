@@ -9,14 +9,14 @@ The repository is being migrated incrementally to Next.js App Router.
 - `src/app` contains the Next.js application routes and layouts.
 - `src/app/api/chat/route.ts` is the server-side AI gateway.
 - `src/server` contains server-only infrastructure and security utilities.
-- `src/components/paper/LegacyWorkspace.tsx` mounts the editor in the Next.js document without an outer iframe.
+- `src/components/paper/LegacyWorkspace.tsx` mounts the editor in the Next.js document without an outer iframe and loads its TypeScript controller.
 - `src/components/paper/WorkspaceHeader.tsx` renders the header and section navigation in React.
 - `src/components/paper/BuilderView.tsx`, `ChatView.tsx`, and `LibraryView.tsx` isolate the main application views as React components.
 - `src/components/paper/StudioView.tsx` isolates the development workshop and its preview surface.
 - `src/components/paper/legacy-markup.ts` temporarily holds the remaining overlays and dialogs until they are extracted into independent components.
-- `public/legacy.html` remains as a standalone compatibility route. The next migration stages will extract the builder, chat, thinking, preview, and project-state features into independent React components and services.
+- `src/client/legacy.ts` is the TypeScript DOM controller bundled by Next.js. The old standalone HTML URL redirects to the main Next.js workspace.
 
-The static markup adapter is temporary, not the final component architecture.
+The static markup adapter and imperative DOM controller are compatibility layers. New behavior belongs in the typed client services and React components.
 
 ## Development
 
