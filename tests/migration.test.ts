@@ -254,3 +254,17 @@ test("clearing a fresh project always uses the typed chat-history storage module
   assert.match(app, /window\.PaperChatHistory\.clearProjectSnapshot\(localStorage,'pb_project'\)/);
   assert.doesNotMatch(app, /localStorage\.removeItem\(['"]pb_project['"]/);
 });
+
+test("legacy version history and settings use the registered typed version module", () => {
+  const app = read("src/client/legacy.ts");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  const versions = read("src/client/project-versions.ts");
+  assert.match(workspace, /window\.PaperProjectVersions = paperProjectVersions/);
+  assert.match(app, /window\.PaperProjectVersions\.getVersionSettings\(localStorage,pid\)/);
+  assert.match(app, /window\.PaperProjectVersions\.readVersionSnapshots\(localStorage,pid\)/);
+  assert.match(app, /window\.PaperProjectVersions\.saveVersionSnapshot\(localStorage,pid,html,chatLog,label\)/);
+  assert.match(app, /window\.PaperProjectVersions\.saveVersionSettings\(localStorage,pid,settings\)/);
+  assert.match(versions, /export function getVersionSettings/);
+  assert.match(versions, /export function saveVersionSnapshot/);
+  assert.doesNotMatch(app, /PaperProjectVersions\?\./);
+});

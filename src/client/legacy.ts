@@ -223,14 +223,12 @@ function wrapChat(msg,current){
 const studio=$('#studio'),slog=$('#slog'),sq=$('#sq'),spv=$('#spv');
 let vers=[],chatLog=[],sbusy=false;
 let studioPreviewWidth=1440,studioPreviewHeight=900;
-const VERSION_DEFAULTS=window.PaperProjectVersions?.VERSION_DEFAULTS||{maxCount:20,maxMB:4,autoTrim:true};
-function getVersionSettings(){return window.PaperProjectVersions?.getVersionSettings(localStorage,pid)||{...VERSION_DEFAULTS}}
-function versionKey(){return window.PaperProjectVersions?.versionStorageKey(pid)||'pb_versions_'+pid}
-function readVersionSnapshots(){return window.PaperProjectVersions?.readVersionSnapshots(localStorage,pid)||[]}
-function snapshotBytes(list){return window.PaperProjectVersions?.snapshotBytes(list)||JSON.stringify(list).length*2}
+const VERSION_DEFAULTS=window.PaperProjectVersions.VERSION_DEFAULTS;
+function getVersionSettings(){return window.PaperProjectVersions.getVersionSettings(localStorage,pid)}
+function readVersionSnapshots(){return window.PaperProjectVersions.readVersionSnapshots(localStorage,pid)}
 function recordVersionSnapshot(label){
  if(!html)return;
- const saved=window.PaperProjectVersions?.saveVersionSnapshot(localStorage,pid,html,chatLog,label);
+ const saved=window.PaperProjectVersions.saveVersionSnapshot(localStorage,pid,html,chatLog,label);
  if(saved===false)toast('مساحة التخزين المحلية لا تكفي لحفظ إصدار جديد. راجع إعدادات الإصدارات.');
  updateVersionControls();
 }
@@ -243,7 +241,7 @@ $('#menuHistory').onclick=()=>{updateVersionHistory();$('#versionHistoryDialog')
 $('#versionHistoryClose').onclick=()=>$('#versionHistoryDialog').close();
 $('#menuVersionSettings').onclick=()=>{const v=getVersionSettings();$('#versionLimit').value=v.maxCount;$('#versionStorageLimit').value=v.maxMB;$('#versionAutoTrim').checked=v.autoTrim;$('#versionSettingsDialog').showModal();closeStudioMenu()};
 $('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
-$('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB:Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim:$('#versionAutoTrim').checked};const saved=window.PaperProjectVersions?.saveVersionSettings(localStorage,pid,settings);if(saved===false)toast('تعذر حفظ الإعدادات');$('#versionSettingsDialog').close();if(saved!==false)toast('تم حفظ إعدادات الإصدارات')};
+$('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB:Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim:$('#versionAutoTrim').checked};const saved=window.PaperProjectVersions.saveVersionSettings(localStorage,pid,settings);if(saved===false)toast('تعذر حفظ الإعدادات');$('#versionSettingsDialog').close();if(saved!==false)toast('تم حفظ إعدادات الإصدارات')};
 
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 function save(){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers})}
