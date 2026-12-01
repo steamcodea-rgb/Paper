@@ -233,3 +233,24 @@ test("legacy project and conversation persistence delegate to typed storage modu
   assert.match(app, /window\.PaperChatHistory\.loadProjectSnapshot\(localStorage,'pb_project'\)/);
   assert.doesNotMatch(app, /localStorage\.(?:getItem|setItem)\(['"]pb_(?:works|gchat|project)['"]/);
 });
+
+test("legacy feedback and model preferences delegate to typed storage modules", () => {
+  const app = read("src/client/legacy.ts");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  const feedback = read("src/client/chat-feedback.ts");
+  const storage = read("src/client/session-store.ts");
+  assert.match(workspace, /window\.PaperChatFeedback = paperChatFeedback/);
+  assert.match(app, /window\.PaperChatFeedback\.saveFeedback\(localStorage,entry,action,source,note\)/);
+  assert.match(feedback, /storage\.setItem\("pb_feedback", JSON\.stringify\(history\.slice\(-100\)\)\)/);
+  assert.match(app, /window\.PaperSessionStore\.getStoredValue\(localStorage,'pb_build_model'\)/);
+  assert.match(app, /window\.PaperSessionStore\.setStoredValue\(localStorage,'pb_build_model',selectedBuildModel\)/);
+  assert.match(storage, /export function getStoredValue/);
+  assert.match(storage, /export function setStoredValue/);
+  assert.doesNotMatch(app, /localStorage\.(?:getItem|setItem)\(['"]pb_(?:build_model|feedback)['"]/);
+});
+
+test("clearing a fresh project always uses the typed chat-history storage module", () => {
+  const app = read("src/client/legacy.ts");
+  assert.match(app, /window\.PaperChatHistory\.clearProjectSnapshot\(localStorage,'pb_project'\)/);
+  assert.doesNotMatch(app, /localStorage\.removeItem\(['"]pb_project['"]/);
+});

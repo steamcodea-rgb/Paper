@@ -580,7 +580,7 @@ $('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
 sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
 sq.addEventListener('input',()=>{sq.style.height='auto';sq.style.height=Math.min(sq.scrollHeight,140)+'px'});
 slog.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sendChat(c.textContent)});
-$('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];if(window.PaperChatHistory)window.PaperChatHistory.clearProjectSnapshot(localStorage,'pb_project');else try{localStorage.removeItem('pb_project')}catch(e){}$('#studioBtn').hidden=true;});
+$('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];window.PaperChatHistory.clearProjectSnapshot(localStorage,'pb_project');$('#studioBtn').hidden=true;});
 
 $('#f').addEventListener('submit',e=>{e.preventDefault();if(busy){buildAbortController?.abort();return}build(q.value)});
 go.addEventListener('click',e=>{if(busy){e.preventDefault();buildAbortController?.abort()}});
@@ -596,7 +596,7 @@ $('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').text
 let pid=Date.now().toString(36);
 const pref={style:'',color:'',lang:'',plan:'1'};
 let selectedBuildModel='gpt-6';
-try{const savedModel=localStorage.getItem('pb_build_model');if(savedModel==='minimax'||savedModel==='stepfun'||savedModel==='gpt-6')selectedBuildModel=savedModel}catch(e){}
+const savedModel=window.PaperSessionStore.getStoredValue(localStorage,'pb_build_model');if(savedModel==='minimax'||savedModel==='stepfun'||savedModel==='gpt-6')selectedBuildModel=savedModel;
 const buildModelPicker=$('#buildModelPicker'),buildModelToggle=$('#buildModelToggle'),buildModelMenu=$('#buildModelMenu');
 function syncBuildModelPicker(){
   $('#buildModelCurrentIcon').src=thinkingModelImage(selectedBuildModel);
@@ -608,7 +608,7 @@ buildModelToggle.addEventListener('click',()=>{const opening=buildModelMenu.hidd
 buildModelMenu.addEventListener('click',e=>{
   const button=e.target.closest('[data-build-model]');if(!button)return;
   selectedBuildModel=button.dataset.buildModel;
-  try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}
+  window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);
   syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeBuildModelMenu();
 });
 document.addEventListener('click',e=>{if(!buildModelPicker.contains(e.target))closeBuildModelMenu()});
@@ -616,7 +616,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBuildModelMenu(
 syncBuildModelPicker();
 function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
 function works(){return window.PaperProjects.readProjects(localStorage)}
-function putWorks(a){window.PaperProjects.writeProjects(localStorage,a)}
 function saveWork(h){window.PaperProjects.saveProject(localStorage,pid,h)}
 function renderWorks(){
   const w=works(),box=$('#wl');
@@ -906,7 +905,7 @@ const studioModelPicker=$('#studioModelPicker'),studioModelToggle=$('#studioMode
 function syncStudioModelPicker(){const model=selectedBuildModel;$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='stepfun'?'Step 5 Preview':model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
 function closeStudioModelMenu(){studioModelMenu.hidden=true;studioModelToggle.setAttribute('aria-expanded','false')}
 studioModelToggle.addEventListener('click',()=>{const opening=studioModelMenu.hidden;studioModelMenu.hidden=!opening;studioModelToggle.setAttribute('aria-expanded',String(opening))});
-studioModelMenu.addEventListener('click',e=>{const button=e.target.closest('[data-studio-model]');if(!button)return;selectedBuildModel=button.dataset.studioModel;try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
+studioModelMenu.addEventListener('click',e=>{const button=e.target.closest('[data-studio-model]');if(!button)return;selectedBuildModel=button.dataset.studioModel;window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
 document.addEventListener('click',e=>{if(!studioModelPicker.contains(e.target))closeStudioModelMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStudioModelMenu()});
 function closeChatModelMenu(){chatModelMenu.hidden=true;chatModelToggle.setAttribute('aria-expanded','false')}
@@ -914,7 +913,7 @@ chatModelToggle.addEventListener('click',()=>{const opening=chatModelMenu.hidden
 chatModelMenu.addEventListener('click',e=>{
  const button=e.target.closest('[data-chat-model]');if(!button)return;
  selectedBuildModel=button.dataset.chatModel;
- try{localStorage.setItem('pb_build_model',selectedBuildModel)}catch(e){}
+ window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);
  syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeChatModelMenu();
 });
 document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))closeChatModelMenu()});
@@ -1024,7 +1023,7 @@ async function csend(text){
 }
 
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
-$('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();if(window.PaperChatFeedback)window.PaperChatFeedback.saveFeedback(localStorage,entry,action,source,note);else{entry.feedback={type:action,note,at:new Date().toISOString()};try{const list=JSON.parse(localStorage.getItem('pb_feedback')||'[]');list.push({type:action==='like'?'like':'dislike',note,message:entry.t.slice(0,500),at:entry.feedback.at,source});localStorage.setItem('pb_feedback',JSON.stringify(list.slice(-100)))}catch(e){}}gsave();save();$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
+$('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry,action,source,note);gsave();save();$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
 $('#cgo').addEventListener('click',e=>{if(cbusy){e.preventDefault();chatAbortController?.abort()}});
 $('#sgo').addEventListener('click',e=>{if(sbusy){e.preventDefault();studioAbortController?.abort()}});
