@@ -1,6 +1,6 @@
-import { parsePageReply } from "./page-parser";
 /* eslint-disable @typescript-eslint/ban-ts-comment */
 // @ts-nocheck
+import { parsePageReply } from "./page-parser";
 /**
  * Paper legacy DOM controller.
  *
