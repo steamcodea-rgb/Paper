@@ -1223,3 +1223,5 @@ try{
 }catch(e){}
 {const h0=location.hash.slice(1);if(h0==='chat'||h0==='lib')view(h0)}
 syncStudio();
+
+export {};
