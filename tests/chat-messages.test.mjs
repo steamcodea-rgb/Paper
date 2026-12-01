@@ -150,7 +150,7 @@ test("resolves a failed studio turn using the partial-output policy", async () =
   assert.equal(resolution.html, undefined);
   assert.equal(resolution.entry.t, "Partial\n\nتوقف الاتصال قبل اكتمال الرد.");
   assert.equal(resolution.entry.retryText, "retry this");
-  assert.equal(resolution.entry.thinkingReasoning, "reason");
+  assert.equal(resolution.entry.thinkingReasoning, "Model reasoning");
 });
 
 test("does not apply HTML-like responses unless the parser returns a complete page", async () => {
