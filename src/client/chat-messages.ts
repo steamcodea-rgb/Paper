@@ -45,7 +45,7 @@ export function createConversationReply(
   };
 }
 
-export const paperChatMessages = Object.freeze({ createConversationReply, prepareRetry });
+export const paperChatMessages = Object.freeze({ createConversationReply, resolveStudioReply, prepareRetry });
 
 
 export interface RetryableConversationEntry {
@@ -72,3 +72,61 @@ export function prepareRetry(
   return retryText;
 }
 
+
+
+export interface StudioPageParseResult { html: string; say?: string }
+export interface StudioReplyResolution { entry: ConversationReplyEntry; html?: string }
+
+const HTML_LIKE_RESPONSE = /```|<!doctype|<html|<style|<script|@media|:root\s*\{|[.#]?[a-z][\w.-]*\s*\{[\s\S]{0,300}?:[\s\S]{0,300};/i;
+const INVALID_STUDIO_HTML = "لم أطبّق التعديل لأن الرد لم يتضمن صفحة HTML كاملة قابلة للمعاينة. لم يتم تغيير الصفحة الحالية. أعد إرسال الطلب بصياغة مختصرة.";
+
+export function resolveStudioReply(
+  outcome: ChatTurnOutcome,
+  retryText: string,
+  model: ModelId,
+  thinkingExpanded: boolean,
+  fallbackReasoning: string,
+  parsePage: (source: string) => StudioPageParseResult,
+): StudioReplyResolution {
+  if (!outcome.result.ok) {
+    return {
+      entry: createConversationReply(outcome, retryText, model, thinkingExpanded, fallbackReasoning),
+    };
+  }
+
+  const page = parsePage(outcome.result.text);
+  const common = {
+    thinkingDurationMs: outcome.durationMs,
+    thinkingModel: model,
+    thinkingReasoning: outcome.reasoning || fallbackReasoning,
+    thinkingExpanded,
+    answerStarted: outcome.answerStarted,
+    thinkingStatus: outcome.status,
+  };
+
+  if (page.html) {
+    return {
+      html: page.html,
+      entry: {
+        r: "a", t: page.say || "عدّلت الصفحة كما طلبت.", e: 0,
+        retryText: null, ok: 1, previewReady: 1, ...common,
+      } as ConversationReplyEntry,
+    };
+  }
+
+  if (HTML_LIKE_RESPONSE.test(outcome.result.text)) {
+    return {
+      entry: {
+        r: "a", t: INVALID_STUDIO_HTML, e: 1,
+        retryText: null, ...common,
+      },
+    };
+  }
+
+  return {
+    entry: {
+      r: "a", t: page.say || "...", e: 0,
+      retryText: null, ...common,
+    },
+  };
+}

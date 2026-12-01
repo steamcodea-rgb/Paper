@@ -131,3 +131,43 @@ test("recovers from malformed feedback history and unavailable storage", async (
   assert.doesNotThrow(() => saveFeedback(blocked, entry, "like", "chat", "ok", "2026-11-30T12:00:00.000Z"));
   assert.equal(entry.feedback.type, "like");
 });
+
+
+test("resolves a successful studio page and returns the parsed HTML separately", async () => {
+  const { resolveStudioReply } = await import("../src/client/chat-messages.ts");
+  const resolution = resolveStudioReply(base, "make a page", "gpt-6", true, "", () => ({ html: "<!doctype html><html></html>", say: "Updated" }));
+  assert.equal(resolution.html, "<!doctype html><html></html>");
+  assert.equal(resolution.entry.t, "Updated");
+  assert.equal(resolution.entry.ok, 1);
+  assert.equal(resolution.entry.previewReady, 1);
+  assert.equal(resolution.entry.thinkingStatus, "complete");
+});
+
+test("resolves a failed studio turn using the partial-output policy", async () => {
+  const { resolveStudioReply } = await import("../src/client/chat-messages.ts");
+  const outcome = { ...base, result: { ok: false, msg: "offline", failureType: "connection" }, partialAnswer: "Partial", status: "interrupted" };
+  const resolution = resolveStudioReply(outcome, "retry this", "minimax", false, "reason", () => ({ html: "" }));
+  assert.equal(resolution.html, undefined);
+  assert.equal(resolution.entry.t, "Partial\n\nتوقف الاتصال قبل اكتمال الرد.");
+  assert.equal(resolution.entry.retryText, "retry this");
+  assert.equal(resolution.entry.thinkingReasoning, "reason");
+});
+
+test("does not apply HTML-like responses unless the parser returns a complete page", async () => {
+  const { resolveStudioReply } = await import("../src/client/chat-messages.ts");
+  const outcome = { ...base, result: { ok: true, text: "```html\\n<div>broken</div>```", reasoning: "" } };
+  const resolution = resolveStudioReply(outcome, "prompt", "stepfun", false, "", () => ({ html: "", say: "broken code" }));
+  assert.equal(resolution.html, undefined);
+  assert.equal(resolution.entry.e, 1);
+  assert.match(resolution.entry.t, /لم أطبّق التعديل/);
+});
+
+test("keeps ordinary studio chat replies as text without marking them as page changes", async () => {
+  const { resolveStudioReply } = await import("../src/client/chat-messages.ts");
+  const outcome = { ...base, result: { ok: true, text: "Here is an explanation.", reasoning: "" } };
+  const resolution = resolveStudioReply(outcome, "prompt", "gpt-6", false, "", () => ({ html: "", say: "Here is an explanation." }));
+  assert.equal(resolution.entry.t, "Here is an explanation.");
+  assert.equal(resolution.entry.e, 0);
+  assert.equal(resolution.entry.previewReady, undefined);
+  assert.equal(resolution.html, undefined);
+});
