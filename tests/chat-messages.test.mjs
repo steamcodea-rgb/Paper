@@ -160,6 +160,7 @@ test("does not apply HTML-like responses unless the parser returns a complete pa
   assert.equal(resolution.html, undefined);
   assert.equal(resolution.entry.e, 1);
   assert.match(resolution.entry.t, /لم أطبّق التعديل/);
+  assert.equal(resolution.entry.retryText, "prompt");
 });
 
 test("keeps ordinary studio chat replies as text without marking them as page changes", async () => {
