@@ -264,54 +264,8 @@ function chatFollow(scroller,force=false){
   if(force)state.follow=true;
   if(state.follow)scroller.scrollTop=scroller.scrollHeight;
 }
-async function simulateSSE(text,onChunk){
-  const words=String(text).match(/\S+\s*/g)||[];
-  let index=0;
-  const stream=new ReadableStream({
-    start(controller){
-      const push=()=>{
-        if(index>=words.length){controller.close();return;}
-        const chunk=words[index++];
-        controller.enqueue(new TextEncoder().encode('data: '+JSON.stringify(chunk)+'\n\n'));
-        const pause=/[.!?؟؛:]\s*$/.test(chunk)?190:/[,،]\s*$/.test(chunk)?115:/\n/.test(chunk)?100:62;
-        setTimeout(push,pause);
-      };
-      push();
-    }
-  });
-  const reader=stream.getReader(),decoder=new TextDecoder();
-  let buffer='';
-  try{
-    while(true){
-      const {value,done}=await reader.read();
-      if(done)break;
-      buffer+=decoder.decode(value,{stream:true});
-      let boundary;
-      while((boundary=buffer.indexOf('\n\n'))!==-1){
-        const frame=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
-        const line=frame.split('\n').find(x=>x.startsWith('data:'));
-        if(line){try{onChunk(JSON.parse(line.slice(5).trim()))}catch(e){}}
-      }
-    }
-  }finally{reader.releaseLock()}
-}
 async function revealReply(content,text,scroller){
-  if(window.PaperChatRenderer)return window.PaperChatRenderer.revealReply(content,text,scroller,md,chatFollow);
-  let revealed='';
-  await simulateSSE(text,chunk=>{
-    revealed+=chunk;
-    content.innerHTML=md(revealed);
-    chatFollow(scroller);
-  });
-  content.innerHTML=md(text);
-  chatFollow(scroller);
-}
-function fallbackMessageActions(node,store,entry){
- if(!entry||entry.r!=='a'||(entry.e&&!entry.retryText))return node;
- const bar=document.createElement('div');bar.className='msg-actions';
- const icons=[...(entry.retryText?[['retry','إعادة المحاولة','<path d="M20 7v5h-5"/><path d="M4 17a8 8 0 0 0 13.7 1.7L20 15M4 9a8 8 0 0 1 13.7-1.7L20 10"/>']]:[]),...(!entry.e?[['copy','نسخ الرد','<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>'],['like','إعجاب','<path d="M7 10v11H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3zM7 10l5-8c2 0 3 2 2 4l-1 4h6a2 2 0 0 1 2 2l-2 7a2 2 0 0 1-2 2H7"/>'],['dislike','عدم إعجاب','<path d="M7 14V3H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3zM7 14l5 8c2 0 3-2 2-4l-1-4h6a2 2 0 0 0 2-2l-2-7a2 2 0 0 0-2-2H7"/>']]:[])];
- icons.forEach(([action,label,path])=>{const b=document.createElement('button');b.type='button';b.dataset.action=action;b.title=label;b.setAttribute('aria-label',label);b.innerHTML='<svg viewBox="0 0 24 24">'+path+'</svg>';if(action!=='copy'&&entry.feedback?.type===(action==='like'?'like':'dislike'))b.setAttribute('aria-pressed','true');bar.appendChild(b)});
- node.appendChild(bar);bar.addEventListener('click',e=>{const b=e.target.closest('button[data-action]');if(!b)return;handleChatMessageAction(b.dataset.action,entry,store)});return node;
+  return window.PaperChatRenderer.revealReply(content,text,scroller,md,chatFollow);
 }
 function handleChatMessageAction(action,entry,store){
  if(action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}
@@ -319,25 +273,19 @@ function handleChatMessageAction(action,entry,store){
  openFeedback(store,entry,action);
 }
 function renderStudioMessage(entry,animate=false){
- if(window.PaperChatView)return window.PaperChatView.renderChatMessage(entry,{
-  scroller:slog,animate,successMarkup:CHECK,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:true,
-  appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
-  onAction:(action,item)=>handleChatMessageAction(action,item,chatLog),
-  onAfterReveal:(_node,item)=>{if(item.previewReady&&isLatestStudioReply(item))appendStudioPreview(slog)}
- });
- const d=document.createElement('div');d.className='b '+(entry.r==='u'?'u':entry.e?'a e':'a');
- if(entry.r==='u')d.textContent=entry.t;else{d.classList.add('md');if(entry.thinkingDurationMs&&['minimax','stepfun'].includes(entry.thinkingModel))createThinkingToggle(d,entry,false);else if(entry.thinkingDurationMs&&entry.thinkingModel==='gpt-6')createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';d.appendChild(c);if(animate)revealReply(c,entry.t,slog).then(()=>{fallbackMessageActions(d,chatLog,entry);if(entry.previewReady&&isLatestStudioReply(entry))appendStudioPreview(slog)});else{c.innerHTML=md(entry.t);fallbackMessageActions(d,chatLog,entry)}if(entry.ok){const o=document.createElement('div');o.className='ok';o.innerHTML=CHECK+'<span>تم تحديث الصفحة</span>';d.appendChild(o)}}
- slog.appendChild(d);chatFollow(slog);return d;
+  return window.PaperChatView.renderChatMessage(entry,{
+    scroller:slog,animate,successMarkup:CHECK,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:true,
+    appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
+    onAction:(action,item)=>handleChatMessageAction(action,item,chatLog),
+    onAfterReveal:(_node,item)=>{if(item.previewReady&&isLatestStudioReply(item))appendStudioPreview(slog)}
+  });
 }
 function renderGeneralMessage(entry,animate=false){
- if(window.PaperChatView)return window.PaperChatView.renderChatMessage(entry,{
-  scroller:clog,animate,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:false,
-  appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
-  onAction:(action,item)=>handleChatMessageAction(action,item,gchat)
- });
- const d=document.createElement('div');d.className='b '+(entry.r==='u'?'u':'a')+(entry.e?' e':'')+((entry.r==='a'&&!entry.e)?' md':'');
- if(entry.r==='a'&&!entry.e){if(['minimax','stepfun'].includes(entry.thinkingModel)&&entry.thinkingDurationMs)createThinkingToggle(d,entry,false);else if(entry.thinkingModel==='gpt-6'&&entry.thinkingDurationMs)createGPTThinkingStatus(d,entry,false);const c=document.createElement('div');c.className='reply-content';d.appendChild(c);if(animate)revealReply(c,entry.t,clog).then(()=>fallbackMessageActions(d,gchat,entry));else{c.innerHTML=md(entry.t);fallbackMessageActions(d,gchat,entry)}}else{d.textContent=entry.t;if(entry.r==='a'&&entry.thinkingDurationMs){if(['minimax','stepfun'].includes(entry.thinkingModel))createThinkingToggle(d,entry,false);else if(entry.thinkingModel==='gpt-6')createGPTThinkingStatus(d,entry,false)}if(entry.r==='a')fallbackMessageActions(d,gchat,entry)}
- clog.appendChild(d);chatFollow(clog);return d;
+  return window.PaperChatView.renderChatMessage(entry,{
+    scroller:clog,animate,renderMarkdown:md,follow:chatFollow,reveal:revealReply,markdownOnError:false,
+    appendThinking:(node,item)=>{if(['minimax','stepfun'].includes(item.thinkingModel))createThinkingToggle(node,item,false);else if(item.thinkingModel==='gpt-6')createGPTThinkingStatus(node,item,false)},
+    onAction:(action,item)=>handleChatMessageAction(action,item,gchat)
+  });
 }
 function bubble(cls,text,ok,entry,animate=false){return renderStudioMessage({...entry,r:cls==='u'?'u':'a',t:text,e:cls==='a e'?1:0,ok:ok||entry?.ok},animate)}
 
@@ -355,66 +303,22 @@ function updateStudioReasoning(total){
  if(studioActiveThinkingReasoning){studioActiveThinkingReasoning.innerHTML=markup;if(!studioThinkingExpanded)studioActiveThinkingReasoning.scrollTop=studioActiveThinkingReasoning.scrollHeight;}
 }
 function finishStudioProgress(){studioProgressDone=true}
-function getThinkingStatus(result){
- if(window.PaperThinking) return window.PaperThinking.getThinkingStatus(result);
- if(result?.ok)return 'complete';
- const message=String(result?.msg||'');
- if(/AbortError|تم إيقاف|إيقاف الاستجابة/i.test(message))return 'stopped';
- if(result?.failureType==='connection'||/انقطع الاتصال|تعذّر الاتصال|الاتصال بالخادم|انتهت مهلة الاتصال/i.test(message))return 'interrupted';
- if(result?.failureType==='provider')return 'provider_error';
- return 'failed';
-}
-function formatThinkingDuration(ms){
- if(window.PaperThinking) return window.PaperThinking.formatThinkingDuration(ms);const n=Math.max(0,Math.round(ms/1000)),m=Math.floor(n/60),r=n%60;return 'استغرق التفكير '+(m?m+'m '+r+'s':r+'s')}
+function getThinkingStatus(result){return window.PaperThinking.getThinkingStatus(result)}
+function formatThinkingDuration(ms){return window.PaperThinking.formatThinkingDuration(ms)}
 function createThinkingToggle(container,entry,active=false){
- if(window.PaperThinking) return window.PaperThinking.createThinkingToggle(container,entry,active,{
- imageForModel:thinkingModelImage,
- renderMarkdown:md,
- activeReasoning:studioReasoningText,
- onActiveReasoningNode:node=>{studioActiveThinkingReasoning=node},
- onExpandedChange:expanded=>{if(active)studioThinkingExpanded=expanded}
-});
- const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
- const label=document.createElement('button');label.type='button';label.className='studio-thinking-label';const expanded=!!entry?.thinkingExpanded;label.setAttribute('aria-expanded',String(expanded));
- const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||'gpt-6');icon.alt='';
- const caption=document.createElement('span');
- if(active){caption.textContent='يفكر...';caption.classList.add('is-thinking')}
- else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='provider_error')caption.textContent='رفض مزود النموذج الطلب · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
- const chevron=document.createElementNS('http://www.w3.org/2000/svg','svg');chevron.setAttribute('viewBox','0 0 24 24');chevron.setAttribute('fill','none');chevron.setAttribute('stroke','currentColor');chevron.setAttribute('stroke-width','2');chevron.setAttribute('stroke-linecap','round');chevron.setAttribute('stroke-linejoin','round');chevron.classList.add('studio-thinking-chevron');
- const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d','m9 18 6-6-6-6');chevron.appendChild(path);
- label.append(icon,caption,chevron);
- const reasoning=document.createElement('div');reasoning.className='studio-thinking-live-reasoning md';reasoning.hidden=!active&&!expanded;
- reasoning.innerHTML=entry?.thinkingReasoning?md(entry.thinkingReasoning):(active&&studioReasoningText?md(studioReasoningText):'');
- if(active)studioActiveThinkingReasoning=reasoning;
- if(expanded)wrap.classList.add('is-expanded');
- label.addEventListener('click',()=>{const wasExpanded=label.getAttribute('aria-expanded')==='true',next=!wasExpanded;label.setAttribute('aria-expanded',String(next));wrap.classList.toggle('is-expanded',next);reasoning.hidden=!active&&!next;if(active)studioThinkingExpanded=next;if(!wasExpanded)reasoning.scrollTop=reasoning.scrollHeight});
- wrap.append(label,reasoning);container.appendChild(wrap);return wrap;
+  return window.PaperThinking.createThinkingToggle(container,entry,active,{
+    imageForModel:thinkingModelImage,
+    renderMarkdown:md,
+    activeReasoning:studioReasoningText,
+    onActiveReasoningNode:node=>{studioActiveThinkingReasoning=node},
+    onExpandedChange:expanded=>{if(active)studioThinkingExpanded=expanded}
+  });
 }
 function createStudioThinkingIndicator(container,entry,active=false){
- if(window.PaperThinking) return window.PaperThinking.createStudioThinkingIndicator(container,entry,active,thinkingModelImage,studioThinkingStarted||Date.now());
- const wrap=document.createElement('div');wrap.className='studio-thinking-wrap';
- const label=document.createElement('div');label.className='studio-thinking-label';
- const icon=document.createElement('img');icon.src=thinkingModelImage(entry?.thinkingModel||'gpt-6');icon.alt='';
- const caption=document.createElement('span');
- if(active){caption.textContent='يفكر...';caption.classList.add('thinking-clock');caption.dataset.start=String(studioThinkingStarted||Date.now())}
- else if(entry?.thinkingStatus==='interrupted')caption.textContent='انقطع الاتصال · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='stopped')caption.textContent='تم إيقاف الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else if(entry?.thinkingStatus==='failed')caption.textContent='تعذّر إكمال الاستجابة · '+formatThinkingDuration(entry.thinkingDurationMs);
- else caption.textContent='استغرق التفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
- label.append(icon,caption);wrap.append(label);container.appendChild(wrap);return wrap;
+  return window.PaperThinking.createStudioThinkingIndicator(container,entry,active,thinkingModelImage,studioThinkingStarted||Date.now());
 }
 function createGPTThinkingStatus(container,entry,active=false){
- if(window.PaperThinking) return window.PaperThinking.createGPTThinkingStatus(container,entry,active,thinkingModelImage);
- const wrap=document.createElement('div');wrap.className='gpt-thinking-status';
- const icon=document.createElement('img');icon.src=thinkingModelImage('gpt-6');icon.alt='';
- const caption=document.createElement('span');
- caption.textContent=active?'يفكر...':'استغرق تفكير '+formatThinkingDuration(entry?.thinkingDurationMs||0).replace('استغرق التفكير ','');
- if(active)caption.classList.add('is-thinking');
- wrap.append(icon,caption);container.appendChild(wrap);return wrap;
+  return window.PaperThinking.createGPTThinkingStatus(container,entry,active,thinkingModelImage);
 }
 function appendStudioProgress(container,studioMode=false){
  if(['minimax','stepfun'].includes(studioThinkingModel))createThinkingToggle(container,{thinkingModel:studioThinkingModel},true);
@@ -973,20 +877,11 @@ $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZ
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
 $('#studioCodeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-codepart]');if(b)showStudioCodePart(b.dataset.codepart)});
 function retryMessage(store,entry){
- if(cbusy||sbusy)return;
- const list=store===gchat?gchat:chatLog;
- let text;
- if(window.PaperChatMessages){
-  text=window.PaperChatMessages.prepareRetry(list,entry);
+  if(cbusy||sbusy)return;
+  const list=store===gchat?gchat:chatLog;
+  const text=window.PaperChatMessages.prepareRetry(list,entry);
   if(text===null)return;
- }else{
-  if(!entry?.retryText)return;
-  const index=list.indexOf(entry);
-  if(index<0)return;
-  text=entry.retryText;
-  if(index>0&&list[index-1]?.r==='u')list.splice(index-1,2);else list.splice(index,1);
- }
- if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
+  if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
 }
 let feedbackTarget=null;
 function openFeedback(store,entry,action){
@@ -1012,9 +907,7 @@ async function csend(text){
  const turn=await executeChatTurn(wrapGeneralChat(text),chatModel,chatAbortController.signal,'chat',event=>{
   if(event.type==='reasoning')updateStudioStreamProgress(event);
  });
- const entry=window.PaperChatMessages
-  ?window.PaperChatMessages.createConversationReply(turn,text,chatModel,studioThinkingExpanded,studioReasoningText)
-  :(()=>{const {result:r,partialAnswer:liveContent,durationMs:duration,status,reasoning,answerStarted}=turn;const partial=liveContent.trim();studioAnswerStarted=answerStarted;return {r:'a',t:r.ok?(r.text.trim()||'...'):(partial?partial+'\n\n'+(status==='stopped'?'تم إيقاف التوليد مع الاحتفاظ بالجزء المكتمل.':'توقف الاتصال قبل اكتمال الرد.'):r.msg),e:r.ok||!!partial?0:1,retryText:r.ok?null:text,thinkingDurationMs:duration,thinkingReasoning:reasoning||studioReasoningText,thinkingModel:chatModel,thinkingExpanded:studioThinkingExpanded,answerStarted,thinkingStatus:status}})();
+ const entry=window.PaperChatMessages.createConversationReply(turn,text,chatModel,studioThinkingExpanded,studioReasoningText);
  studioAnswerStarted=entry.answerStarted;
  finishStudioProgress(entry.thinkingStatus);gchat.push(entry);
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(entry.thinkingStatus==='stopped'?false:true);setStopButton($('#cgo'),false);

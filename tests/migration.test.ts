@@ -268,3 +268,24 @@ test("legacy version history and settings use the registered typed version modul
   assert.match(versions, /export function saveVersionSnapshot/);
   assert.doesNotMatch(app, /PaperProjectVersions\?\./);
 });
+
+test("legacy chat rendering and response helpers delegate exclusively to typed modules", () => {
+  const app = read("src/client/legacy.ts");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  for (const registration of [
+    "window.PaperChatRenderer = paperChatRenderer",
+    "window.PaperChatView = paperChatView",
+    "window.PaperThinking = paperThinking",
+    "window.PaperChatMessages = paperChatMessages",
+  ]) {
+    assert.ok(workspace.includes(registration), registration + " must be registered");
+    assert.ok(workspace.indexOf(registration) < workspace.indexOf('await import("@/client/legacy")'));
+  }
+  assert.match(app, /return window\.PaperChatRenderer\.revealReply\(/);
+  assert.match(app, /return window\.PaperChatView\.renderChatMessage\(entry/);
+  assert.match(app, /return window\.PaperThinking\.getThinkingStatus\(result\)/);
+  assert.match(app, /return window\.PaperThinking\.createThinkingToggle\(/);
+  assert.match(app, /window\.PaperChatMessages\.prepareRetry\(list,entry\)/);
+  assert.match(app, /window\.PaperChatMessages\.createConversationReply\(/);
+  assert.doesNotMatch(app, /function simulateSSE|function fallbackMessageActions|if\(window\.Paper(?:ChatRenderer|ChatView|Thinking|ChatMessages)\)/);
+});
