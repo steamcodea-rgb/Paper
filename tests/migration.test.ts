@@ -220,3 +220,16 @@ test("session persistence is owned by the typed session-store module before lega
   assert.match(store, /SESSION_STORAGE_KEY = "pb_sess"/);
   assert.doesNotMatch(app, /JSON\.parse\(localStorage\.getItem\('pb_sess'/);
 });
+
+test("legacy project and conversation persistence delegate to typed storage modules", () => {
+  const app = read("src/client/legacy.ts");
+  assert.match(app, /function works\(\)\{return window\.PaperProjects\.readProjects\(localStorage\)\}/);
+  assert.match(app, /function saveWork\(h\)\{window\.PaperProjects\.saveProject\(localStorage,pid,h\)\}/);
+  assert.match(app, /window\.PaperProjects\.deleteProject\(localStorage,b\.dataset\.id\)/);
+  assert.match(app, /window\.PaperProjects\.findProject\(localStorage,b\.dataset\.id\)/);
+  assert.match(app, /window\.PaperChatHistory\.loadChatHistory\(localStorage,'pb_gchat',40\)/);
+  assert.match(app, /function gsave\(\)\{window\.PaperChatHistory\.saveChatHistory\(localStorage,'pb_gchat',gchat,40\)\}/);
+  assert.match(app, /function save\(\)\{window\.PaperChatHistory\.saveProjectSnapshot\(localStorage,'pb_project'/);
+  assert.match(app, /window\.PaperChatHistory\.loadProjectSnapshot\(localStorage,'pb_project'\)/);
+  assert.doesNotMatch(app, /localStorage\.(?:getItem|setItem)\(['"]pb_(?:works|gchat|project)['"]/);
+});

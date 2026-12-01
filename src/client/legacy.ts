@@ -246,7 +246,7 @@ $('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
 $('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB:Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim:$('#versionAutoTrim').checked};const saved=window.PaperProjectVersions?.saveVersionSettings(localStorage,pid,settings);if(saved===false)toast('تعذر حفظ الإعدادات');$('#versionSettingsDialog').close();if(saved!==false)toast('تم حفظ إعدادات الإصدارات')};
 
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
-function save(){if(window.PaperChatHistory){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers});return}try{localStorage.setItem('pb_project',JSON.stringify({html,pid,chatLog:chatLog.slice(-30),vers:vers.slice(-5)}))}catch(e){}}
+function save(){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers})}
 let redoVersions=[];
 function updateVersionControls(){
   $('#menuUndo').disabled=vers.length<2;
@@ -615,9 +615,9 @@ document.addEventListener('click',e=>{if(!buildModelPicker.contains(e.target))cl
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBuildModelMenu()});
 syncBuildModelPicker();
 function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
-function works(){return window.PaperProjects?.readProjects(localStorage)||[]}
-function putWorks(a){if(window.PaperProjects){window.PaperProjects.writeProjects(localStorage,a);return}try{localStorage.setItem('pb_works',JSON.stringify(a))}catch(e){try{localStorage.setItem('pb_works',JSON.stringify(a.slice(0,3)))}catch(x){}}}
-function saveWork(h){if(window.PaperProjects){window.PaperProjects.saveProject(localStorage,pid,h);return}const m=h.match(/<title[^>]*>([^<]{1,60})/i);const w=works().filter(x=>x.id!==pid);w.unshift({id:pid,t:(m&&m[1].trim())||'صفحة بلا عنوان',ts:Date.now(),h});putWorks(w.slice(0,8));}
+function works(){return window.PaperProjects.readProjects(localStorage)}
+function putWorks(a){window.PaperProjects.writeProjects(localStorage,a)}
+function saveWork(h){window.PaperProjects.saveProject(localStorage,pid,h)}
 function renderWorks(){
   const w=works(),box=$('#wl');
   box.innerHTML=w.length?'':'<p class="n">لا توجد أعمال محفوظة بعد.</p>';
@@ -631,8 +631,8 @@ $('#worksBtn').onclick=()=>{renderWorks();$('#wdlg').showModal()};
 $('#wclose').onclick=()=>$('#wdlg').close();
 $('#wl').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.a==='del'){if(window.PaperProjects)window.PaperProjects.deleteProject(localStorage,b.dataset.id);else putWorks(works().filter(x=>x.id!==b.dataset.id));renderWorks();return}
-  const w=window.PaperProjects?window.PaperProjects.findProject(localStorage,b.dataset.id):works().find(x=>x.id===b.dataset.id);if(!w)return;
+  if(b.dataset.a==='del'){window.PaperProjects.deleteProject(localStorage,b.dataset.id);renderWorks();return}
+  const w=window.PaperProjects.findProject(localStorage,b.dataset.id);if(!w)return;
   html=w.h;pid=w.id;vers=[w.h];chatLog=[];delete sess.studio;putSess();show(html);tab(1);$('#wdlg').close();$('#res').scrollIntoView({behavior:'smooth',block:'start'});
 });
 $('#chips').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;q.value=t.dataset.p;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})});
@@ -893,7 +893,7 @@ function wrapGeneralChat(message){
     ?window.PaperPrompts.composeGeneralChatPrompt(CHAT_SYS,message)
     :CHAT_SYS+'\n\n### USER MESSAGE ###\n'+message+'\n### END USER MESSAGE ###';
 }
-let gchat=window.PaperChatHistory?window.PaperChatHistory.loadChatHistory(localStorage,'pb_gchat',40):[],cbusy=false;if(!window.PaperChatHistory){try{gchat=JSON.parse(localStorage.getItem('pb_gchat')||'[]')}catch(e){}}
+let gchat=window.PaperChatHistory.loadChatHistory(localStorage,'pb_gchat',40),cbusy=false;
 const clog=$('#clog'),cq=$('#cq');
 const chatModelPicker=$('#chatModelPicker'),chatModelToggle=$('#chatModelToggle'),chatModelMenu=$('#chatModelMenu');
 function syncChatModelPicker(){
@@ -920,7 +920,7 @@ chatModelMenu.addEventListener('click',e=>{
 document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))closeChatModelMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
 syncChatModelPicker();syncStudioModelPicker();
-function gsave(){if(window.PaperChatHistory){window.PaperChatHistory.saveChatHistory(localStorage,'pb_gchat',gchat,40);return}try{localStorage.setItem('pb_gchat',JSON.stringify(gchat.slice(-40)))}catch(e){}}
+function gsave(){window.PaperChatHistory.saveChatHistory(localStorage,'pb_gchat',gchat,40)}
 function md(t){return window.PaperChatMarkdown?window.PaperChatMarkdown.render(t):legacyMarkdownFallback(t)}
 function legacyMarkdownFallback(t){
 function inl(t){
@@ -1168,7 +1168,7 @@ addEventListener('message',e=>{const d=e.data;if(!d||(e.source!==pv.contentWindo
 slog.addEventListener('click',e=>{const b=e.target.closest('.cb button[data-a]');if(!b)return;const c=b.closest('.cb').querySelector('pre').textContent;if(b.dataset.a==='cp')copy(c);else{const p=parseReply(c);html=polish(p.html||c);show(html)}});
 $('#fresh').addEventListener('click',()=>$('#v-build').classList.remove('working'));
 try{
-  const sv=window.PaperChatHistory?window.PaperChatHistory.loadProjectSnapshot(localStorage,'pb_project'):JSON.parse(localStorage.getItem('pb_project')||'null');
+const sv=window.PaperChatHistory.loadProjectSnapshot(localStorage,'pb_project');
   if(sv&&sv.html){html=sv.html;pid=sv.pid||pid;chatLog=Array.isArray(sv.chatLog)?sv.chatLog:[];vers=(sv.vers&&sv.vers.length)?sv.vers:[sv.html];show(html);if(!readVersionSnapshots().length)recordVersionSnapshot('الإصدار الحالي');tab(1);setMsg('تم استرجاع مشروعك الأخير.');}
 }catch(e){}
 {const h0=location.hash.slice(1);if(h0==='chat'||h0==='lib')view(h0)}
