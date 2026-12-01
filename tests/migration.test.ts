@@ -289,3 +289,22 @@ test("legacy chat rendering and response helpers delegate exclusively to typed m
   assert.match(app, /window\.PaperChatMessages\.createConversationReply\(/);
   assert.doesNotMatch(app, /function simulateSSE|function fallbackMessageActions|if\(window\.Paper(?:ChatRenderer|ChatView|Thinking|ChatMessages)\)/);
 });
+
+test("legacy prompt, chat-turn, and Markdown behavior is owned by typed modules", () => {
+  const app = read("src/client/legacy.ts");
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  for (const registration of [
+    "window.PaperPrompts = paperPrompts",
+    "window.PaperChatTurn = paperChatTurn",
+    "window.PaperChatMarkdown = paperChatMarkdown",
+  ]) {
+    assert.ok(workspace.includes(registration), registration + " must be registered");
+    assert.ok(workspace.indexOf(registration) < workspace.indexOf('await import("@/client/legacy")'));
+  }
+  assert.match(app, /return window\.PaperPrompts\.composePagePrompt\(/);
+  assert.match(app, /return window\.PaperPrompts\.composePageChatPrompt\(/);
+  assert.match(app, /return window\.PaperPrompts\.composeGeneralChatPrompt\(/);
+  assert.match(app, /return window\.PaperChatTurn\.runChatTurn\(/);
+  assert.match(app, /function md\(t\)\{return window\.PaperChatMarkdown\.render\(t\)\}/);
+  assert.doesNotMatch(app, /legacyMarkdownFallback|function squeeze\(|if\(window\.Paper(?:Prompts|ChatTurn|ChatMarkdown)\)/);
+});
