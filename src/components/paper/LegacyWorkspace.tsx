@@ -16,6 +16,7 @@ import { paperProjectVersions } from "@/client/project-versions";
 import { paperProjects } from "@/client/projects";
 import { paperBuildPipeline } from "@/client/build-pipeline";
 import { paperPrompts } from "@/client/prompts";
+import { paperSessionStore } from "@/client/session-store";
 import DialogLayer from "./DialogLayer";
 import StudioView from "./StudioView";
 import WorkspaceHeader from "./WorkspaceHeader";
@@ -41,6 +42,7 @@ declare global {
     PaperProjects?: typeof paperProjects;
     PaperBuildPipeline?: typeof paperBuildPipeline;
     PaperPrompts?: typeof paperPrompts;
+    PaperSessionStore: typeof paperSessionStore;
   }
 }
 
@@ -63,6 +65,7 @@ export default function LegacyWorkspace() {
         window.PaperProjects = paperProjects;
         window.PaperBuildPipeline = paperBuildPipeline;
         window.PaperPrompts = paperPrompts;
+        window.PaperSessionStore = paperSessionStore;
         await import("@/client/legacy");
       })();
       window.__paperLegacyBootPromise.catch(() => {

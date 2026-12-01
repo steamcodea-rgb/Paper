@@ -40,7 +40,6 @@ function wrap(request,current,brief){
 const $=s=>document.querySelector(s);
 const q=$('#q'),go=$('#go'),msg=$('#msg'),pv=$('#pv'),code=$('#code');
 let html='',busy=false,buildAbortController=null;
-const st={get(k){try{return localStorage.getItem(k)||''}catch(e){return''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function setMsg(t,err){msg.textContent=t;msg.className=err?'err':''}
 $('#buildCardToggle').addEventListener('click',()=>{const open=$('#buildCardToggle').getAttribute('aria-expanded')!=='true';$('#buildCardToggle').setAttribute('aria-expanded',String(open));$('#load').classList.toggle('is-expanded',open)});
@@ -1084,8 +1083,8 @@ document.querySelectorAll('#v-lib .tab').forEach(t=>t.onclick=()=>{document.quer
 renderComp();renderIcons('');renderProm();
 
 /* ===== جلسات ChatGPT + صور Star X ===== */
-let sess={};try{sess=JSON.parse(localStorage.getItem('pb_sess')||'{}')}catch(e){}
-function putSess(){try{localStorage.setItem('pb_sess',JSON.stringify(sess))}catch(e){}}
+let sess=window.PaperSessionStore.loadSessions(localStorage);
+function putSess(){window.PaperSessionStore.saveSessions(localStorage,sess)}
 $('#fresh').addEventListener('click',()=>{delete sess.studio;putSess()});
 
 /* ===== هوية وألوان وتعديلات سريعة ===== */

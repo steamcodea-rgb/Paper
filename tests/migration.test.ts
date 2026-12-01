@@ -207,3 +207,16 @@ test("legacy page and preview helpers delegate to typed TypeScript modules", () 
   assert.match(app, /window\.PaperPreview\.extractPreviewCode\(source,part\)/);
   assert.match(read("src/client/page-parser.ts"), /export function polishPageHtml\(input: string\)/);
 });
+
+
+test("session persistence is owned by the typed session-store module before legacy boot", () => {
+  const workspace = read("src/components/paper/LegacyWorkspace.tsx");
+  const app = read("src/client/legacy.ts");
+  const store = read("src/client/session-store.ts");
+  assert.match(workspace, /window\.PaperSessionStore = paperSessionStore/);
+  assert.ok(workspace.indexOf("window.PaperSessionStore = paperSessionStore") < workspace.indexOf('await import("@/client/legacy")'));
+  assert.match(app, /window\.PaperSessionStore\.loadSessions\(localStorage\)/);
+  assert.match(app, /window\.PaperSessionStore\.saveSessions\(localStorage,sess\)/);
+  assert.match(store, /SESSION_STORAGE_KEY = "pb_sess"/);
+  assert.doesNotMatch(app, /JSON\.parse\(localStorage\.getItem\('pb_sess'/);
+});
