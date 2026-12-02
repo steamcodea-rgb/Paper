@@ -12,7 +12,8 @@ export default function DialogLayer({ children }: DialogLayerProps) {
         <div className="kl" id="kl" />
       </dialog>
 
-      <dialog id="chatFeedbackSheet" className="waraq-feedback-sheet" aria-labelledby="chatFeedbackHeading">
+      <div id="chatFeedbackBackdrop" className="waraq-feedback-backdrop" hidden />
+      <section id="chatFeedbackSheet" className="waraq-feedback-sheet" role="dialog" aria-modal="true" aria-labelledby="chatFeedbackHeading" aria-hidden="true" hidden>
         <button type="button" className="feedback-close" id="chatFeedbackClose" aria-label="إغلاق التعليقات">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
@@ -27,7 +28,7 @@ export default function DialogLayer({ children }: DialogLayerProps) {
           <textarea className="feedback-note" id="chatFeedbackNote" maxLength={2000} placeholder="نقدر ملاحظاتك، يرجى مشاركة أي تعليقات أو اقتراحات لديك لمساعدتنا على التحسين." />
           <button type="submit" className="btn main feedback-submit" id="chatFeedbackSend">إرسال</button>
         </form>
-      </dialog>
+      </section>
 
       <dialog id="edlg">
         <h2>سجل الفحص والأخطاء</h2>
