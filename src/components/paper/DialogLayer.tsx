@@ -13,13 +13,20 @@ export default function DialogLayer({ children }: DialogLayerProps) {
       </dialog>
 
       <dialog id="feedbackDialog" className="feedback-dialog" aria-labelledby="feedbackTitle">
-        <h3 id="feedbackTitle">شاركنا تجربتك</h3>
-        <p id="feedbackHint">ما الذي جعل تجربتك جيدة؟</p>
+        <button type="button" className="feedback-close" id="feedbackClose" aria-label="إغلاق التعليقات">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+        </button>
+        <h3 id="feedbackTitle">تعليقات</h3>
         <form id="feedbackForm">
-          <textarea id="feedbackNote" maxLength={2000} placeholder="اكتب ملاحظتك هنا..." required />
+          <div className="feedback-categories" role="group" aria-label="تصنيف التعليق">
+            <button type="button" className="feedback-category" data-feedback-category="unsafe">ضار / غير آمن</button>
+            <button type="button" className="feedback-category" data-feedback-category="fake">مزيف</button>
+            <button type="button" className="feedback-category" data-feedback-category="unhelpful">غير مفيد</button>
+            <button type="button" className="feedback-category" data-feedback-category="other">آخرون</button>
+          </div>
+          <textarea id="feedbackNote" maxLength={2000} placeholder="نقدر ملاحظاتك، يرجى مشاركة أي تعليقات أو اقتراحات لديك لمساعدتنا على التحسين." />
           <div className="feedback-actions">
-            <button type="button" className="btn" id="feedbackCancel">إلغاء</button>
-            <button type="submit" className="btn main" id="feedbackSend">إرسال الملاحظة</button>
+            <button type="submit" className="btn main" id="feedbackSend">إرسال</button>
           </div>
         </form>
       </dialog>
