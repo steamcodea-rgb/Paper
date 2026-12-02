@@ -253,7 +253,6 @@ const translations: Record<string, string> = {
   "لم يتم العثور على نتائج": "No results found",
   "اكتب رسالة...": "Write a message...",
   "صفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.": "The page exceeds the 30,000-character editing limit. Start a new page with a shorter description.",
-  "اسمح بفتح النوافذ المنبثقة": "Allow pop-ups to open",
   "تم تجهيز ملف ZIP": "ZIP file is ready",
   "تعذّر إنشاء ملف ZIP على هذا الجهاز": "Could not create a ZIP file on this device",
   "مثال: غيّر اللون الرئيسي إلى الأخضر وأضف قسم آراء العملاء.": "Example: Change the primary color to green and add a testimonials section.",
