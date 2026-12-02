@@ -5,6 +5,7 @@ import ModelAssets from "@/components/paper/ModelAssets";
 export const metadata: Metadata = {
   title: "Paper — AI Page Studio",
   description: "Create and refine web pages with AI.",
+  verification: { google: "RwEH0-azvvioMeMjiGZrCMvBCTC05vBoZw-9rGhz_lg" },
   robots: { index: false, follow: false },
 };
 
