@@ -156,13 +156,26 @@ function ensureSheet(): HTMLElement {
   return root;
 }
 
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
 function showToast(message: string): void {
   const toast = document.querySelector<HTMLElement>("#toast");
   if (!toast) return;
   toast.textContent = message;
-  if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
-    (toast as HTMLElement & { showPopover: () => void }).showPopover();
+  try {
+    (toast as HTMLElement & { showPopover?: () => void }).showPopover?.();
+  } catch {
+    // The visible class still provides the toast fallback.
   }
+  toast.classList.add("on");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("on");
+    try {
+      (toast as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+    } catch {
+      // Ignore browsers that do not support the Popover API.
+    }
+  }, 1800);
 }
 
 function handleEscape(event: KeyboardEvent): void {
