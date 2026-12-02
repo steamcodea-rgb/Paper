@@ -19,6 +19,13 @@ test("Next.js mounts the workspace and dynamically imports its TypeScript contro
   assert.doesNotMatch(component, /<iframe/);
 });
 
+test("the legacy controller is strict TypeScript without compiler suppression directives", () => {
+  const app = read("src/client/legacy.ts");
+  const config = JSON.parse(read("tsconfig.json"));
+  assert.equal(config.compilerOptions.strict, true);
+  assert.doesNotMatch(app, /^\\s*\\/\\/\\s*@ts-(?:nocheck|ignore|expect-error)\\b/m);
+});
+
 test("typed AI services are registered before the TypeScript DOM controller starts", () => {
   const component = read("src/components/paper/LegacyWorkspace.tsx");
   const app = read("src/client/legacy.ts");
