@@ -225,8 +225,8 @@ test("legacy project and conversation persistence delegate to typed storage modu
   const app = read("src/client/legacy.ts");
   assert.match(app, /function works\(\)\{return window\.PaperProjects\.readProjects\(localStorage\)\}/);
   assert.match(app, /function saveWork\(h(?:: string)?\)(?:: void)?\s*\{window\.PaperProjects\.saveProject\(localStorage,pid,h\)\}/);
-  assert.match(app, /window\.PaperProjects\.deleteProject\(localStorage,b\.dataset\.id\)/);
-  assert.match(app, /window\.PaperProjects\.findProject\(localStorage,b\.dataset\.id\)/);
+  assert.match(app, /window\.PaperProjects\.deleteProject\(localStorage,(?:b\.dataset\.id|projectId)\)/);
+  assert.match(app, /window\.PaperProjects\.findProject\(localStorage,(?:b\.dataset\.id|projectId)\)/);
   assert.match(app, /window\.PaperChatHistory\.loadChatHistory\(localStorage,'pb_gchat',40\)/);
   assert.match(app, /function gsave\(\)\{window\.PaperChatHistory\.saveChatHistory\(localStorage,'pb_gchat',gchat,40\)\}/);
   assert.match(app, /function save\(\)\{window\.PaperChatHistory\.saveProjectSnapshot\(localStorage,'pb_project'/);
