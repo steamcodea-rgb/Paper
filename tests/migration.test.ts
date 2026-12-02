@@ -67,6 +67,12 @@ test("open-use gateway has no per-user or per-IP usage quota", () => {
   assert.doesNotMatch(route, /new Response\(upstream\.body/);
 });
 
+test("Nox GPT-6 requests use the documented model identifier and message contract", () => {
+  const route = read("src/app/api/chat/route.ts");
+  assert.match(route, /JSON\.stringify\(\{ message: prompt, model: "GPT-6"/);
+  assert.doesNotMatch(route, /model: "default"/);
+});
+
 test("model artwork resolves from embedded assets instead of broken root-relative URLs", () => {
   const app = read("src/client/legacy.ts");
   const builder = read("src/components/paper/BuilderView.tsx");
