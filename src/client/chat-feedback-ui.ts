@@ -25,6 +25,28 @@ let active: OpenFeedbackOptions | null = null;
 let selectedLike = new Set<string>();
 let selectedDislike = "";
 
+let toastTimer: ReturnType<typeof setTimeout> | undefined;
+function showFeedbackToast(message: string): void {
+  const toast = document.querySelector<HTMLElement>("#toast");
+  if (!toast) return;
+  toast.textContent = message;
+  try {
+    (toast as HTMLElement & { showPopover?: () => void }).showPopover?.();
+  } catch {
+    // Keep the class-based fallback for browsers without Popover support.
+  }
+  toast.classList.add("on");
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    toast.classList.remove("on");
+    try {
+      (toast as HTMLElement & { hidePopover?: () => void }).hidePopover?.();
+    } catch {
+      // Ignore unsupported Popover APIs.
+    }
+  }, 1800);
+}
+
 function ensureSheet(): HTMLElement {
   if (root?.isConnected) return root;
   root = document.createElement("div");
@@ -117,25 +139,13 @@ function ensureSheet(): HTMLElement {
       const onSave = current.onSave;
       closeFeedbackSheet();
       onSave();
-      const toast = document.querySelector<HTMLElement>("#toast");
-      if (toast) {
-        toast.textContent = "تم إرسال ملاحظاتك";
-        if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
-          (toast as HTMLElement & { showPopover: () => void }).showPopover();
-        }
-      }
+      showFeedbackToast("تم إرسال ملاحظاتك");
     } catch {
       if (submit) {
         submit.disabled = false;
         submit.textContent = "إعادة المحاولة";
       }
-      const toast = document.querySelector<HTMLElement>("#toast");
-      if (toast) {
-        toast.textContent = "تعذّر إرسال ملاحظاتك، حاول مرة أخرى";
-        if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
-          (toast as HTMLElement & { showPopover: () => void }).showPopover();
-        }
-      }
+      showFeedbackToast("تعذّر إرسال ملاحظاتك، حاول مرة أخرى");
     }
   });
   document.addEventListener("keydown", handleEscape);
