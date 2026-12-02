@@ -46,7 +46,7 @@ type PaperSelectorMap = {
   '#q': HTMLTextAreaElement; '#go': HTMLButtonElement; '#msg': HTMLElement; '#pv': PaperPreviewFrame; '#code': HTMLElement;
   '#studio': HTMLElement; '#slog': HTMLElement; '#sq': HTMLTextAreaElement; '#spv': PaperPreviewFrame; '#clog': HTMLElement; '#cq': HTMLTextAreaElement;
   '#versionLimit': HTMLInputElement; '#versionStorageLimit': HTMLInputElement; '#versionAutoTrim': HTMLInputElement;
-  '#versionHistoryDialog': HTMLDialogElement; '#versionSettingsDialog': HTMLDialogElement; '#chatFeedbackSheet': HTMLDialogElement;
+  '#versionHistoryDialog': HTMLDialogElement; '#versionSettingsDialog': HTMLDialogElement; '#chatFeedbackSheet': HTMLElement; '#chatFeedbackBackdrop': HTMLElement;
   '#wdlg': HTMLDialogElement; '#edlg': HTMLDialogElement; '#pdlg': HTMLDialogElement; '#kdlg': HTMLDialogElement;
   '#studioMenu': HTMLDetailsElement; '#more': HTMLDetailsElement; '#sf': HTMLFormElement; '#f': HTMLFormElement; '#cf': HTMLFormElement; '#chatFeedbackForm': HTMLFormElement;
   '#chatFeedbackNote': HTMLTextAreaElement; '#chatFeedbackClose': HTMLButtonElement; '#previewAddress': HTMLInputElement; '#kq': HTMLInputElement; '#cw': HTMLInputElement; '#ch': HTMLInputElement; '#isr': HTMLInputElement;
@@ -875,7 +875,7 @@ function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action
     button.classList.toggle('is-selected',selected);
     button.setAttribute('aria-pressed',String(selected));
   });
-  $('#chatFeedbackSheet').showModal();$('#chatFeedbackNote').focus({preventScroll:true});
+  openFeedbackSheet();
 }
 function cbub(entry: ChatMessageRecord,animate=false){return renderGeneralMessage(entry,animate)}
 function crender(animateLast=false){
@@ -899,7 +899,11 @@ async function csend(text: string){
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(entry.thinkingStatus==='stopped'?false:true);setStopButton($('#cgo'),false);
 }
 
-$('#chatFeedbackClose').onclick=()=>$('#chatFeedbackSheet').close();
+$('#chatFeedbackClose').onclick=closeFeedbackSheet;
+$('#chatFeedbackBackdrop').onclick=closeFeedbackSheet;
+document.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Escape'&&!$('#chatFeedbackSheet').hidden)closeFeedbackSheet()});
+function openFeedbackSheet(){const sheet=$('#chatFeedbackSheet');$('#chatFeedbackBackdrop').hidden=false;sheet.hidden=false;requestAnimationFrame(()=>{sheet.classList.add('is-visible');sheet.setAttribute('aria-hidden','false');$('#chatFeedbackNote').focus({preventScroll:true})});}
+function closeFeedbackSheet(){const sheet=$('#chatFeedbackSheet');sheet.classList.remove('is-visible');sheet.setAttribute('aria-hidden','true');$('#chatFeedbackBackdrop').hidden=true;window.setTimeout(()=>{if(!sheet.classList.contains('is-visible'))sheet.hidden=true},260)}
 $('#chatFeedbackForm').addEventListener('click',(event: MouseEvent)=>{
   const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-feedback-category]'):null;
   if(!target)return;
@@ -910,7 +914,7 @@ $('#chatFeedbackForm').addEventListener('click',(event: MouseEvent)=>{
     button.setAttribute('aria-pressed',String(selected));
   });
 });
-$('#chatFeedbackForm').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#chatFeedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry as Parameters<typeof window.PaperChatFeedback.saveFeedback>[1],action,source,note,undefined,feedbackCategory);gsave();save();$('#chatFeedbackSheet').close();feedbackTarget=null;feedbackCategory=undefined;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
+$('#chatFeedbackForm').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#chatFeedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry as Parameters<typeof window.PaperChatFeedback.saveFeedback>[1],action,source,note,undefined,feedbackCategory);gsave();save();closeFeedbackSheet();feedbackTarget=null;feedbackCategory=undefined;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();csend(cq.value)});
 $('#cgo').addEventListener('click',(e: MouseEvent)=>{if(cbusy){e.preventDefault();chatAbortController?.abort()}});
 $('#sgo').addEventListener('click',(e: MouseEvent)=>{if(sbusy){e.preventDefault();studioAbortController?.abort()}});
