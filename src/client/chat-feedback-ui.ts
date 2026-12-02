@@ -147,6 +147,10 @@ function handleEscape(event: KeyboardEvent): void {
 }
 
 export function openFeedbackSheet(options: OpenFeedbackOptions): void {
+  // A message accepts one feedback submission only, regardless of its type.
+  // Keep the already-selected action visible and prevent reopening its sheet.
+  if (options.entry.feedback?.type === "like" || options.entry.feedback?.type === "dislike") return;
+
   const sheet = ensureSheet();
   active = options;
   selectedLike = new Set();
