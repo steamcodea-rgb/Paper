@@ -18,9 +18,9 @@ import type { ThinkingStatus } from "./thinking";
 // إعدادات الاتصال: المفاتيح السرية محفوظة في Vercel Environment Variables فقط.
 const CHAT_API_URL = '/api/chat';
 const MODEL_IMAGE_URLS: Record<ModelId, string> = {
-  "gpt-6": document.querySelector('meta[name="paper-model-image-gpt6"]')?.content || "",
-  minimax: document.querySelector('meta[name="paper-model-image-minimax"]')?.content || "",
-  stepfun: document.querySelector('meta[name="paper-model-image-stepfun"]')?.content || ""
+  "gpt-6": document.querySelector<HTMLMetaElement>('meta[name="paper-model-image-gpt6"]')?.content || "",
+  minimax: document.querySelector<HTMLMetaElement>('meta[name="paper-model-image-minimax"]')?.content || "",
+  stepfun: document.querySelector<HTMLMetaElement>('meta[name="paper-model-image-stepfun"]')?.content || ""
 };
 document.querySelectorAll<HTMLElement>("[data-paper-model-image]").forEach(image => {
   const model = image.dataset.paperModelImage;
@@ -38,17 +38,31 @@ const RULES=[
 function wrap(request: string,current: string = html,brief: string = ''): string {
   return window.PaperPrompts.composePagePrompt({rules:RULES,hint:hintLine(),request,current,brief});
 }
-const $=s=>document.querySelector(s);
+type PaperSelectorMap = {
+  '#q': HTMLTextAreaElement; '#go': HTMLButtonElement; '#msg': HTMLElement; '#pv': HTMLIFrameElement; '#code': HTMLElement;
+  '#studio': HTMLElement; '#slog': HTMLElement; '#sq': HTMLTextAreaElement; '#spv': HTMLIFrameElement; '#clog': HTMLElement; '#cq': HTMLTextAreaElement;
+  '#versionLimit': HTMLInputElement; '#versionStorageLimit': HTMLInputElement; '#versionAutoTrim': HTMLInputElement;
+  '#versionHistoryDialog': HTMLDialogElement; '#versionSettingsDialog': HTMLDialogElement; '#feedbackDialog': HTMLDialogElement;
+  '#wdlg': HTMLDialogElement; '#edlg': HTMLDialogElement; '#pdlg': HTMLDialogElement; '#kdlg': HTMLDialogElement;
+  '#studioMenu': HTMLDetailsElement; '#more': HTMLDetailsElement; '#sf': HTMLFormElement; '#f': HTMLFormElement; '#cf': HTMLFormElement; '#feedbackForm': HTMLFormElement;
+  '#feedbackNote': HTMLTextAreaElement; '#previewAddress': HTMLInputElement; '#kq': HTMLInputElement; '#cw': HTMLInputElement; '#ch': HTMLInputElement; '#isr': HTMLInputElement;
+  '#buildThinkingIcon': HTMLImageElement; '#buildModelCurrentIcon': HTMLImageElement; '#chatModelCurrentIcon': HTMLImageElement; '#studioModelCurrentIcon': HTMLImageElement;
+};
+const $ = <S extends string>(selector: S): S extends keyof PaperSelectorMap ? PaperSelectorMap[S] : HTMLElement => {
+  const element = document.querySelector(selector);
+  if (!element) throw new Error(`Required Paper element not found: ${selector}`);
+  return element as S extends keyof PaperSelectorMap ? PaperSelectorMap[S] : HTMLElement;
+};
 const q=$('#q'),go=$('#go'),msg=$('#msg'),pv=$('#pv'),code=$('#code');
 let html='',busy=false,buildAbortController: AbortController | null = null;
 
 function setMsg(t: string, err = false){msg.textContent=t;msg.className=err?'err':''}
 $('#buildCardToggle').addEventListener('click',()=>{const open=$('#buildCardToggle').getAttribute('aria-expanded')!=='true';$('#buildCardToggle').setAttribute('aria-expanded',String(open));$('#load').classList.toggle('is-expanded',open)});
-function parseReply(raw){
+function parseReply(raw: string){
   return parsePageReply(raw);
 }
-const extract=t=>parseReply(t).html;
-function show(h){
+const extract=(t: string): string=>parseReply(t).html;
+function show(h: string): void {
   $('#load').classList.remove('on');$('#stage').classList.remove('first-build-loading');$('#frame').classList.add('preview-loading');
   onPage(h);previewPath='/index.html';updatePreviewAddress(previewPath);
   errs.length=0;analysisFindings.length=0;$('#errBtn').textContent='السجل (0)';setDoc(pv,h);code.textContent=h; $('#res').classList.add('on');fit();
@@ -70,7 +84,7 @@ const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو
 async function callApi(prompt: string,onRetry: (message: string) => void = () => {},key: string | null = null,onStage?: (stage: ApiStage) => void,onDelta?: (delta: StreamDelta) => void,model: ModelId = selectedBuildModel,signal?: AbortSignal): Promise<ApiResponse>{
  lastPrompt=prompt;
  return window.PaperAIClient.callApi({
-  prompt,onRetry,key,sessionId:key?sess[key]:null,onStage,onDelta,model,signal,
+  prompt,onRetry,key,sessionId:key?sess[key]:undefined,onStage,onDelta,model,signal,
   onSession:sessionId=>{if(key){sess[key]=sessionId;putSess()}}
  });
 }
@@ -123,14 +137,15 @@ async function build(text: string): Promise<void> {
   const tick=setInterval(()=>{$('#lt').textContent=Math.round((Date.now()-t0)/1000)+' ث'},1000);
   const stageOrder: ApiStage[]=['sending','waiting','first_token','streaming','completed','parsed'];
   const labels: Partial<Record<ApiStage,string>>={sending:'إرسال الطلب إلى النموذج',waiting:'تم الاتصال بالخادم · بانتظار أول جزء',first_token:'وصل أول جزء من استجابة النموذج',streaming:'استقبال النص من النموذج',completed:'اكتمل تدفق الاستجابة',parsed:'تجهيز الرد للمعاينة',failed:'تعذّر إكمال الاستجابة'};
-  const buildStage=(stage: ApiStage): void=>{
-    const stageLabel=labels[stage];if(!stageLabel)return;
+  const buildStage=(stage: string): void=>{
+    const typedStage=stage as ApiStage;
+    const stageLabel=labels[typedStage];if(!stageLabel)return;
     $('#lp').textContent=stageLabel;
     const list=$('#buildCardList');
-    if(stage==='failed'){
+    if(typedStage==='failed'){
       const item=document.createElement('div');item.className='build-card-item is-active';item.innerHTML='<span class="build-step-mark">!</span><span></span>';const message=item.lastElementChild;if(message)message.textContent=stageLabel;list.appendChild(item);return;
     }
-    const index=stageOrder.indexOf(stage);
+    const index=stageOrder.indexOf(typedStage);
     if(index<0)return;
     [...list.children].forEach((item,i)=>{
       item.classList.toggle('is-done',i<index);
@@ -144,7 +159,7 @@ async function build(text: string): Promise<void> {
       item.append(mark,label);list.appendChild(item);
     }
     list.scrollIntoView({block:'nearest'});
-    if(stage==='parsed')$('#buildCardList').lastElementChild?.classList.add('is-done');
+    if(typedStage==='parsed')$('#buildCardList').lastElementChild?.classList.add('is-done');
   };
   $('#buildCardToggle').onclick=()=>{
     const expanded=$('#load').classList.toggle('is-expanded');
@@ -158,7 +173,7 @@ async function build(text: string): Promise<void> {
     const expanded=$('#buildPlan').classList.toggle('is-expanded');
     $('#buildPlanToggle').setAttribute('aria-expanded',String(expanded));
   };
-  const buildDelta=(event: StreamDelta): void=>{
+  const buildDelta=(event: {type: string; total?: string}): void=>{
     if(event.type==='reasoning'&&['stepfun','minimax'].includes(activeModel)){
       thinkingPanel.hidden=false;
       thinkingText.innerHTML=md(event.total||'');if(!thinkingPanel.classList.contains('is-expanded'))thinkingText.scrollTop=thinkingText.scrollHeight;
@@ -248,7 +263,7 @@ function onPage(h: string): void {
 const chatFollowState=new WeakMap<HTMLElement,{follow: boolean}>();
 function chatFollow(scroller: HTMLElement,force=false){
   let state=chatFollowState.get(scroller);
-  if(!state){state={follow:true};chatFollowState.set(scroller,state);scroller.addEventListener('scroll',()=>{const gap=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop;state.follow=gap<=42;},{passive:true});}
+  if(!state){const createdState={follow:true};state=createdState;chatFollowState.set(scroller,createdState);scroller.addEventListener('scroll',()=>{const gap=scroller.scrollHeight-scroller.clientHeight-scroller.scrollTop;createdState.follow=gap<=42;},{passive:true});}
   if(force)state.follow=true;
   if(state.follow)scroller.scrollTop=scroller.scrollHeight;
 }
@@ -281,7 +296,7 @@ let studioProgressDone=false;
 let studioAbortController: AbortController | null = null,chatAbortController: AbortController | null = null;
 let studioActiveThinkingReasoning: HTMLElement | null = null,studioReasoningText='',studioThinkingModel: ModelId='gpt-6',studioThinkingExpanded=false,studioAnswerStarted=false;
 function activeBuildModelImage(model=selectedBuildModel){return MODEL_IMAGE_URLS[model]||MODEL_IMAGE_URLS['gpt-6']}
-function thinkingModelImage(model: ModelId): string {return MODEL_IMAGE_URLS[model]||MODEL_IMAGE_URLS['gpt-6']}
+function thinkingModelImage(model: string): string {const modelId: ModelId=model==='minimax'||model==='stepfun'?model:'gpt-6';return MODEL_IMAGE_URLS[modelId]||MODEL_IMAGE_URLS['gpt-6']}
 function startStudioProgress(model: ModelId='gpt-6'){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText='';studioThinkingModel=model;studioThinkingExpanded=false;studioAnswerStarted=false}
 function advanceStudioApiStage(_stage?: string): void {}
 function updateStudioStreamProgress(event: StreamDelta){if(!event||studioProgressDone)return;if(event.type==='reasoning')updateStudioReasoning(event.total||'')}
@@ -560,7 +575,7 @@ const PROM: Array<[string, Array<[string, string]>]> = [["أنواع صفحات"
 let lastPrompt='';
 let tt: ReturnType<typeof setTimeout> | undefined;function toast(m: string): void {const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
 async function copy(t: string): Promise<void> {let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-let chatReturnView: 'build' | 'chat' | 'lib'='build';function view(v: 'build' | 'chat' | 'lib'): void {if(v==='chat'){const active=document.querySelector<HTMLButtonElement>('#nav button.on');const activeView=active?.dataset.v;if(activeView==='build'||activeView==='chat'||activeView==='lib')chatReturnView=activeView}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll<HTMLButtonElement>('#nav button').forEach(button=>button.classList.toggle('on',button.dataset.v===v));if(v==='build'){fit();if(busy||sbusy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
+let chatReturnView: 'build' | 'chat' | 'lib'='build';function view(v: 'build' | 'chat' | 'lib'): void {if(v==='chat'){const active=document.querySelector<HTMLButtonElement>('#nav button.on');const activeView=active?.dataset.v;if(activeView==='build'||activeView==='chat'||activeView==='lib')chatReturnView=activeView}else{chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll<HTMLButtonElement>('#nav button').forEach(button=>button.classList.toggle('on',button.dataset.v===v));if(v==='build'){fit();if(busy||sbusy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
 $('#nav').onclick=(event: MouseEvent)=>{const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('button'):null;if(!button)return;const nextView=button.dataset.v;if(nextView!=='build'&&nextView!=='chat'&&nextView!=='lib')return;view(nextView);history.replaceState(null,'',nextView==='build'?location.pathname+location.search:'#'+nextView)};
 $('#chatExit').onclick=()=>{const target=chatReturnView==='chat'?'build':chatReturnView;view(target);history.replaceState(null,'',target==='build'?location.pathname+location.search:'#'+target)};
 function goBuild(text: string): void {view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
