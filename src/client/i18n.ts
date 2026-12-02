@@ -268,7 +268,6 @@ const translations: Record<string, string> = {
   "موقع لعيادة أسنان، هادئ ومطمئن، فيه حجز موعد.": "A calm, reassuring dental clinic website with appointment booking.",
   "صفحة حاسبة قسط شهري بتصميم بسيط.": "A simple monthly installment calculator page.",
   "معاينة": "Preview",
-  "اسمح بفتح النوافذ المنبثقة": "Allow pop-ups",
   "معاينة الصفحة": "Page preview",
   "معاينة محلية": "Local preview",
   "المزيد من الخيارات": "More options",
