@@ -1878,3 +1878,33 @@ body.paper-language-en .studio-device-submenu button {
   direction: ltr !important;
   text-align: left !important;
 }
+
+/* Final English LTR coverage for legacy controls that still declare RTL inline or in base styles. */
+body.paper-language-en .studio-device-menu,
+body.paper-language-en .studio-device-submenu {
+  direction: ltr !important;
+  text-align: left !important;
+}
+body.paper-language-en .studio-device-menu button,
+body.paper-language-en .studio-device-submenu button,
+body.paper-language-en .studio-device-menu [role="menuitem"],
+body.paper-language-en .studio-device-submenu [role="menuitem"] {
+  direction: ltr !important;
+  text-align: left !important;
+}
+body.paper-language-en .studio .chatp > .sform.conversation-composer > textarea,
+body.paper-language-en .studio .chatp > .sform.conversation-composer > textarea::placeholder,
+body.paper-language-en .studio .studio-chat-layout .conversation-composer textarea {
+  direction: ltr !important;
+  text-align: left !important;
+}
+body.paper-language-en #kdlg #kq,
+body.paper-language-en #kdlg .kl button,
+body.paper-language-en #kdlg .kl {
+  direction: ltr !important;
+  text-align: left !important;
+}
+body.paper-language-en .msg-actions,
+body.paper-language-en .studio-code-tabs {
+  direction: ltr !important;
+}
