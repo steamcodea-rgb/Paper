@@ -255,19 +255,19 @@ test("feedback storage and both bottom-sheet interfaces use typed modules", () =
   const feedbackUI = read("src/client/chat-feedback-ui.ts");
   const storage = read("src/client/session-store.ts");
   assert.match(feedback, /export function saveFeedback/);
-  assert.match(feedback, /storage\\.setItem\\("pb_feedback", JSON\\.stringify\\(history\\.slice\\(-100\\)\\)\\)/);
-  assert.match(workspace, /window\\.PaperChatFeedbackUI = paperChatFeedbackUI/);
-  assert.match(app, /window\\.PaperChatFeedbackUI\\.open/);
-  assert.match(feedbackUI, /const LIKE_OPTIONS = \\[/);
-  assert.match(feedbackUI, /const DISLIKE_OPTIONS = \\[/);
+  assert.match(feedback, /storage\.setItem\("pb_feedback", JSON\.stringify\(history\.slice\(-100\)\)\)/);
+  assert.match(workspace, /window\.PaperChatFeedbackUI = paperChatFeedbackUI/);
+  assert.match(app, /window\.PaperChatFeedbackUI\.open/);
+  assert.match(feedbackUI, /const LIKE_OPTIONS = \[/);
+  assert.match(feedbackUI, /const DISLIKE_OPTIONS = \[/);
   assert.match(feedbackUI, /role="dialog"/);
   assert.match(feedbackUI, /data-feedback-option/);
   assert.match(feedbackUI, /data-feedback-category/);
-  assert.match(app, /window\\.PaperSessionStore\\.getStoredValue\\(localStorage,'pb_build_model'\\)/);
-  assert.match(app, /window\\.PaperSessionStore\\.setStoredValue\\(localStorage,'pb_build_model',selectedBuildModel\\)/);
+  assert.match(app, /window\.PaperSessionStore\.getStoredValue\(localStorage,'pb_build_model'\)/);
+  assert.match(app, /window\.PaperSessionStore\.setStoredValue\(localStorage,'pb_build_model',selectedBuildModel\)/);
   assert.match(storage, /export function getStoredValue/);
   assert.match(storage, /export function setStoredValue/);
-  assert.doesNotMatch(app, /localStorage\\.(?:getItem|setItem)\\(['"]pb_(?:build_model|feedback)['"]/);
+  assert.doesNotMatch(app, /localStorage\.(?:getItem|setItem)\(['"]pb_(?:build_model|feedback)['"]/);
 });
 
 test("clearing a fresh project always uses the typed chat-history storage module", () => {
