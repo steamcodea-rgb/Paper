@@ -139,17 +139,20 @@ export function createGPTThinkingStatus(
   active: boolean,
   imageForModel: (model: string) => string,
 ): HTMLDivElement {
+  // GPT-6 uses the shared thinking presentation, but intentionally has no reasoning
+  // toggle or reasoning content attached to it.
   const wrap = document.createElement("div");
-  wrap.className = "gpt-thinking-status";
+  wrap.className = "studio-thinking-wrap";
+  const label = document.createElement("div");
+  label.className = "studio-thinking-label";
   const icon = document.createElement("img");
   icon.src = imageForModel("gpt-6");
   icon.alt = "";
   const caption = document.createElement("span");
-  caption.textContent = active
-    ? "يفكر..."
-    : "استغرق تفكير " + formatThinkingDuration(entry?.thinkingDurationMs || 0).replace("استغرق التفكير ", "");
+  caption.textContent = getThinkingCaption(entry, active);
   if (active) caption.classList.add("is-thinking");
-  wrap.append(icon, caption);
+  label.append(icon, caption);
+  wrap.append(label);
   container.appendChild(wrap);
   return wrap;
 }
