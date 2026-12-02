@@ -253,7 +253,7 @@ test("legacy feedback and model preferences delegate to typed storage modules", 
   const feedback = read("src/client/chat-feedback.ts");
   const storage = read("src/client/session-store.ts");
   assert.match(workspace, /window\.PaperChatFeedback = paperChatFeedback/);
-  assert.match(app, /window\.PaperChatFeedback\.saveFeedback\(localStorage,entry as Parameters<typeof window\.PaperChatFeedback\.saveFeedback>\[1\],action,source,note\)/);
+  assert.match(app, /window\.PaperChatFeedback\.saveFeedback\(localStorage,entry as Parameters<typeof window\.PaperChatFeedback\.saveFeedback>\[1\],action,source,note,undefined,feedbackCategory\)/);
   assert.match(feedback, /storage\.setItem\("pb_feedback", JSON\.stringify\(history\.slice\(-100\)\)\)/);
   assert.match(app, /window\.PaperSessionStore\.getStoredValue\(localStorage,'pb_build_model'\)/);
   assert.match(app, /window\.PaperSessionStore\.setStoredValue\(localStorage,'pb_build_model',selectedBuildModel\)/);
