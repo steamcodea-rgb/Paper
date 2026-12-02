@@ -12,23 +12,6 @@ export default function DialogLayer({ children }: DialogLayerProps) {
         <div className="kl" id="kl" />
       </dialog>
 
-      <div id="chatFeedbackBackdrop" className="waraq-feedback-backdrop" hidden />
-      <section id="chatFeedbackSheet" className="waraq-feedback-sheet" role="dialog" aria-modal="true" aria-labelledby="chatFeedbackHeading" aria-hidden="true" hidden>
-        <button type="button" className="feedback-close" id="chatFeedbackClose" aria-label="إغلاق التعليقات">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-        </button>
-        <h3 className="feedback-heading" id="chatFeedbackHeading">تعليقات</h3>
-        <form id="chatFeedbackForm">
-          <div className="feedback-categories" role="group" aria-label="تصنيف التعليق">
-            <button type="button" className="feedback-category" data-feedback-category="unsafe" aria-pressed="false">ضار / غير آمن</button>
-            <button type="button" className="feedback-category" data-feedback-category="fake" aria-pressed="false">مزيف</button>
-            <button type="button" className="feedback-category" data-feedback-category="unhelpful" aria-pressed="false">غير مفيد</button>
-            <button type="button" className="feedback-category" data-feedback-category="other" aria-pressed="false">آخرون</button>
-          </div>
-          <textarea className="feedback-note" id="chatFeedbackNote" maxLength={2000} placeholder="نقدر ملاحظاتك، يرجى مشاركة أي تعليقات أو اقتراحات لديك لمساعدتنا على التحسين." />
-          <button type="submit" className="btn main feedback-submit" id="chatFeedbackSend">إرسال</button>
-        </form>
-      </section>
 
       <dialog id="edlg">
         <h2>سجل الفحص والأخطاء</h2>
