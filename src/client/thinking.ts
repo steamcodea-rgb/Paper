@@ -150,15 +150,6 @@ export function createGPTThinkingStatus(
     : "استغرق تفكير " + formatThinkingDuration(entry?.thinkingDurationMs || 0).replace("استغرق التفكير ", "");
   if (active) caption.classList.add("is-thinking");
   wrap.append(icon, caption);
-  if (active) {
-    const dots = document.createElement("span");
-    dots.className = "gpt-thinking-dots";
-    dots.setAttribute("aria-hidden", "true");
-    for (let index = 0; index < 3; index += 1) {
-      dots.appendChild(document.createElement("i"));
-    }
-    wrap.appendChild(dots);
-  }
   container.appendChild(wrap);
   return wrap;
 }
