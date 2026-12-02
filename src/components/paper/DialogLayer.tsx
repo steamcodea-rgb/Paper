@@ -12,22 +12,20 @@ export default function DialogLayer({ children }: DialogLayerProps) {
         <div className="kl" id="kl" />
       </dialog>
 
-      <dialog id="feedbackDialog" className="feedback-dialog" aria-labelledby="feedbackTitle">
-        <button type="button" className="feedback-close" id="feedbackClose" aria-label="إغلاق التعليقات">
+      <dialog id="chatFeedbackSheet" className="waraq-feedback-sheet" aria-labelledby="chatFeedbackHeading">
+        <button type="button" className="feedback-close" id="chatFeedbackClose" aria-label="إغلاق التعليقات">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
         </button>
-        <h3 id="feedbackTitle">تعليقات</h3>
-        <form id="feedbackForm">
+        <h3 className="feedback-heading" id="chatFeedbackHeading">تعليقات</h3>
+        <form id="chatFeedbackForm">
           <div className="feedback-categories" role="group" aria-label="تصنيف التعليق">
-            <button type="button" className="feedback-category" data-feedback-category="unsafe">ضار / غير آمن</button>
-            <button type="button" className="feedback-category" data-feedback-category="fake">مزيف</button>
-            <button type="button" className="feedback-category" data-feedback-category="unhelpful">غير مفيد</button>
-            <button type="button" className="feedback-category" data-feedback-category="other">آخرون</button>
+            <button type="button" className="feedback-category" data-feedback-category="unsafe" aria-pressed="false">ضار / غير آمن</button>
+            <button type="button" className="feedback-category" data-feedback-category="fake" aria-pressed="false">مزيف</button>
+            <button type="button" className="feedback-category" data-feedback-category="unhelpful" aria-pressed="false">غير مفيد</button>
+            <button type="button" className="feedback-category" data-feedback-category="other" aria-pressed="false">آخرون</button>
           </div>
-          <textarea id="feedbackNote" maxLength={2000} placeholder="نقدر ملاحظاتك، يرجى مشاركة أي تعليقات أو اقتراحات لديك لمساعدتنا على التحسين." />
-          <div className="feedback-actions">
-            <button type="submit" className="btn main" id="feedbackSend">إرسال</button>
-          </div>
+          <textarea className="feedback-note" id="chatFeedbackNote" maxLength={2000} placeholder="نقدر ملاحظاتك، يرجى مشاركة أي تعليقات أو اقتراحات لديك لمساعدتنا على التحسين." />
+          <button type="submit" className="btn main feedback-submit" id="chatFeedbackSend">إرسال</button>
         </form>
       </dialog>
 
