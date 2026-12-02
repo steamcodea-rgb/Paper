@@ -90,7 +90,7 @@ async function callApi(prompt: string,onRetry: (message: string) => void = () =>
  lastPrompt=prompt;
  return window.PaperAIClient.callApi({
   prompt,onRetry,key,sessionId:key?(sess[key]||undefined):undefined,onStage,onDelta,model,signal,
-  onSession:sessionId=>{if(key){sess[key]=sessionId;putSess()}}
+  onSession:sessionId=>{if(key){if(sessionId)sess[key]=sessionId;else delete sess[key];putSess()}}
  });
 }
 
@@ -155,7 +155,7 @@ async function build(text: string): Promise<void> {
     [...list.children].forEach((item,i)=>{
       item.classList.toggle('is-done',i<index);
       item.classList.toggle('is-active',i===index);
-      if(i<index)item.querySelector<HTMLElement>('.build-step-mark')?.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+      if(i<index){const mark=item.querySelector<HTMLElement>('.build-step-mark');if(mark)mark.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';}
     });
     if(!list.children[index]){
       const item=document.createElement('div');item.className='build-card-item is-active';
