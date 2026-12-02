@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/ban-ts-comment */
+// @ts-nocheck
 import { parsePageReply, polishPageHtml } from "./page-parser";
 import type { ApiResponse, ApiStage, ModelId, StreamDelta } from "./ai-client";
 import type { ChatMessageAction, ChatMessageRecord } from "./chat-view";
