@@ -38,15 +38,20 @@ const RULES=[
 function wrap(request: string,current: string = html,brief: string = ''): string {
   return window.PaperPrompts.composePagePrompt({rules:RULES,hint:hintLine(),request,current,brief});
 }
+interface PaperPreviewFrame extends HTMLIFrameElement {
+  _loadedWhileBusy?: boolean;
+  _allowSkeletonClear?: boolean;
+}
 type PaperSelectorMap = {
-  '#q': HTMLTextAreaElement; '#go': HTMLButtonElement; '#msg': HTMLElement; '#pv': HTMLIFrameElement; '#code': HTMLElement;
-  '#studio': HTMLElement; '#slog': HTMLElement; '#sq': HTMLTextAreaElement; '#spv': HTMLIFrameElement; '#clog': HTMLElement; '#cq': HTMLTextAreaElement;
+  '#q': HTMLTextAreaElement; '#go': HTMLButtonElement; '#msg': HTMLElement; '#pv': PaperPreviewFrame; '#code': HTMLElement;
+  '#studio': HTMLElement; '#slog': HTMLElement; '#sq': HTMLTextAreaElement; '#spv': PaperPreviewFrame; '#clog': HTMLElement; '#cq': HTMLTextAreaElement;
   '#versionLimit': HTMLInputElement; '#versionStorageLimit': HTMLInputElement; '#versionAutoTrim': HTMLInputElement;
   '#versionHistoryDialog': HTMLDialogElement; '#versionSettingsDialog': HTMLDialogElement; '#feedbackDialog': HTMLDialogElement;
   '#wdlg': HTMLDialogElement; '#edlg': HTMLDialogElement; '#pdlg': HTMLDialogElement; '#kdlg': HTMLDialogElement;
   '#studioMenu': HTMLDetailsElement; '#more': HTMLDetailsElement; '#sf': HTMLFormElement; '#f': HTMLFormElement; '#cf': HTMLFormElement; '#feedbackForm': HTMLFormElement;
   '#feedbackNote': HTMLTextAreaElement; '#previewAddress': HTMLInputElement; '#kq': HTMLInputElement; '#cw': HTMLInputElement; '#ch': HTMLInputElement; '#isr': HTMLInputElement;
   '#buildThinkingIcon': HTMLImageElement; '#buildModelCurrentIcon': HTMLImageElement; '#chatModelCurrentIcon': HTMLImageElement; '#studioModelCurrentIcon': HTMLImageElement;
+  '#menuUndo': HTMLButtonElement; '#menuRedo': HTMLButtonElement; '#enh': HTMLButtonElement; '#sgo': HTMLButtonElement; '#cgo': HTMLButtonElement; '#studioBtn': HTMLButtonElement;
 };
 const $ = <S extends string>(selector: S): S extends keyof PaperSelectorMap ? PaperSelectorMap[S] : HTMLElement => {
   const element = document.querySelector(selector);
@@ -72,9 +77,9 @@ function show(h: string): void {
   $('#chips').style.display='none';$('#quick').hidden=false;$('#v-build').classList.add('working');
   if(!studio.hidden&&location.hash==='#studio'&&studio.dataset.view!=='code'){studio.classList.add('preview-loading');spv._allowSkeletonClear=true;setDoc(spv,h);$('#studioCode').textContent=h;requestAnimationFrame(fitStudioDevice);}
 }
-function tab(n){
+function tab(n: number): void {
   const p=n===1;
-  $('#t1').setAttribute('aria-selected',p);$('#t2').setAttribute('aria-selected',!p);
+  $('#t1').setAttribute('aria-selected',String(p));$('#t2').setAttribute('aria-selected',String(!p));
   $('#frame').style.display=p?'flex':'none';$('#pbar').style.display=p?'flex':'none';if(p)fit();$('#applyBtn').hidden=p;code.style.display=p?'none':'block';
 }
 
@@ -84,7 +89,7 @@ const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو
 async function callApi(prompt: string,onRetry: (message: string) => void = () => {},key: string | null = null,onStage?: (stage: ApiStage) => void,onDelta?: (delta: StreamDelta) => void,model: ModelId = selectedBuildModel,signal?: AbortSignal): Promise<ApiResponse>{
  lastPrompt=prompt;
  return window.PaperAIClient.callApi({
-  prompt,onRetry,key,sessionId:key?sess[key]:undefined,onStage,onDelta,model,signal,
+  prompt,onRetry,key,sessionId:key?(sess[key]||undefined):undefined,onStage,onDelta,model,signal,
   onSession:sessionId=>{if(key){sess[key]=sessionId;putSess()}}
  });
 }
@@ -150,7 +155,7 @@ async function build(text: string): Promise<void> {
     [...list.children].forEach((item,i)=>{
       item.classList.toggle('is-done',i<index);
       item.classList.toggle('is-active',i===index);
-      if(i<index)item.querySelector('.build-step-mark').innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
+      if(i<index)item.querySelector<HTMLElement>('.build-step-mark')?.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg>';
     });
     if(!list.children[index]){
       const item=document.createElement('div');item.className='build-card-item is-active';
@@ -242,7 +247,7 @@ function updateVersionHistory(){
 }
 $('#menuHistory').onclick=()=>{updateVersionHistory();$('#versionHistoryDialog').showModal();closeStudioMenu()};
 $('#versionHistoryClose').onclick=()=>$('#versionHistoryDialog').close();
-$('#menuVersionSettings').onclick=()=>{const v=getVersionSettings();$('#versionLimit').value=v.maxCount;$('#versionStorageLimit').value=v.maxMB;$('#versionAutoTrim').checked=v.autoTrim;$('#versionSettingsDialog').showModal();closeStudioMenu()};
+$('#menuVersionSettings').onclick=()=>{const v=getVersionSettings();$('#versionLimit').value=String(v.maxCount);$('#versionStorageLimit').value=String(v.maxMB);$('#versionAutoTrim').checked=v.autoTrim;$('#versionSettingsDialog').showModal();closeStudioMenu()};
 $('#versionSettingsCancel').onclick=()=>$('#versionSettingsDialog').close();
 $('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.min(100,Number($('#versionLimit').value)||20)),maxMB:Math.max(1,Math.min(20,Number($('#versionStorageLimit').value)||4)),autoTrim:$('#versionAutoTrim').checked};const saved=window.PaperProjectVersions.saveVersionSettings(localStorage,pid,settings);if(saved===false)toast('تعذر حفظ الإعدادات');$('#versionSettingsDialog').close();if(saved!==false)toast('تم حفظ إعدادات الإصدارات')};
 
@@ -819,8 +824,8 @@ function syncStudioModelPicker(){const model=selectedBuildModel;$('#studioModelC
 function closeStudioModelMenu(){studioModelMenu.hidden=true;studioModelToggle.setAttribute('aria-expanded','false')}
 studioModelToggle.addEventListener('click',()=>{const opening=studioModelMenu.hidden;studioModelMenu.hidden=!opening;studioModelToggle.setAttribute('aria-expanded',String(opening))});
 studioModelMenu.addEventListener('click',(e: MouseEvent)=>{const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-studio-model]'):null;if(!button)return;selectedBuildModel=button.dataset.studioModel as ModelId;window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
-document.addEventListener('click',e=>{if(!studioModelPicker.contains(e.target))closeStudioModelMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStudioModelMenu()});
+document.addEventListener('click',(event: MouseEvent)=>{if(event.target instanceof Node&&!studioModelPicker.contains(event.target))closeStudioModelMenu()});
+document.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Escape')closeStudioModelMenu()});
 function closeChatModelMenu(){chatModelMenu.hidden=true;chatModelToggle.setAttribute('aria-expanded','false')}
 chatModelToggle.addEventListener('click',()=>{const opening=chatModelMenu.hidden;chatModelMenu.hidden=!opening;chatModelToggle.setAttribute('aria-expanded',String(opening))});
 chatModelMenu.addEventListener('click',(e: MouseEvent)=>{
@@ -829,8 +834,8 @@ chatModelMenu.addEventListener('click',(e: MouseEvent)=>{
  window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);
  syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeChatModelMenu();
 });
-document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))closeChatModelMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
+document.addEventListener('click',(event: MouseEvent)=>{if(event.target instanceof Node&&!chatModelPicker.contains(event.target))closeChatModelMenu()});
+document.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Escape')closeChatModelMenu()});
 syncChatModelPicker();syncStudioModelPicker();
 function gsave(){window.PaperChatHistory.saveChatHistory(localStorage,'pb_gchat',gchat,40)}
 function md(t: string){return window.PaperChatMarkdown.render(t)}
@@ -906,6 +911,7 @@ const SVG=(d: string)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 function renderComp(){
   const box=$('#l-comp');box.innerHTML='<p class="n" style="color:var(--mute)">مكوّنات جاهزة بمتغيرات بسيطة. انسخ الكود أو اطلب من وَرَّاق إدراجها في صفحتك.</p><div class="cgrid"></div>';
   const g=box.querySelector('.cgrid');
+  if(!g)return;
   COMP.forEach((c,i)=>{const d=document.createElement('div');d.className='cc';
     const f=document.createElement('iframe');f.setAttribute('sandbox','');f.loading='lazy';f.title=c[0];
     f.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+BASE+'body{zoom:.6}</style></head><body>'+c[2]+'</body></html>';
@@ -1015,7 +1021,7 @@ function openPreviewRoute(value: string){
   previewPath=path;updatePreviewAddress(path);
   const match=path.match(/\/([^/]+)\.html?$/i),id=path==='/index.html'?'index':(match&&match[1]);
   if(id){
-    [pv,spv].forEach(frame=>{try{frame.contentWindow.postMessage({pbopen:id},'*')}catch(e){}});
+    [pv,spv].forEach(frame=>{try{frame.contentWindow?.postMessage({pbopen:id},'*')}catch(e){}});
     return;
   }
   toast('تعذّر تحديد المشهد داخل الصفحة الحالية.');
