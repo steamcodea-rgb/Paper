@@ -1908,3 +1908,28 @@ body.paper-language-en .msg-actions,
 body.paper-language-en .studio-code-tabs {
   direction: ltr !important;
 }
+
+
+/* GPT-6 standalone thinking animation: shimmer label, breathing mark and staggered dots. */
+.gpt-thinking-status{gap:8px}
+.gpt-thinking-status img{animation:gptThinkingMark 2.2s ease-in-out infinite;transform-origin:center}
+.gpt-thinking-status .is-thinking{
+  background:linear-gradient(100deg,#858c98 18%,#e6e9ee 45%,#858c98 72%);
+  background-size:220% 100%;
+  color:transparent;
+  background-clip:text;
+  -webkit-background-clip:text;
+  animation:gptThinkingShimmer 1.65s linear infinite;
+}
+.gpt-thinking-dots{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:1em;margin-inline-start:-3px}
+.gpt-thinking-dots i{display:block;width:3.5px;height:3.5px;border-radius:50%;background:currentColor;opacity:.3;animation:gptThinkingDot 1.05s ease-in-out infinite}
+.gpt-thinking-dots i:nth-child(2){animation-delay:.16s}
+.gpt-thinking-dots i:nth-child(3){animation-delay:.32s}
+@keyframes gptThinkingShimmer{to{background-position:-220% 0}}
+@keyframes gptThinkingDot{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes gptThinkingMark{0%,100%{opacity:.78;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+@media(prefers-reduced-motion:reduce){
+  .gpt-thinking-status img,.gpt-thinking-status .is-thinking,.gpt-thinking-dots i{animation:none!important}
+  .gpt-thinking-status .is-thinking{color:inherit;background:none}
+  .gpt-thinking-dots i{opacity:.65}
+}
