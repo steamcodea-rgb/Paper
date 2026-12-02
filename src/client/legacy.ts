@@ -277,7 +277,12 @@ async function revealReply(content: HTMLElement,text: string,scroller: HTMLEleme
 function handleChatMessageAction(action: ChatMessageAction,entry: ChatMessageRecord,store: ChatMessageRecord[]){
  if(action==='copy'){copy(entry.t);toast('تم نسخ الرد');return}
  if(action==='retry'){retryMessage(store,entry);return}
- // Like/dislike controls remain visible until their replacement interface is added.
+ if(action==='like'||action==='dislike'){
+  window.PaperChatFeedbackUI.open({
+   entry,action,source:store===gchat?'chat':'studio',
+   onSave:()=>{if(store===gchat){gsave();crender()}else{save();renderChat()}}
+  });
+ }
 }
 function renderStudioMessage(entry: ChatMessageRecord,animate=false){
   return window.PaperChatView.renderChatMessage(entry,{
