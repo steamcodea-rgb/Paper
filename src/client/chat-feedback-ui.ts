@@ -143,11 +143,12 @@ export function openFeedbackSheet(options: OpenFeedbackOptions): void {
 }
 
 export function closeFeedbackSheet(): void {
-  if (!root) return;
-  root.classList.remove("is-visible");
+  const sheet = root;
+  if (!sheet) return;
+  sheet.classList.remove("is-visible");
   active = null;
   window.setTimeout(() => {
-    if (!root?.classList.contains("is-visible")) root.hidden = true;
+    if (!sheet.classList.contains("is-visible")) sheet.hidden = true;
   }, 260);
 }
 
