@@ -224,7 +224,7 @@ test("session persistence is owned by the typed session-store module before lega
 test("legacy project and conversation persistence delegate to typed storage modules", () => {
   const app = read("src/client/legacy.ts");
   assert.match(app, /function works\(\)\{return window\.PaperProjects\.readProjects\(localStorage\)\}/);
-  assert.match(app, /function saveWork\(h\)\{window\.PaperProjects\.saveProject\(localStorage,pid,h\)\}/);
+  assert.match(app, /function saveWork\\(h(?:: string)?\\)(?:: void)?\\{window\\.PaperProjects\\.saveProject\\(localStorage,pid,h\\)\\}/);
   assert.match(app, /window\.PaperProjects\.deleteProject\(localStorage,b\.dataset\.id\)/);
   assert.match(app, /window\.PaperProjects\.findProject\(localStorage,b\.dataset\.id\)/);
   assert.match(app, /window\.PaperChatHistory\.loadChatHistory\(localStorage,'pb_gchat',40\)/);
