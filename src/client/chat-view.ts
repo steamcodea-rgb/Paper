@@ -6,7 +6,7 @@ export interface ChatMessageRecord {
   retryText?: string | null;
   thinkingDurationMs?: number;
   thinkingModel?: string;
-  feedback?: { type?: string; note?: string; at?: string };
+  feedback?: { type?: string; note?: string; at?: string; category?: string };
   previewReady?: boolean | number;
   [key: string]: unknown;
 }
