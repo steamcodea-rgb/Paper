@@ -172,9 +172,10 @@ test("dialog and overlay layer is composed independently from the studio view", 
   const workspace = read("src/components/paper/LegacyWorkspace.tsx");
   const dialogs = read("src/components/paper/DialogLayer.tsx");
   assert.match(workspace, /<DialogLayer><StudioView \/><\/DialogLayer>/);
-  for (const id of ["kdlg", "chatFeedbackSheet", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
+  for (const id of ["kdlg", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
     assert.ok(dialogs.includes(`id="${id}"`));
   }
+  assert.doesNotMatch(dialogs, /chatFeedbackSheet|chatFeedbackBackdrop|feedback-category/);
 });
 
 test("the application runtime imports its typed AI client instead of loading a JavaScript transport", () => {
@@ -247,14 +248,15 @@ test("legacy project and conversation persistence delegate to typed storage modu
   assert.doesNotMatch(app, /localStorage\.(?:getItem|setItem)\(['"]pb_(?:works|gchat|project)['"]/);
 });
 
-test("legacy feedback and model preferences delegate to typed storage modules", () => {
+test("feedback storage remains typed while its sheet UI is removed", () => {
   const app = read("src/client/legacy.ts");
   const workspace = read("src/components/paper/LegacyWorkspace.tsx");
   const feedback = read("src/client/chat-feedback.ts");
   const storage = read("src/client/session-store.ts");
-  assert.match(workspace, /window\.PaperChatFeedback = paperChatFeedback/);
-  assert.match(app, /window\.PaperChatFeedback\.saveFeedback\(localStorage,entry as Parameters<typeof window\.PaperChatFeedback\.saveFeedback>\[1\],action,source,note,undefined,feedbackCategory\)/);
+  assert.match(feedback, /export function saveFeedback/);
   assert.match(feedback, /storage\.setItem\("pb_feedback", JSON\.stringify\(history\.slice\(-100\)\)\)/);
+  assert.doesNotMatch(workspace, /PaperChatFeedback|chatFeedback/);
+  assert.doesNotMatch(app, /PaperChatFeedback|chatFeedback|openFeedback/);
   assert.match(app, /window\.PaperSessionStore\.getStoredValue\(localStorage,'pb_build_model'\)/);
   assert.match(app, /window\.PaperSessionStore\.setStoredValue\(localStorage,'pb_build_model',selectedBuildModel\)/);
   assert.match(storage, /export function getStoredValue/);
