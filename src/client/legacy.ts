@@ -49,7 +49,7 @@ type PaperSelectorMap = {
   '#versionHistoryDialog': HTMLDialogElement; '#versionSettingsDialog': HTMLDialogElement; '#feedbackDialog': HTMLDialogElement;
   '#wdlg': HTMLDialogElement; '#edlg': HTMLDialogElement; '#pdlg': HTMLDialogElement; '#kdlg': HTMLDialogElement;
   '#studioMenu': HTMLDetailsElement; '#more': HTMLDetailsElement; '#sf': HTMLFormElement; '#f': HTMLFormElement; '#cf': HTMLFormElement; '#feedbackForm': HTMLFormElement;
-  '#feedbackNote': HTMLTextAreaElement; '#previewAddress': HTMLInputElement; '#kq': HTMLInputElement; '#cw': HTMLInputElement; '#ch': HTMLInputElement; '#isr': HTMLInputElement;
+  '#feedbackNote': HTMLTextAreaElement; '#feedbackClose': HTMLButtonElement; '#previewAddress': HTMLInputElement; '#kq': HTMLInputElement; '#cw': HTMLInputElement; '#ch': HTMLInputElement; '#isr': HTMLInputElement;
   '#buildThinkingIcon': HTMLImageElement; '#buildModelCurrentIcon': HTMLImageElement; '#chatModelCurrentIcon': HTMLImageElement; '#studioModelCurrentIcon': HTMLImageElement;
   '#menuUndo': HTMLButtonElement; '#menuRedo': HTMLButtonElement; '#enh': HTMLButtonElement; '#sgo': HTMLButtonElement; '#cgo': HTMLButtonElement; '#studioBtn': HTMLButtonElement;
 };
@@ -864,12 +864,17 @@ function retryMessage(store: ChatMessageRecord[],entry: ChatMessageRecord){
   else{save();renderChat();void sendChat(text)}
 }
 let feedbackTarget: {store: ChatMessageRecord[];entry: ChatMessageRecord;action: ChatFeedbackAction} | null = null;
+let feedbackCategory: string | undefined;
 type FeedbackAction = Extract<ChatMessageAction, 'like' | 'dislike'>;
 function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action: FeedbackAction){
-  feedbackTarget={store,entry,action};const like=action==='like';
-  $('#feedbackTitle').textContent=like?'ما الذي أعجبك في الرد؟':'ما الذي لم يعجبك في الرد؟';
-  $('#feedbackHint').textContent=like?'أخبرنا عن الجزء المفيد أو النتيجة الجيدة التي وصلت إليها.':'أخبرنا عن المشكلة أو النتيجة السيئة التي واجهتها.';
+  feedbackTarget={store,entry,action};
+  feedbackCategory=entry.feedback?.type===action?entry.feedback.category:undefined;
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
+  document.querySelectorAll<HTMLButtonElement>('[data-feedback-category]').forEach(button=>{
+    const selected=button.dataset.feedbackCategory===feedbackCategory;
+    button.classList.toggle('is-selected',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  });
   $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
 function cbub(entry: ChatMessageRecord,animate=false){return renderGeneralMessage(entry,animate)}
@@ -894,8 +899,18 @@ async function csend(text: string){
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(entry.thinkingStatus==='stopped'?false:true);setStopButton($('#cgo'),false);
 }
 
-$('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
-$('#feedbackForm').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry as Parameters<typeof window.PaperChatFeedback.saveFeedback>[1],action,source,note);gsave();save();$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
+$('#feedbackClose').onclick=()=>$('#feedbackDialog').close();
+$('#feedbackForm').addEventListener('click',(event: MouseEvent)=>{
+  const target=event.target instanceof Element?event.target.closest<HTMLButtonElement>('[data-feedback-category]'):null;
+  if(!target)return;
+  feedbackCategory=target.dataset.feedbackCategory||undefined;
+  document.querySelectorAll<HTMLButtonElement>('[data-feedback-category]').forEach(button=>{
+    const selected=button===target;
+    button.classList.toggle('is-selected',selected);
+    button.setAttribute('aria-pressed',String(selected));
+  });
+});
+$('#feedbackForm').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry as Parameters<typeof window.PaperChatFeedback.saveFeedback>[1],action,source,note,undefined,feedbackCategory);gsave();save();$('#feedbackDialog').close();feedbackTarget=null;feedbackCategory=undefined;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
 $('#cf').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();csend(cq.value)});
 $('#cgo').addEventListener('click',(e: MouseEvent)=>{if(cbusy){e.preventDefault();chatAbortController?.abort()}});
 $('#sgo').addEventListener('click',(e: MouseEvent)=>{if(sbusy){e.preventDefault();studioAbortController?.abort()}});
