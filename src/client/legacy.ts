@@ -89,7 +89,7 @@ const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو
 async function callApi(prompt: string,onRetry: (message: string) => void = () => {},key: string | null = null,onStage?: (stage: ApiStage) => void,onDelta?: (delta: StreamDelta) => void,model: ModelId = selectedBuildModel,signal?: AbortSignal): Promise<ApiResponse>{
  lastPrompt=prompt;
  return window.PaperAIClient.callApi({
-  prompt,onRetry,key,sessionId:key?(sess[key]||undefined):undefined,onStage,onDelta,model,signal,
+  prompt,onRetry,key:key||undefined,sessionId:key?(sess[key]||undefined):undefined,onStage,onDelta,model,signal,
   onSession:sessionId=>{if(key){if(sessionId)sess[key]=sessionId;else delete sess[key];putSess()}}
  });
 }
