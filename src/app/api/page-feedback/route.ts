@@ -78,10 +78,12 @@ export async function POST(req: NextRequest) {
     return json(400, { success: false, error: "Invalid feedback status." });
   }
   if (status === "submitted") {
-    if (!Number.isInteger(rating) || typeof rating !== "number" || rating < 1 || rating > 5) {
+    if (typeof rating !== "number" || !Number.isInteger(rating) || rating < 1 || rating > 5) {
       return json(400, { success: false, error: "Choose a rating from 1 to 5." });
     }
-    if (note.length > 500) return json(400, { success: false, error: "Note is too long." });
+    if (!note || note.length > 500) {
+      return json(400, { success: false, error: "Enter a note of up to 500 characters." });
+    }
   } else if (rating !== null && rating !== undefined || note) {
     return json(400, { success: false, error: "Dismissal cannot include a rating or note." });
   }
@@ -93,7 +95,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const endpoint = new URL("/rest/v1/page_feedback_submissions?on_conflict=page_id", supabaseUrl);
+    const endpoint = new URL("/rest/v1/rpc/submit_page_feedback", supabaseUrl);
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
@@ -101,21 +103,27 @@ export async function POST(req: NextRequest) {
         Authorization: `Bearer ${supabaseKey}`,
         "Content-Type": "application/json",
         Accept: "application/json",
-        Prefer: "resolution=ignore-duplicates,return=minimal",
       },
       body: JSON.stringify({
-        page_id: pageId,
-        rating: status === "submitted" ? rating : null,
-        note: status === "submitted" ? note || null : null,
-        status,
+        p_page_id: pageId,
+        p_rating: status === "submitted" ? rating : null,
+        p_note: status === "submitted" ? note : null,
+        p_status: status,
       }),
       cache: "no-store",
       signal: AbortSignal.timeout(10_000),
     });
 
-    if (!response.ok) return json(502, { success: false, error: "Could not save page feedback." });
+    if (!response.ok) {
+      console.error("[page-feedback] database RPC failed", {
+        status: response.status,
+        code: response.headers.get("content-type"),
+      });
+      return json(502, { success: false, error: "Could not save page feedback." });
+    }
     return json(200, { success: true });
-  } catch {
+  } catch (error) {
+    console.error("[page-feedback] database request failed", error instanceof Error ? error.name : "unknown");
     return json(502, { success: false, error: "Could not save page feedback." });
   }
 }
