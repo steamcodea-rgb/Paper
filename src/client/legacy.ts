@@ -1,8 +1,7 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-// @ts-nocheck
 import { parsePageReply, polishPageHtml } from "./page-parser";
 import type { ApiResponse, ApiStage, ModelId, StreamDelta } from "./ai-client";
 import type { ChatMessageAction, ChatMessageRecord } from "./chat-view";
+import type { ChatFeedbackAction } from "./chat-feedback";
 import type { ThinkingEntry } from "./thinking";
 import type { ChatTurnOutcome } from "./chat-turn";
 import type { PreviewCodePart } from "./preview";
@@ -233,7 +232,7 @@ $('#versionSettingsSave').onclick=()=>{const settings={maxCount:Math.max(1,Math.
 
 const CHECK='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
 function save(){window.PaperChatHistory.saveProjectSnapshot(localStorage,'pb_project',{html,pid,chatLog,versions:vers})}
-let redoVersions=[];
+let redoVersions: string[] = [];
 function updateVersionControls(){
   $('#menuUndo').disabled=vers.length<2;
   $('#menuRedo').disabled=!redoVersions.length;
@@ -364,7 +363,7 @@ function syncStudio(){
 window.addEventListener('hashchange',syncStudio);
 $('#studioBtn').onclick=()=>{location.hash='studio'};
 $('#sback').onclick=()=>{if(studio.dataset.pane==='prev'){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('chat');return}location.hash=''};
-function setStudioPane(pane){studio.dataset.pane=pane;if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
+function setStudioPane(pane: "chat" | "prev"): void {studio.dataset.pane=pane;if(pane==='prev')requestAnimationFrame(fitStudioDevice)}
 function closeStudioMenu(){
  $('#studioMenu').open=false;
  const deviceMenu=$('#studioDeviceMenu'),toggle=$('#studioDeviceToggle');
@@ -389,7 +388,7 @@ function exportProjectZip(){
     ];
     const crcTable=new Uint32Array(256);
     for(let i=0;i<256;i++){let c=i;for(let j=0;j<8;j++)c=(c&1)?(0xedb88320^(c>>>1)):(c>>>1);crcTable[i]=c>>>0}
-    const crc32=data=>{let c=0xffffffff;for(let i=0;i<data.length;i++)c=crcTable[(c^data[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
+    const crc32=(data: Uint8Array): number=>{let c=0xffffffff;for(let i=0;i<data.length;i++)c=crcTable[(c^data[i])&255]^(c>>>8);return(c^0xffffffff)>>>0};
     const now=new Date(),dosTime=(now.getHours()<<11)|(now.getMinutes()<<5)|(Math.floor(now.getSeconds()/2)),dosDate=((Math.max(1980,now.getFullYear())-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
     const locals=[],centrals=[];let offset=0;
     for(const file of files){
@@ -408,12 +407,12 @@ function exportProjectZip(){
 $('#menuExportZip').onclick=()=>{closeStudioMenu();exportProjectZip()};
 $('#menuSeoAudit').onclick=()=>{closeStudioMenu();analyzeCurrentCode();renderAnalysisLog();$('#edlg').showModal()};
 
-const STUDIO_SIZES={phoneSmall:[360,800],phone:[414,896],tablet:[768,1024],tabletWide:[1024,768],laptop:[1366,768],wide:[1920,1080]};
+const STUDIO_SIZES={phoneSmall:[360,800],phone:[414,896],tablet:[768,1024],tabletWide:[1024,768],laptop:[1366,768],wide:[1920,1080]} as const;
 let studioDeviceSize='desktop';
-function setStudioDeviceSize(key){
+function setStudioDeviceSize(key: keyof typeof STUDIO_SIZES): void {
  const size=STUDIO_SIZES[key];if(!size)return;
  studioDeviceSize=key;studioPreviewWidth=size[0];studioPreviewHeight=size[1];
- $('#studioDeviceChoices').querySelectorAll('[data-studio-size]').forEach(b=>b.classList.toggle('active',b.dataset.studioSize===key));
+ $('#studioDeviceChoices').querySelectorAll<HTMLButtonElement>('[data-studio-size]').forEach(button=>button.classList.toggle('active',button.dataset.studioSize===key));
  studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu();$('#studioDeviceMenu').classList.remove('open');$('#studioDeviceToggle').setAttribute('aria-expanded','false');requestAnimationFrame(fitStudioDevice);
 }
 $('#studioDeviceToggle').onclick=()=>{
@@ -421,7 +420,7 @@ $('#studioDeviceToggle').onclick=()=>{
  el.classList.toggle('open',open);
  $('#studioDeviceToggle').setAttribute('aria-expanded',String(open));
 };
-$('#studioDeviceChoices').onclick=e=>{const b=e.target.closest('[data-studio-size]');if(b)setStudioDeviceSize(b.dataset.studioSize)};
+$('#studioDeviceChoices').onclick=(event: MouseEvent)=>{const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('[data-studio-size]'):null;if(button?.dataset.studioSize)setStudioDeviceSize(button.dataset.studioSize as keyof typeof STUDIO_SIZES)};
 $('#menuPreview').onclick=()=>{studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev');closeStudioMenu()};
 $('#menuCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html');setStudioPane('prev');closeStudioMenu()};
 // Keep one desktop-sized preview canvas; the page itself remains responsive.
@@ -462,20 +461,21 @@ function fitStudioDevice(){
   preview.style.transformOrigin='0 0';
   preview.style.transform='scale('+scale+')';
 }
-if('ResizeObserver' in window)new ResizeObserver(fitStudioDevice).observe($('#sfr').parentElement);
+const studioFrameParent=$('#sfr').parentElement;
+if('ResizeObserver' in window&&studioFrameParent)new ResizeObserver(fitStudioDevice).observe(studioFrameParent);
 window.addEventListener('resize',fitStudioDevice);
 
-document.addEventListener('click',e=>{if(!e.target.closest('#studioMenu'))closeStudioMenu()});
-$('#sf').addEventListener('submit',e=>{e.preventDefault();sendChat(sq.value)});
-sq.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();sendChat(sq.value)}});
+document.addEventListener('click',(event: MouseEvent)=>{const target=event.target;if(!(target instanceof Element)||!target.closest('#studioMenu'))closeStudioMenu()});
+$('#sf').addEventListener('submit',(event: SubmitEvent)=>{event.preventDefault();sendChat(sq.value)});
+sq.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&matchMedia('(hover:hover)').matches){event.preventDefault();sendChat(sq.value)}});
 sq.addEventListener('input',()=>{sq.style.height='auto';sq.style.height=Math.min(sq.scrollHeight,140)+'px'});
-slog.addEventListener('click',e=>{const c=e.target.closest('.chip');if(c)sendChat(c.textContent)});
+slog.addEventListener('click',(event: MouseEvent)=>{const target=event.target;const chip=target instanceof Element?target.closest('.chip'):null;if(chip)sendChat(chip.textContent||'')});
 $('#fresh').addEventListener('click',()=>{vers=[];chatLog=[];window.PaperChatHistory.clearProjectSnapshot(localStorage,'pb_project');$('#studioBtn').hidden=true;});
 
-$('#f').addEventListener('submit',e=>{e.preventDefault();if(busy){buildAbortController?.abort();return}build(q.value)});
-go.addEventListener('click',e=>{if(busy){e.preventDefault();buildAbortController?.abort()}});
-q.addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();build(q.value)}});
-document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{q.value=c.textContent+'، بتصميم فاخر وحديث.';q.focus()}));
+$('#f').addEventListener('submit',(event: SubmitEvent)=>{event.preventDefault();if(busy){buildAbortController?.abort();return}build(q.value)});
+go.addEventListener('click',(event: MouseEvent)=>{if(busy){event.preventDefault();buildAbortController?.abort()}});
+q.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();build(q.value)}});
+document.querySelectorAll<HTMLButtonElement>('.chip').forEach(chip=>chip.addEventListener('click',()=>{q.value=(chip.textContent||'')+'، بتصميم فاخر وحديث.';q.focus()}));
 $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
 $('#copy').onclick=()=>copy(code.style.display==='block'?code.textContent:html);
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='page.html';a.click()};
@@ -491,22 +491,22 @@ const buildModelPicker=$('#buildModelPicker'),buildModelToggle=$('#buildModelTog
 function syncBuildModelPicker(){
   $('#buildModelCurrentIcon').src=thinkingModelImage(selectedBuildModel);
   $('#buildModelCurrentName').textContent=selectedBuildModel==='stepfun'?'Step 5 Preview':selectedBuildModel==='minimax'?'MiniMax M3.1':'GPT-6';
-  buildModelMenu.querySelectorAll('[data-build-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.buildModel===selectedBuildModel?'true':'false'));
+  buildModelMenu.querySelectorAll<HTMLButtonElement>('[data-build-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.buildModel===selectedBuildModel?'true':'false'));
 }
 function closeBuildModelMenu(){buildModelMenu.hidden=true;buildModelToggle.setAttribute('aria-expanded','false')}
 buildModelToggle.addEventListener('click',()=>{const opening=buildModelMenu.hidden;buildModelMenu.hidden=!opening;buildModelToggle.setAttribute('aria-expanded',String(opening))});
-buildModelMenu.addEventListener('click',e=>{
-  const button=e.target.closest('[data-build-model]');if(!button)return;
+buildModelMenu.addEventListener('click',(event: MouseEvent)=>{
+  const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('[data-build-model]'):null;if(!button)return;
   selectedBuildModel=button.dataset.buildModel;
   window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);
   syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeBuildModelMenu();
 });
-document.addEventListener('click',e=>{if(!buildModelPicker.contains(e.target))closeBuildModelMenu()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBuildModelMenu()});
+document.addEventListener('click',(event: MouseEvent)=>{if(event.target instanceof Node&&!buildModelPicker.contains(event.target))closeBuildModelMenu()});
+document.addEventListener('keydown',(event: KeyboardEvent)=>{if(event.key==='Escape')closeBuildModelMenu()});
 syncBuildModelPicker();
-function hintLine(){const a=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
+function hintLine(){const a: string[]=[];if(pref.style)a.push('Visual style: '+pref.style);if(pref.color)a.push('Main accent color: '+pref.color);if(pref.lang)a.push('Page language: '+pref.lang);return a.length?'\nDesign preferences chosen by the user: '+a.join('; ')+'.':''}
 function works(){return window.PaperProjects.readProjects(localStorage)}
-function saveWork(h){window.PaperProjects.saveProject(localStorage,pid,h)}
+function saveWork(h: string): void {window.PaperProjects.saveProject(localStorage,pid,h)}
 function renderWorks(){
   const w=works(),box=$('#wl');
   box.innerHTML=w.length?'':'<p class="n">لا توجد أعمال محفوظة بعد.</p>';
@@ -518,17 +518,20 @@ function renderWorks(){
 }
 $('#worksBtn').onclick=()=>{renderWorks();$('#wdlg').showModal()};
 $('#wclose').onclick=()=>$('#wdlg').close();
-$('#wl').addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+$('#wl').addEventListener('click',(event: MouseEvent)=>{
+  const target=event.target;const b=target instanceof Element?target.closest<HTMLButtonElement>('button'):null;if(!b)return;
   if(b.dataset.a==='del'){window.PaperProjects.deleteProject(localStorage,b.dataset.id);renderWorks();return}
   const w=window.PaperProjects.findProject(localStorage,b.dataset.id);if(!w)return;
   html=w.h;pid=w.id;vers=[w.h];chatLog=[];delete sess.studio;putSess();show(html);tab(1);$('#wdlg').close();$('#res').scrollIntoView({behavior:'smooth',block:'start'});
 });
-$('#chips').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;q.value=t.dataset.p;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})});
-document.querySelector('.ctl').addEventListener('click',e=>{
-  const b=e.target.closest('[data-v]');if(!b)return;const g=b.parentElement;
-  g.querySelectorAll('[data-v]').forEach(x=>{x.classList.remove('on');x.setAttribute('aria-pressed','false')});
-  b.classList.add('on');b.setAttribute('aria-pressed','true');pref[g.dataset.k]=b.dataset.v;
+$('#chips').addEventListener('click',(event: MouseEvent)=>{const target=event.target;const tile=target instanceof Element?target.closest<HTMLElement>('.tile'):null;if(!tile)return;q.value=tile.dataset.p||'';q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})});
+const preferenceControls=document.querySelector<HTMLElement>('.ctl');
+if(preferenceControls)preferenceControls.addEventListener('click',(event: MouseEvent)=>{
+  const target=event.target;const button=target instanceof Element?target.closest<HTMLElement>('[data-v]'):null;if(!button)return;const group=button.parentElement;if(!group)return;
+  group.querySelectorAll<HTMLElement>('[data-v]').forEach(item=>{item.classList.remove('on');item.setAttribute('aria-pressed','false')});
+  button.classList.add('on');button.setAttribute('aria-pressed','true');
+  const key=group.dataset.k as keyof typeof pref;
+  if(key in pref)pref[key]=button.dataset.v||'';
 });
 
 $('#fresh').addEventListener('click',()=>{pid=Date.now().toString(36)});
@@ -552,17 +555,17 @@ const COMP=[["شريط تنقل", "شعار وروابط وزر إجراء", "<n
 const PROM: Array<[string, Array<[string, string]>]> = [["أنواع صفحات", [["صفحة هبوط لخدمة", "صفحة هبوط لخدمة استشارات: عنوان قوي، فوائد، خطوات العمل، آراء عملاء، أسئلة شائعة، ونموذج تواصل."], ["متجر صغير", "صفحة متجر صغير لمنتجات يدوية: شبكة منتجات بأسعار، سلة بسيطة بالجافاسكربت، وتصفية حسب الفئة."], ["مدونة", "صفحة رئيسية لمدونة تقنية: مقال مميز، شبكة مقالات، تصنيفات، واشتراك بالبريد."]]], ["تحسينات", [["متجاوبة بالكامل", "اجعل الصفحة متجاوبة بالكامل مع الجوال والتابلت وشاشات سطح المكتب الكبيرة دون تغيير التصميم."], ["إمكانية الوصول", "حسّن إمكانية الوصول: تباين الألوان، تسميات للأزرار والحقول، والتنقل بلوحة المفاتيح."], ["وضع داكن وفاتح", "أضف وضعاً داكناً وفاتحاً بزر تبديل، مع حفظ الاختيار وتعريف الألوان كمتغيرات CSS."]]], ["تقنية", [["حركة ناعمة", "أضف حركة دخول ناعمة للأقسام عند التمرير باستخدام IntersectionObserver مع احترام تقليل الحركة."], ["تحقق من النماذج", "أضف تحققاً من حقول النموذج برسائل خطأ واضحة بالعربية قبل الإرسال."], ["تنظيم الكود", "نظّم الكود: حوّل الألوان والمسافات إلى متغيرات CSS ورتّب الأقسام بتعليقات قصيرة."]]]];
 
 let lastPrompt='';
-let tt;function toast(m){const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
-async function copy(t){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
-let chatReturnView='build';function view(v){if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build'){fit();if(busy||sbusy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
-$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view(b.dataset.v);history.replaceState(null,'',b.dataset.v==='build'?location.pathname+location.search:'#'+b.dataset.v)};
+let tt: ReturnType<typeof setTimeout> | undefined;function toast(m: string): void {const t=$('#toast');t.textContent=m;try{t.showPopover()}catch(e){}t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('on');try{t.hidePopover()}catch(e){}},1800)}
+async function copy(t: string): Promise<void> {let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();ok=document.execCommand('copy');a.remove()}catch(x){}}toast(ok?'تم النسخ':'تعذّر النسخ')}
+let chatReturnView: 'build' | 'chat' | 'lib'='build';function view(v: 'build' | 'chat' | 'lib'): void {if(v==='chat'){const active=document.querySelector('#nav button.on');if(active&&active.dataset.v!=='chat')chatReturnView=active.dataset.v}else if(v!=='chat'){chatReturnView=v}['build','chat','lib'].forEach(k=>{$('#v-'+k).hidden=k!==v});document.body.classList.toggle('chat-mode',v==='chat');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='build'){fit();if(busy||sbusy){if(html){$('#load').classList.remove('on');$('#frame').classList.add('preview-loading')}else $('#load').classList.add('on')}}if(v==='chat')crender()}
+$('#nav').onclick=(event: MouseEvent)=>{const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('button'):null;if(!button)return;const nextView=button.dataset.v;if(nextView!=='build'&&nextView!=='chat'&&nextView!=='lib')return;view(nextView);history.replaceState(null,'',nextView==='build'?location.pathname+location.search:'#'+nextView)};
 $('#chatExit').onclick=()=>{const target=chatReturnView==='chat'?'build':chatReturnView;view(target);history.replaceState(null,'',target==='build'?location.pathname+location.search:'#'+target)};
-function goBuild(text){view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
+function goBuild(text: string): void {view('build');q.value=text;q.focus();$('#f').scrollIntoView({behavior:'smooth',block:'center'})}
 
 /* ---- معاينة معزولة بكل الأحجام ---- */
 const CSP="default-src 'none'; img-src data: blob: https:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; connect-src 'none'; frame-src 'none'; form-action 'none'";
 function shim(){
-  const post = (payload) => {
+  const post = (payload: unknown): void => {
     try { window.parent.postMessage(payload, '*'); } catch {}
   };
   addEventListener('error', (event) => post({ pb: 1, m: String(event.message) }));
@@ -577,16 +580,16 @@ function shim(){
   const createMemoryStorage = () => {
     let data: Record<string, string> = {};
     return {
-      getItem: (key) => Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null,
-      setItem: (key, value) => { data[key] = String(value); },
-      removeItem: (key) => { delete data[key]; },
+      getItem: (key: string) => Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null,
+      setItem: (key: string, value: string) => { data[key] = String(value); },
+      removeItem: (key: string) => { delete data[key]; },
       clear: () => { data = {}; },
-      key: (index) => Object.keys(data)[index] || null,
+      key: (index: number) => Object.keys(data)[index] || null,
       get length() { return Object.keys(data).length; },
     };
   };
 
-  ['localStorage', 'sessionStorage'].forEach((name) => {
+  (['localStorage', 'sessionStorage'] as const).forEach((name) => {
     try { void window[name]; }
     catch {
       try { Object.defineProperty(window, name, { value: createMemoryStorage(), configurable: true }); }
@@ -826,7 +829,7 @@ $('#previewReload').onclick=()=>{if(!html)return;setDoc(spv,html);toast('تم ت
 $('#previewZoomIn').onclick=()=>{studioPreviewZoom=Math.min(2,+(studioPreviewZoom+.1).toFixed(2));fitStudioDevice();$('#previewZoomLabel').textContent=Math.round(studioPreviewZoom*100)+'%'};
 $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZoom-.1).toFixed(2));fitStudioDevice();$('#previewZoomLabel').textContent=Math.round(studioPreviewZoom*100)+'%'};
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
-$('#studioCodeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-codepart]');if(b)showStudioCodePart(b.dataset.codepart)});
+$('#studioCodeTabs').addEventListener('click',(event: MouseEvent)=>{const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('[data-codepart]'):null;if(button)showStudioCodePart(button.dataset.codepart as PreviewCodePart)});
 function retryMessage(store: ChatMessageRecord[],entry: ChatMessageRecord){
   if(cbusy||sbusy)return;
   const list=store===gchat?gchat:chatLog;
@@ -834,7 +837,7 @@ function retryMessage(store: ChatMessageRecord[],entry: ChatMessageRecord){
   if(text===null)return;
   if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
 }
-let feedbackTarget: {store: ChatMessageRecord[];entry: ChatMessageRecord;action: ChatMessageAction} | null = null;
+let feedbackTarget: {store: ChatMessageRecord[];entry: ChatMessageRecord;action: ChatFeedbackAction} | null = null;
 type FeedbackAction = Extract<ChatMessageAction, 'like' | 'dislike'>;
 function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action: FeedbackAction){
   feedbackTarget={store,entry,action};const like=action==='like';
@@ -843,7 +846,7 @@ function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
   $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
-function cbub(role: string,text: string,err: boolean | number,entry: ChatMessageRecord,animate=false){return renderGeneralMessage({...entry,r:role,t:text,e:err?1:0},animate)}
+function cbub(role: string,text: string,err: boolean | number | undefined,entry: ChatMessageRecord,animate=false){return renderGeneralMessage({...entry,r:role,t:text,e:err?1:0},animate)}
 function crender(animateLast=false){
   clog.innerHTML='';
   if(gchat.length)gchat.forEach((m,i)=>cbub(m.r,m.t,m.e,m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
