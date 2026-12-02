@@ -138,8 +138,6 @@ const translations: Record<string, string> = {
   "يُفكّر": "Thinking",
   "يفكر": "Thinking",
   "استغرق التفكير": "Thought for",
-  "ث": "s",
-  "د": "m",
   "جاري التحميل": "Loading",
   "جارٍ التحميل": "Loading",
   "تم النسخ": "Copied",
@@ -169,7 +167,7 @@ function translateNode(node: Node): void {
     return;
   }
   if (!(node instanceof Element)) return;
-  if (node.matches("input,textarea,iframe,script,style,code,pre")) return;
+  if (node.matches("#languageToggle,input,textarea,iframe,script,style,code,pre")) return;
   for (const attribute of ["placeholder", "aria-label", "title"]) {
     const value = node.getAttribute(attribute);
     if (value) {
