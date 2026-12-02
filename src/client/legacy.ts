@@ -1,4 +1,9 @@
 import { parsePageReply, polishPageHtml } from "./page-parser";
+import type { ApiResponse, ApiStage, ModelId, StreamDelta } from "./ai-client";
+import type { ChatMessageAction, ChatMessageRecord } from "./chat-view";
+import type { ChatTurnOutcome } from "./chat-turn";
+import type { PreviewCodePart } from "./preview";
+import type { ThinkingStatus } from "./thinking";
 /**
  * Paper legacy DOM controller.
  *
@@ -10,7 +15,7 @@ import { parsePageReply, polishPageHtml } from "./page-parser";
 
 // إعدادات الاتصال: المفاتيح السرية محفوظة في Vercel Environment Variables فقط.
 const CHAT_API_URL = '/api/chat';
-const MODEL_IMAGE_URLS = {
+const MODEL_IMAGE_URLS: Record<ModelId, string> = {
   "gpt-6": document.querySelector('meta[name="paper-model-image-gpt6"]')?.content || "",
   minimax: document.querySelector('meta[name="paper-model-image-minimax"]')?.content || "",
   stepfun: document.querySelector('meta[name="paper-model-image-stepfun"]')?.content || ""
@@ -60,7 +65,7 @@ function tab(n){
 pv.addEventListener('load',()=>{if($('#res').classList.contains('on')){if(busy||sbusy)pv._loadedWhileBusy=true;else $('#frame').classList.remove('preview-loading')}});
 const TOO_BIG='الصفحة أكبر من الحد المسموح للتعديل (30 ألف حرف). ابدأ صفحة جديدة بوصف أبسط.';
 const ERR={400:'الطلب غير صالح.',401:'المفتاح مفقود أو غير صحيح. افتح الإعدادات وأدخله.',403:'المفتاح لا يملك صلاحية هذه الخدمة.',413:'النص أطول من الحد المسموح.',429:'تجاوزت حد الطلبات. انتظر قليلاً ثم أعد المحاولة.',502:'تعذّر الوصول للمزوّد. أعد المحاولة.',503:'الخدمة غير متاحة مؤقتاً.'};
-async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
+async function callApi(prompt: string,onRetry: (message: string) => void = () => {},key: string | null = null,onStage?: (stage: ApiStage) => void,onDelta?: (delta: StreamDelta) => void,model: ModelId = selectedBuildModel,signal?: AbortSignal): Promise<ApiResponse>{
  lastPrompt=prompt;
  return window.PaperAIClient.callApi({
   prompt,onRetry,key,sessionId:key?sess[key]:null,onStage,onDelta,model,signal,
@@ -68,7 +73,7 @@ async function callApi(prompt,onRetry,key,onStage,onDelta,model,signal){
  });
 }
 
-async function executeChatTurn(prompt,model,signal,key,onDelta){
+async function executeChatTurn(prompt: string,model: ModelId,signal: AbortSignal,key: string,onDelta?: (event: StreamDelta) => void): Promise<ChatTurnOutcome>{
   return window.PaperChatTurn.runChatTurn({
     prompt,model,signal,onDelta,
     request:(value,selectedModel,requestSignal,delta)=>callApi(value,()=>{},key,advanceStudioApiStage,delta,selectedModel,requestSignal)
@@ -201,7 +206,7 @@ function wrapChat(msg,current){
   return window.PaperPrompts.composePageChatPrompt({rules:CHAT_RULES,message:msg,current});
 }
 const studio=$('#studio'),slog=$('#slog'),sq=$('#sq'),spv=$('#spv');
-let vers=[],chatLog=[],sbusy=false;
+let vers: string[] = [],chatLog: ChatMessageRecord[] = [],sbusy=false;
 let studioPreviewWidth=1440,studioPreviewHeight=900;
 const VERSION_DEFAULTS=window.PaperProjectVersions.VERSION_DEFAULTS;
 function getVersionSettings(){return window.PaperProjectVersions.getVersionSettings(localStorage,pid)}
@@ -270,13 +275,13 @@ function renderGeneralMessage(entry,animate=false){
 function bubble(cls,text,ok,entry,animate=false){return renderStudioMessage({...entry,r:cls==='u'?'u':'a',t:text,e:cls==='a e'?1:0,ok:ok||entry?.ok},animate)}
 
 let studioProgressDone=false;
-let studioAbortController=null,chatAbortController=null;
-let studioActiveThinkingReasoning=null,studioReasoningText='',studioThinkingModel='gpt-6',studioThinkingExpanded=false,studioAnswerStarted=false;
+let studioAbortController: AbortController | null = null,chatAbortController: AbortController | null = null;
+let studioActiveThinkingReasoning: HTMLElement | null = null,studioReasoningText='',studioThinkingModel: ModelId='gpt-6',studioThinkingExpanded=false,studioAnswerStarted=false;
 function activeBuildModelImage(model=selectedBuildModel){return MODEL_IMAGE_URLS[model]||MODEL_IMAGE_URLS['gpt-6']}
 function thinkingModelImage(model){return MODEL_IMAGE_URLS[model]||MODEL_IMAGE_URLS['gpt-6']}
-function startStudioProgress(model='gpt-6'){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText='';studioThinkingModel=model;studioThinkingExpanded=false;studioAnswerStarted=false}
+function startStudioProgress(model: ModelId='gpt-6'){studioProgressDone=false;studioActiveThinkingReasoning=null;studioReasoningText='';studioThinkingModel=model;studioThinkingExpanded=false;studioAnswerStarted=false}
 function advanceStudioApiStage(){}
-function updateStudioStreamProgress(event){if(!event||studioProgressDone)return;if(event.type==='reasoning')updateStudioReasoning(event.total||'')}
+function updateStudioStreamProgress(event: StreamDelta){if(!event||studioProgressDone)return;if(event.type==='reasoning')updateStudioReasoning(event.total||'')}
 function updateStudioReasoning(total){
  studioReasoningText=String(total||'');
  const markup=studioReasoningText?md(studioReasoningText):'';
@@ -323,7 +328,7 @@ async function sendChat(text){
   studio.classList.add('preview-loading');
   chatLog.push({r:'u',t:text});renderChat();chatFollow(slog,true);
   const prompt=wrapChat(text,html);
-  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress('failed');studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
+  if(prompt.length>29900){const duration=Date.now()-studioThinkingStarted;finishStudioProgress();studio.classList.remove('preview-loading');chatLog.push({r:'a',t:TOO_BIG,e:1,thinkingDurationMs:duration,thinkingModel:selectedBuildModel,thinkingStatus:'failed'});sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();renderChat(true);setStopButton($('#sgo'),false);return}
   const turn=await executeChatTurn(prompt,selectedBuildModel,studioAbortController.signal,'studio',updateStudioStreamProgress);
   const {result:r,partialAnswer,durationMs:duration,status,reasoning}=turn;
   const resolution=window.PaperChatMessages?.resolveStudioReply(turn,text,selectedBuildModel,studioThinkingExpanded,studioReasoningText,parseReply);
@@ -342,7 +347,7 @@ async function sendChat(text){
   else if(!html||!chatLog[chatLog.length-1]?.ok)studio.classList.remove('preview-loading');
   
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;chatLog[chatLog.length-1].thinkingExpanded=studioThinkingExpanded;chatLog[chatLog.length-1].answerStarted=true;}
-  finishStudioProgress(getThinkingStatus(r));
+  finishStudioProgress();
   if(chatLog.length&&chatLog[chatLog.length-1].r==='a'){chatLog[chatLog.length-1].thinkingStatus=getThinkingStatus(r);chatLog[chatLog.length-1].thinkingReasoning=r.reasoning||studioReasoningText;chatLog[chatLog.length-1].thinkingModel=selectedBuildModel}
   sbusy=false;studioAbortController=null;studioThinkingStarted=0;save();recordVersionSnapshot('تعديل: '+text.slice(0,70));renderChat(true);setStopButton($('#sgo'),false);if(!busy&&pv._loadedWhileBusy){pv._loadedWhileBusy=false;$('#frame').classList.remove('preview-loading')}
 }
@@ -477,7 +482,7 @@ $('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').text
 /* ===== تطوير الواجهة: الأعمال، الأفكار، الخيارات، تحسين الوصف ===== */
 let pid=Date.now().toString(36);
 const pref={style:'',color:'',lang:'',plan:'1'};
-let selectedBuildModel='gpt-6';
+let selectedBuildModel: ModelId='gpt-6';
 const savedModel=window.PaperSessionStore.getStoredValue(localStorage,'pb_build_model');if(savedModel==='minimax'||savedModel==='stepfun'||savedModel==='gpt-6')selectedBuildModel=savedModel;
 const buildModelPicker=$('#buildModelPicker'),buildModelToggle=$('#buildModelToggle'),buildModelMenu=$('#buildModelMenu');
 function syncBuildModelPicker(){
@@ -778,20 +783,20 @@ function syncChatModelPicker(){
  const model=selectedBuildModel;
  $('#chatModelCurrentIcon').src=thinkingModelImage(model);
  $('#chatModelCurrentName').textContent=model==='stepfun'?'Step 5 Preview':model==='minimax'?'MiniMax M3.1':'GPT-6';
- chatModelMenu.querySelectorAll('[data-chat-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.chatModel===model?'true':'false'));
+ chatModelMenu.querySelectorAll<HTMLButtonElement>('[data-chat-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.chatModel===model?'true':'false'));
 }
 const studioModelPicker=$('#studioModelPicker'),studioModelToggle=$('#studioModelToggle'),studioModelMenu=$('#studioModelMenu');
-function syncStudioModelPicker(){const model=selectedBuildModel;$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='stepfun'?'Step 5 Preview':model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
+function syncStudioModelPicker(){const model=selectedBuildModel;$('#studioModelCurrentIcon').src=thinkingModelImage(model);$('#studioModelCurrentName').textContent=model==='stepfun'?'Step 5 Preview':model==='minimax'?'MiniMax M3.1':'GPT-6';studioModelMenu.querySelectorAll<HTMLButtonElement>('[data-studio-model]').forEach(button=>button.setAttribute('aria-pressed',button.dataset.studioModel===model?'true':'false'))}
 function closeStudioModelMenu(){studioModelMenu.hidden=true;studioModelToggle.setAttribute('aria-expanded','false')}
 studioModelToggle.addEventListener('click',()=>{const opening=studioModelMenu.hidden;studioModelMenu.hidden=!opening;studioModelToggle.setAttribute('aria-expanded',String(opening))});
-studioModelMenu.addEventListener('click',e=>{const button=e.target.closest('[data-studio-model]');if(!button)return;selectedBuildModel=button.dataset.studioModel;window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
+studioModelMenu.addEventListener('click',(e: MouseEvent)=>{const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-studio-model]'):null;if(!button)return;selectedBuildModel=button.dataset.studioModel as ModelId;window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeStudioModelMenu()});
 document.addEventListener('click',e=>{if(!studioModelPicker.contains(e.target))closeStudioModelMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeStudioModelMenu()});
 function closeChatModelMenu(){chatModelMenu.hidden=true;chatModelToggle.setAttribute('aria-expanded','false')}
 chatModelToggle.addEventListener('click',()=>{const opening=chatModelMenu.hidden;chatModelMenu.hidden=!opening;chatModelToggle.setAttribute('aria-expanded',String(opening))});
-chatModelMenu.addEventListener('click',e=>{
- const button=e.target.closest('[data-chat-model]');if(!button)return;
- selectedBuildModel=button.dataset.chatModel;
+chatModelMenu.addEventListener('click',(e: MouseEvent)=>{
+ const button=e.target instanceof Element?e.target.closest<HTMLButtonElement>('[data-chat-model]'):null;if(!button)return;
+ selectedBuildModel=button.dataset.chatModel as ModelId;
  window.PaperSessionStore.setStoredValue(localStorage,'pb_build_model',selectedBuildModel);
  syncBuildModelPicker();syncChatModelPicker();syncStudioModelPicker();closeChatModelMenu();
 });
@@ -799,37 +804,37 @@ document.addEventListener('click',e=>{if(!chatModelPicker.contains(e.target))clo
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeChatModelMenu()});
 syncChatModelPicker();syncStudioModelPicker();
 function gsave(){window.PaperChatHistory.saveChatHistory(localStorage,'pb_gchat',gchat,40)}
-function md(t){return window.PaperChatMarkdown.render(t)}
-function isLatestStudioReply(entry){for(let i=chatLog.length-1;i>=0;i--)if(chatLog[i].r==='a'&&!chatLog[i].e)return chatLog[i]===entry;return false}
+function md(t: string){return window.PaperChatMarkdown.render(t)}
+function isLatestStudioReply(entry: ChatMessageRecord){for(let i=chatLog.length-1;i>=0;i--)if(chatLog[i].r==='a'&&!chatLog[i].e)return chatLog[i]===entry;return false}
 function openStudioPreview(){studio.dataset.view='preview';$('#spv').hidden=false;$('#studioCode').hidden=true;setStudioPane('prev')}
 let studioPreviewZoom=1;
-function showStudioCodePart(part='html'){
+function showStudioCodePart(part: PreviewCodePart='html'){
  const source=html||'';
  const content=window.PaperPreview.extractPreviewCode(source,part);
  $('#studioCode').textContent=content;
- document.querySelectorAll('#studioCodeTabs [data-codepart]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.codepart===part)));
+ document.querySelectorAll<HTMLButtonElement>('#studioCodeTabs [data-codepart]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.codepart===part)));
 }
 $('#previewReload').onclick=()=>{if(!html)return;setDoc(spv,html);toast('تم تحديث المعاينة')};
 $('#previewZoomIn').onclick=()=>{studioPreviewZoom=Math.min(2,+(studioPreviewZoom+.1).toFixed(2));fitStudioDevice();$('#previewZoomLabel').textContent=Math.round(studioPreviewZoom*100)+'%'};
 $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZoom-.1).toFixed(2));fitStudioDevice();$('#previewZoomLabel').textContent=Math.round(studioPreviewZoom*100)+'%'};
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
 $('#studioCodeTabs').addEventListener('click',e=>{const b=e.target.closest('[data-codepart]');if(b)showStudioCodePart(b.dataset.codepart)});
-function retryMessage(store,entry){
+function retryMessage(store: ChatMessageRecord[],entry: ChatMessageRecord){
   if(cbusy||sbusy)return;
   const list=store===gchat?gchat:chatLog;
   const text=window.PaperChatMessages.prepareRetry(list,entry);
   if(text===null)return;
   if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
 }
-let feedbackTarget=null;
-function openFeedback(store,entry,action){
+let feedbackTarget: {store: ChatMessageRecord[];entry: ChatMessageRecord;action: ChatMessageAction} | null = null;
+function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action: ChatMessageAction){
   feedbackTarget={store,entry,action};const like=action==='like';
   $('#feedbackTitle').textContent=like?'ما الذي أعجبك في الرد؟':'ما الذي لم يعجبك في الرد؟';
   $('#feedbackHint').textContent=like?'أخبرنا عن الجزء المفيد أو النتيجة الجيدة التي وصلت إليها.':'أخبرنا عن المشكلة أو النتيجة السيئة التي واجهتها.';
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
   $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
-function cbub(role,text,err,entry,animate=false){return renderGeneralMessage({...entry,r:role,t:text,e:err?1:0},animate)}
+function cbub(role: string,text: string,err: boolean | number,entry: ChatMessageRecord,animate=false){return renderGeneralMessage({...entry,r:role,t:text,e:err?1:0},animate)}
 function crender(animateLast=false){
   clog.innerHTML='';
   if(gchat.length)gchat.forEach((m,i)=>cbub(m.r,m.t,m.e,m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
@@ -837,8 +842,8 @@ function crender(animateLast=false){
   if(cbusy)appendStudioProgress(clog);
 }
 let chatThinkingStarted=0;
-function setStopButton(button,stopping){if(!button)return;button.innerHTML=stopping?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';button.setAttribute('aria-label',stopping?'إيقاف الاستجابة':'إرسال');button.title=stopping?'إيقاف الاستجابة':'إرسال';button.type=stopping?'button':'submit'}
-async function csend(text){
+function setStopButton(button: HTMLElement | null,stopping: boolean){if(!button)return;button.innerHTML=stopping?'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>';button.setAttribute('aria-label',stopping?'إيقاف الاستجابة':'إرسال');button.title=stopping?'إيقاف الاستجابة':'إرسال';button.type=stopping?'button':'submit'}
+async function csend(text: string){
  text=text.trim();if(!text||cbusy)return;
  cbusy=true;chatAbortController=new AbortController();const chatModel=selectedBuildModel;chatThinkingStarted=Date.now();startStudioProgress(chatModel);setStopButton($('#cgo'),true);cq.value='';cq.style.height='auto';
  gchat.push({r:'u',t:text});crender();chatFollow(clog,true);
@@ -847,26 +852,27 @@ async function csend(text){
  });
  const entry=window.PaperChatMessages.createConversationReply(turn,text,chatModel,studioThinkingExpanded,studioReasoningText);
  studioAnswerStarted=entry.answerStarted;
- finishStudioProgress(entry.thinkingStatus);gchat.push(entry);
+ finishStudioProgress();gchat.push({ ...entry });
  cbusy=false;chatAbortController=null;chatThinkingStarted=0;gsave();crender(entry.thinkingStatus==='stopped'?false:true);setStopButton($('#cgo'),false);
 }
 
 $('#feedbackCancel').onclick=()=>$('#feedbackDialog').close();
-$('#feedbackForm').addEventListener('submit',e=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry,action,source,note);gsave();save();$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
-$('#cf').addEventListener('submit',e=>{e.preventDefault();csend(cq.value)});
-$('#cgo').addEventListener('click',e=>{if(cbusy){e.preventDefault();chatAbortController?.abort()}});
-$('#sgo').addEventListener('click',e=>{if(sbusy){e.preventDefault();studioAbortController?.abort()}});
+$('#feedbackForm').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();if(!feedbackTarget)return;const {store,entry,action}=feedbackTarget;const source=store===gchat?'chat':'studio',note=$('#feedbackNote').value.trim();window.PaperChatFeedback.saveFeedback(localStorage,entry,action,source,note);gsave();save();$('#feedbackDialog').close();feedbackTarget=null;crender();renderChat();toast('تم حفظ ملاحظتك على هذا الجهاز')});
+$('#cf').addEventListener('submit',(e: SubmitEvent)=>{e.preventDefault();csend(cq.value)});
+$('#cgo').addEventListener('click',(e: MouseEvent)=>{if(cbusy){e.preventDefault();chatAbortController?.abort()}});
+$('#sgo').addEventListener('click',(e: MouseEvent)=>{if(sbusy){e.preventDefault();studioAbortController?.abort()}});
 
 cq.addEventListener('input',()=>{cq.style.height='auto';cq.style.height=Math.min(cq.scrollHeight,140)+'px'});
 $('#cnew').onclick=()=>{gchat=[];gsave();delete sess.chat;putSess();crender()};
-clog.addEventListener('click',e=>{
-  const c=e.target.closest('.chip');if(c){csend(c.textContent);return}
-  const b=e.target.closest('button[data-a]');if(!b)return;const code=b.closest('.cb').querySelector('pre').textContent;
+clog.addEventListener('click',(e: MouseEvent)=>{
+  const target=e.target instanceof Element?e.target:null;
+  const chip=target?.closest('.chip');if(chip){csend(chip.textContent||'');return}
+  const b=target?.closest<HTMLButtonElement>('button[data-a]');if(!b)return;const code=b.closest('.cb')?.querySelector('pre')?.textContent||'';
   if(b.dataset.a==='cp')copy(code);else{const pr=parseReply(code);html=pr.html||code;show(html);tab(1);view('build');$('#res').scrollIntoView({behavior:'smooth',block:'start'})}
 });
 
 /* ---- المكتبة: مكونات وأيقونات وأوامر ---- */
-const SVG=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
+const SVG=(d: string)=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>';
 function renderComp(){
   const box=$('#l-comp');box.innerHTML='<p class="n" style="color:var(--mute)">مكوّنات جاهزة بمتغيرات بسيطة. انسخ الكود أو اطلب من وَرَّاق إدراجها في صفحتك.</p><div class="cgrid"></div>';
   const g=box.querySelector('.cgrid');
@@ -874,7 +880,7 @@ function renderComp(){
     const f=document.createElement('iframe');f.setAttribute('sandbox','');f.loading='lazy';f.title=c[0];
     f.srcdoc='<!DOCTYPE html><html dir="rtl" lang="ar"><head><meta charset="utf-8"><style>'+BASE+'body{zoom:.6}</style></head><body>'+c[2]+'</body></html>';
     const t=document.createElement('div');t.className='ct';t.innerHTML='<b></b><p></p><div class="ra"><button class="btn sm" data-a="cp" data-i="'+i+'">نسخ الكود</button><button class="btn sm" data-a="add" data-i="'+i+'">أضفه لصفحتي</button></div>';
-    t.querySelector('b').textContent=c[0];t.querySelector('p').textContent=c[1];d.append(f,t);g.appendChild(d)});
+    t.querySelector('b')!.textContent=c[0];t.querySelector('p')!.textContent=c[1];d.append(f,t);g.appendChild(d)});
 }
 function renderIcons(f: string){
   const grid=$('#igrid');
@@ -899,8 +905,8 @@ function renderIcons(f: string){
 }
 function renderProm(){
   const box=$('#l-prom');box.innerHTML='';
-  PROM.forEach((g,gi)=>{const s=document.createElement('div');s.className='pg';s.innerHTML='<h3></h3><div class="cgrid" style="margin-top:0"></div>';s.querySelector('h3').textContent=g[0];
-    g[1].forEach((p,pi)=>{const d=document.createElement('div');d.className='cc';d.innerHTML='<div class="ct"><b></b><p></p><div class="ra"><button class="btn sm" data-a="use" data-g="'+gi+'" data-i="'+pi+'">استخدمه</button><button class="btn sm" data-a="pcp" data-g="'+gi+'" data-i="'+pi+'">نسخ</button></div></div>';d.querySelector('b').textContent=p[0];d.querySelector('p').textContent=p[1];s.querySelector('.cgrid').appendChild(d)});box.appendChild(s)});
+  PROM.forEach((g,gi)=>{const s=document.createElement('div');s.className='pg';s.innerHTML='<h3></h3><div class="cgrid" style="margin-top:0"></div>';s.querySelector('h3')!.textContent=g[0];
+    g[1].forEach((p,pi)=>{const d=document.createElement('div');d.className='cc';d.innerHTML='<div class="ct"><b></b><p></p><div class="ra"><button class="btn sm" data-a="use" data-g="'+gi+'" data-i="'+pi+'">استخدمه</button><button class="btn sm" data-a="pcp" data-g="'+gi+'" data-i="'+pi+'">نسخ</button></div></div>';d.querySelector('b')!.textContent=p[0];d.querySelector('p')!.textContent=p[1];s.querySelector('.cgrid')!.appendChild(d)});box.appendChild(s)});
 }
 $('#l-comp').addEventListener('click',(e: MouseEvent)=>{const b=e.target instanceof Element?e.target.closest<HTMLButtonElement>('button[data-a]'):null;if(!b)return;const c=COMP[Number(b.dataset.i)];
   if(b.dataset.a==='cp')copy('<style>'+BASE+'</style>\n'+c[2]);else goBuild(html?'أضف إلى صفحتي قسم «'+c[0]+'» بنفس تصميم الصفحة وألوانها.':'صفحة تحتوي على قسم «'+c[0]+'» وأقسام أخرى مناسبة.')});
@@ -917,12 +923,12 @@ $('#fresh').addEventListener('click',()=>{delete sess.studio;putSess()});
 
 /* ===== هوية وألوان وتعديلات سريعة ===== */
 ;{const r=document.documentElement;r.dataset.theme='dark';r.dataset.pal='lapis';try{localStorage.removeItem('pb_theme')}catch(e){}}
-$('#quick').addEventListener('click',e=>{const b=e.target.closest('.qk');if(b)build(b.textContent)});
+$('#quick').addEventListener('click',(e: MouseEvent)=>{const b=e.target instanceof Element?e.target.closest('.qk'):null;if(b)build(b.textContent||'')});
 code.contentEditable='plaintext-only';if(code.contentEditable!=='plaintext-only')code.contentEditable='true';code.spellcheck=false;
 $('#applyBtn').onclick=()=>{const h=code.textContent;if(h.trim().length<20)return;html=h;show(h);toast('طُبّق التعديل')};
 
 /* ===== لوحة الأوامر ===== */
-function setDev(i: number){view('build');const map: Record<number, string> = {1:'phone',2:'tablet',3:'computer'};if(i<0){dv.full=true;dv.selected='';$('#studioDevs').querySelectorAll<HTMLElement>('.dv').forEach(button=>button.classList.remove('on'));fit();return}choosePreviewDevice(map[i]||'computer')}
+function setDev(i: number){view('build');const map: Record<number, string> = {1:'phone',2:'tablet',3:'computer'};if(i<0){dv.full=true;dv.selected='';($('#studioDevs') as HTMLElement).querySelectorAll<HTMLElement>('.dv').forEach((button: HTMLElement)=>button.classList.remove('on'));fit();return}choosePreviewDevice(map[i]||'computer')}
 type CommandItem = [label: string, run: () => void, requiresPage?: number];
 const CMDS: CommandItem[] = [['الصانع',()=>view('build')],['المحادثة',()=>view('chat')],['المكتبة',()=>view('lib')],['صفحة جديدة',()=>{view('build');$('#fresh').click()}],['أعمالي',()=>$('#worksBtn').click()],['افتح الورشة',()=>$('#studioBtn').click(),1],['تحميل HTML',()=>$('#dl').click(),1],['نسخ الكود',()=>$('#copy').click(),1],['سجل الأخطاء',()=>$('#errBtn').click(),1],['عرض البرومبت',()=>$('#pinsp').click(),1],['حجم: جوال',()=>setDev(1),1],['حجم: تابلت',()=>setDev(2),1],['حجم: كمبيوتر',()=>setDev(3),1],['حجم: ملء العرض',()=>setDev(-1),1]];
 function krender(filter: string){
@@ -1012,7 +1018,7 @@ $('#previewAddress').addEventListener('keydown',(e: KeyboardEvent)=>{
   /* In-frame hash/route navigation is intentional. Never reset the preview on load. */
 }));
 addEventListener('message',(e: MessageEvent)=>{const d=e.data as {pbnav?: string;pbform?: unknown}|null;if(!d||(e.source!==pv.contentWindow&&e.source!==spv.contentWindow))return;if(d.pbnav)navigatePreview(d.pbnav);if(d.pbform)toast('أُرسل النموذج (محاكاة)')});
-slog.addEventListener('click',e=>{const b=e.target.closest('.cb button[data-a]');if(!b)return;const c=b.closest('.cb').querySelector('pre').textContent;if(b.dataset.a==='cp')copy(c);else{const p=parseReply(c);html=polish(p.html||c);show(html)}});
+slog.addEventListener('click',(e: MouseEvent)=>{const target=e.target instanceof Element?e.target:null;const button=target?.closest<HTMLButtonElement>('.cb button[data-a]');if(!button)return;const content=button.closest('.cb')?.querySelector('pre')?.textContent||'';if(button.dataset.a==='cp')copy(content);else{const parsed=parseReply(content);html=polish(parsed.html||content);show(html)}});
 $('#fresh').addEventListener('click',()=>$('#v-build').classList.remove('working'));
 try{
 const sv=window.PaperChatHistory.loadProjectSnapshot(localStorage,'pb_project');
