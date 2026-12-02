@@ -12,7 +12,6 @@ import { paperChatRenderer } from "@/client/chat-render";
 import { paperChatMessages } from "@/client/chat-messages";
 import { paperChatView } from "@/client/chat-view";
 import { paperChatHistory } from "@/client/chat-history";
-import { paperChatFeedback } from "@/client/chat-feedback";
 import { paperProjectVersions } from "@/client/project-versions";
 import { paperProjects } from "@/client/projects";
 import { paperBuildPipeline } from "@/client/build-pipeline";
@@ -38,7 +37,6 @@ declare global {
     PaperChatMessages: typeof paperChatMessages;
     PaperChatView: typeof paperChatView;
     PaperChatHistory: typeof paperChatHistory;
-    PaperChatFeedback: typeof paperChatFeedback;
     PaperProjectVersions: typeof paperProjectVersions;
     PaperProjects: typeof paperProjects;
     PaperBuildPipeline: typeof paperBuildPipeline;
@@ -62,7 +60,6 @@ export default function LegacyWorkspace() {
         window.PaperChatMessages = paperChatMessages;
         window.PaperChatView = paperChatView;
         window.PaperChatHistory = paperChatHistory;
-        window.PaperChatFeedback = paperChatFeedback;
         window.PaperProjectVersions = paperProjectVersions;
         window.PaperProjects = paperProjects;
         window.PaperBuildPipeline = paperBuildPipeline;
