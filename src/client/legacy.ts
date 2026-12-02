@@ -854,11 +854,14 @@ $('#previewZoomOut').onclick=()=>{studioPreviewZoom=Math.max(.5,+(studioPreviewZ
 $('#previewShowCode').onclick=()=>{studio.dataset.view='code';$('#spv').hidden=true;$('#studioCode').hidden=false;showStudioCodePart('html')};
 $('#studioCodeTabs').addEventListener('click',(event: MouseEvent)=>{const target=event.target;const button=target instanceof Element?target.closest<HTMLButtonElement>('[data-codepart]'):null;if(button)showStudioCodePart(button.dataset.codepart as PreviewCodePart)});
 function retryMessage(store: ChatMessageRecord[],entry: ChatMessageRecord){
-  if(cbusy||sbusy)return;
-  const list=store===gchat?gchat:chatLog;
+  const isGeneralChat=store===gchat;
+  if(isGeneralChat?cbusy:sbusy)return;
+  if(!isGeneralChat&&!html){toast("تعذرت إعادة المحاولة لأن الصفحة الحالية غير متاحة.");return;}
+  const list=isGeneralChat?gchat:chatLog;
   const text=window.PaperChatMessages.prepareRetry(list,entry);
   if(text===null)return;
-  if(store===gchat){gsave();crender();csend(text)}else{save();renderChat();sendChat(text)}
+  if(isGeneralChat){gsave();crender();void csend(text)}
+  else{save();renderChat();void sendChat(text)}
 }
 let feedbackTarget: {store: ChatMessageRecord[];entry: ChatMessageRecord;action: ChatFeedbackAction} | null = null;
 type FeedbackAction = Extract<ChatMessageAction, 'like' | 'dislike'>;
