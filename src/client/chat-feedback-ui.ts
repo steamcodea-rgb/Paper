@@ -137,8 +137,7 @@ export function openFeedbackSheet(options: OpenFeedbackOptions): void {
   sheet.hidden = false;
   requestAnimationFrame(() => {
     sheet.classList.add("is-visible");
-    if (isLike) sheet.querySelector<HTMLButtonElement>(".paper-feedback-option")?.focus({ preventScroll: true });
-    else note.focus({ preventScroll: true });
+    sheet.querySelector<HTMLButtonElement>(".paper-feedback-close")?.focus({ preventScroll: true });
   });
 }
 
