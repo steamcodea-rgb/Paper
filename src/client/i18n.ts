@@ -123,7 +123,6 @@ const translations: Record<string, string> = {
   "حسّن وصفي": "Improve prompt",
   "اختيار نموذج الذكاء الاصطناعي": "Choose AI model",
   "صفحة جديدة": "New page",
-  "إرسال": "Send",
   "أفكار للبدء": "Ideas to get started",
   "مقهى": "Café",
   "قائمة وحجز وقصة المكان": "Menu, booking, and story",
