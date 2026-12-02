@@ -270,6 +270,23 @@ const translations: Record<string, string> = {
   "معاينة": "Preview",
   "معاينة الصفحة": "Page preview",
   "معاينة محلية": "Local preview",
+  " · يكتب الرد": " · writing a reply",
+  "الإصدار ": "Version ",
+  "تعديل: ": "Edit: ",
+  "تم التقدم إلى الإصدار الأحدث.": "Moved forward to the newer version.",
+  "متجر صغير": "Small store",
+  "مدونة": "Blog",
+  "صفحة رئيسية لمدونة تقنية: مقال مميز، شبكة مقالات، تصنيفات، واشتراك بالبريد.": "A technology blog homepage with a featured article, article grid, categories, and an email subscription.",
+  "تحسينات": "Improvements",
+  "وضع داكن وفاتح": "Dark and light mode",
+  "تقنية": "Technology",
+  "حركة ناعمة": "Smooth animation",
+  "استخدمه": "Use",
+  "جاهز للبدء؟": "Ready to get started?",
+  "انضم إلينا اليوم.": "Join us today.",
+  "سجّل الآن": "Sign up now",
+  "خدمة ممتازة غيّرت طريقة عملنا بالكامل.": "An excellent service that completely changed how we work.",
+  "أحمد، مدير مشروع": "Ahmed, Project Manager",
   "المزيد من الخيارات": "More options",
 };
 
@@ -295,14 +312,15 @@ function translateNode(node: Node): void {
     return;
   }
   if (!(node instanceof Element)) return;
-  if (node.matches("#languageToggle,input,textarea,iframe,script,style,code,pre")) return;
-  for (const attribute of ["placeholder", "aria-label", "title"]) {
+  if (node.matches("iframe,script,style,code,pre")) return;
+  for (const attribute of ["placeholder", "aria-label", "title", "value"]) {
     const value = node.getAttribute(attribute);
     if (value) {
       const translated = translateValue(value);
       if (translated !== value) node.setAttribute(attribute, translated);
     }
   }
+  if (node.matches("input,textarea,[contenteditable=true]")) return;
   node.childNodes.forEach(translateNode);
 }
 
@@ -321,9 +339,15 @@ function applyLanguage(language: PaperLanguage): void {
     button.setAttribute("title", language === "ar" ? "English" : "العربية");
     button.setAttribute("aria-pressed", String(language === "en"));
   }
-  if (language === "en") document.body?.querySelectorAll("*").forEach(translateNode);
-  else window.location.reload();
   try { localStorage.setItem(STORAGE_KEY, language); } catch { /* Storage may be unavailable. */ }
+  if (language === "en") {
+    document.title = "Waraq | AI Website & Page Builder";
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = "Turn your ideas into complete websites with AI. Build, preview, edit, and export your pages with Waraq.";
+    const locale = document.querySelector<HTMLMetaElement>('meta[property="og:locale"]');
+    if (locale) locale.content = "en_US";
+    document.body?.querySelectorAll("*").forEach(translateNode);
+  } else window.location.reload();
 }
 
 export function initializeLanguage(): void {
@@ -339,6 +363,11 @@ export function initializeLanguage(): void {
     document.documentElement.dir = "ltr";
     document.body.dir = "ltr";
     document.body.classList.add("paper-language-en");
+    document.title = "Waraq | AI Website & Page Builder";
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = "Turn your ideas into complete websites with AI. Build, preview, edit, and export your pages with Waraq.";
+    const locale = document.querySelector<HTMLMetaElement>('meta[property="og:locale"]');
+    if (locale) locale.content = "en_US";
     document.body.querySelectorAll("*").forEach(translateNode);
   }
   button.textContent = saved === "ar" ? "EN" : "عربي";
@@ -349,9 +378,15 @@ export function initializeLanguage(): void {
   observer = new MutationObserver((records) => {
     if (currentLanguage !== "en") return;
     for (const record of records) {
-      if (record.type === "characterData") translateNode(record.target);
+      if (record.type === "characterData" || record.type === "attributes") translateNode(record.target);
       record.addedNodes.forEach(translateNode);
     }
   });
-  observer.observe(document.body, { childList: true, subtree: true, characterData: true });
+  observer.observe(document.body, {
+    childList: true,
+    subtree: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ["placeholder", "aria-label", "title", "value"],
+  });
 }

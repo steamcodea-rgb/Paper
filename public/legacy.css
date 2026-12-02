@@ -1778,3 +1778,89 @@ body.paper-language-en .studio-thinking-wrap,
 body.paper-language-en .studio-thinking-label,
 body.paper-language-en .studio-thinking-live-reasoning,
 body.paper-language-en .gpt-thinking-status { direction:ltr; text-align:left; }
+
+
+/* Complete English interface direction: override legacy RTL declarations consistently. */
+html[lang="en"] body.paper-language-en {
+  direction: ltr !important;
+  text-align: left;
+}
+body.paper-language-en [dir="rtl"],
+body.paper-language-en .composer,
+body.paper-language-en .cv,
+body.paper-language-en .cv-h,
+body.paper-language-en .studio,
+body.paper-language-en .studio-chat-layout,
+body.paper-language-en #v-lib,
+body.paper-language-en dialog,
+body.paper-language-en .clog,
+body.paper-language-en .slog,
+body.paper-language-en .chat-model-picker,
+body.paper-language-en .chat-model-menu,
+body.paper-language-en .studio-menu-list,
+body.paper-language-en .device-menu,
+body.paper-language-en .device-submenu,
+body.paper-language-en .msg-actions,
+body.paper-language-en .gpt-thinking-status,
+body.paper-language-en .studio-thinking-wrap,
+body.paper-language-en .studio-thinking-label,
+body.paper-language-en .studio-thinking-live-reasoning,
+body.paper-language-en .build-thinking,
+body.paper-language-en .build-thinking-toggle,
+body.paper-language-en .studio-code-tabs,
+body.paper-language-en #v-build .composer,
+body.paper-language-en #v-build .builder-input-tools,
+body.paper-language-en #v-build textarea#q,
+body.paper-language-en dialog textarea,
+body.paper-language-en #kq {
+  direction: ltr !important;
+}
+body.paper-language-en [style*="text-align:right"],
+body.paper-language-en [style*="text-align: right"],
+body.paper-language-en .studio-menu-list > button,
+body.paper-language-en .studio-menu-list .studio-device-menu button,
+body.paper-language-en .device-menu > button,
+body.paper-language-en .device-submenu button,
+body.paper-language-en .chat-model-menu button,
+body.paper-language-en .tile,
+body.paper-language-en .kl button,
+body.paper-language-en .build-thinking,
+body.paper-language-en .build-thinking-toggle,
+body.paper-language-en #buildCardToggle,
+body.paper-language-en .build-card-window,
+body.paper-language-en .build-steps-toggle,
+body.paper-language-en .build-plan-toggle,
+body.paper-language-en .studio-preview-result,
+body.paper-language-en #v-build textarea#q,
+body.paper-language-en .studio .conversation-composer textarea,
+body.paper-language-en .conversation-composer textarea,
+body.paper-language-en dialog textarea,
+body.paper-language-en #kq {
+  text-align: left !important;
+}
+body.paper-language-en .chat-model-menu,
+body.paper-language-en #v-build .builder-input-tools .chat-model-menu {
+  right: auto !important;
+  left: 0 !important;
+}
+body.paper-language-en .chat-model-picker,
+body.paper-language-en .conversation-composer .chat-model-picker {
+  margin-left: auto !important;
+  margin-right: 0 !important;
+}
+body.paper-language-en .mp {
+  left: auto !important;
+  right: 0 !important;
+}
+body.paper-language-en #toast {
+  direction: ltr !important;
+  text-align: left !important;
+  inset-inline-start: auto !important;
+  inset-inline-end: 14px !important;
+}
+body.paper-language-en .studio-thinking-wrap,
+body.paper-language-en .studio-thinking-label,
+body.paper-language-en .studio-thinking-live-reasoning,
+body.paper-language-en .gpt-thinking-status {
+  text-align: left !important;
+}
