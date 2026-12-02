@@ -100,12 +100,12 @@ test("stores feedback on the message and in the bounded local history", async ()
     setItem: (key, value) => values.set(key, value),
   };
   const entry = { r: "a", t: "Useful answer" };
-  const feedback = saveFeedback(storage, entry, "like", "chat", "Clear explanation", "2026-11-30T12:00:00.000Z");
-  assert.deepEqual(entry.feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z" });
-  assert.deepEqual(feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z" });
+  const feedback = saveFeedback(storage, entry, "like", "chat", "Clear explanation", "2026-11-30T12:00:00.000Z", "unhelpful");
+  assert.deepEqual(entry.feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z", category: "unhelpful" });
+  assert.deepEqual(feedback, { type: "like", note: "Clear explanation", at: "2026-11-30T12:00:00.000Z", category: "unhelpful" });
   assert.deepEqual(JSON.parse(values.get("pb_feedback")), [{
     type: "like", note: "Clear explanation", message: "Useful answer",
-    at: "2026-11-30T12:00:00.000Z", source: "chat",
+    at: "2026-11-30T12:00:00.000Z", source: "chat", category: "unhelpful",
   }]);
 });
 
