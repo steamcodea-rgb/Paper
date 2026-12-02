@@ -18,6 +18,7 @@ export default function WorkspaceHeader() {
           <span>وَرَّاق<small>يكتب لك الصفحات</small></span>
         </div>
         <div className="tools">
+          <button className="ib language-toggle" id="languageToggle" type="button" aria-label="Switch to English" title="English">EN</button>
           <button className="ib" id="kBtn" aria-label="بحث وأوامر (Ctrl+K)" title="بحث وأوامر">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
               <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" />

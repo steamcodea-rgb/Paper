@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { initializeLanguage } from "@/client/i18n";
 import { paperAIClient } from "@/client/ai-client";
 import { paperPageParser } from "@/client/page-parser";
 import { paperThinking } from "@/client/thinking";
@@ -48,6 +49,7 @@ declare global {
 
 export default function LegacyWorkspace() {
   useEffect(() => {
+    initializeLanguage();
     if (!window.__paperLegacyBootPromise) {
       window.__paperLegacyBootPromise = (async () => {
         window.PaperAIClient = paperAIClient;

@@ -1707,3 +1707,23 @@ function renderComp(){
 
 '+BASE+'
 .legacy-content{display:contents}
+
+
+/* Language switch */
+#languageToggle.language-toggle{
+  min-width:38px;
+  width:auto;
+  padding-inline:9px;
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.02em;
+}
+body.paper-language-en .brand>span{direction:ltr}
+body.paper-language-en .nav,
+body.paper-language-en .tools{direction:ltr}
+body.paper-language-en .composer,
+body.paper-language-en .cv,
+body.paper-language-en .studio,
+body.paper-language-en #v-lib{direction:ltr;text-align:left}
+body.paper-language-en .tile{text-align:left}
+body.paper-language-en .gl{text-align:left}
