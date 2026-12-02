@@ -321,3 +321,10 @@ test("legacy prompt, chat-turn, and Markdown behavior is owned by typed modules"
   assert.match(app, /function md\(t(?:: string)?\)\{return window\.PaperChatMarkdown\.render\(t\)\}/);
   assert.doesNotMatch(app, /legacyMarkdownFallback|function squeeze\(|if\(window\.Paper(?:Prompts|ChatTurn|ChatMarkdown)\)/);
 });
+test("chat retry handlers receive the original stored message object", () => {
+  const app = read("src/client/legacy.ts");
+  assert.match(app, /function bubble\(entry: ChatMessageRecord,animate=false\)\{return renderStudioMessage\(entry,animate\)\}/);
+  assert.match(app, /function cbub\(entry: ChatMessageRecord,animate=false\)\{return renderGeneralMessage\(entry,animate\)\}/);
+  assert.match(app, /chatLog\.forEach\(\(m,i\)=>bubble\(m,/);
+  assert.match(app, /gchat\.forEach\(\(m,i\)=>cbub\(m,/);
+});
