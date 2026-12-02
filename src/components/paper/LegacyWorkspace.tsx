@@ -27,21 +27,21 @@ import LibraryView from "./LibraryView";
 declare global {
   interface Window {
     __paperLegacyBootPromise?: Promise<void>;
-    PaperAIClient?: typeof paperAIClient;
+    PaperAIClient: typeof paperAIClient;
     PaperPageParser?: typeof paperPageParser;
-    PaperThinking?: typeof paperThinking;
-    PaperPreview?: typeof paperPreview;
-    PaperChatMarkdown?: typeof paperChatMarkdown;
-    PaperChatTurn?: typeof paperChatTurn;
-    PaperChatRenderer?: typeof paperChatRenderer;
-    PaperChatMessages?: typeof paperChatMessages;
-    PaperChatView?: typeof paperChatView;
-    PaperChatHistory?: typeof paperChatHistory;
-    PaperChatFeedback?: typeof paperChatFeedback;
-    PaperProjectVersions?: typeof paperProjectVersions;
-    PaperProjects?: typeof paperProjects;
-    PaperBuildPipeline?: typeof paperBuildPipeline;
-    PaperPrompts?: typeof paperPrompts;
+    PaperThinking: typeof paperThinking;
+    PaperPreview: typeof paperPreview;
+    PaperChatMarkdown: typeof paperChatMarkdown;
+    PaperChatTurn: typeof paperChatTurn;
+    PaperChatRenderer: typeof paperChatRenderer;
+    PaperChatMessages: typeof paperChatMessages;
+    PaperChatView: typeof paperChatView;
+    PaperChatHistory: typeof paperChatHistory;
+    PaperChatFeedback: typeof paperChatFeedback;
+    PaperProjectVersions: typeof paperProjectVersions;
+    PaperProjects: typeof paperProjects;
+    PaperBuildPipeline: typeof paperBuildPipeline;
+    PaperPrompts: typeof paperPrompts;
     PaperSessionStore: typeof paperSessionStore;
   }
 }
