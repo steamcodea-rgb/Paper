@@ -1864,3 +1864,17 @@ body.paper-language-en .studio-thinking-live-reasoning,
 body.paper-language-en .gpt-thinking-status {
   text-align: left !important;
 }
+
+
+/* English alignment for the remaining nested workshop device menus and preview cards. */
+body.paper-language-en .studio-device-menu,
+body.paper-language-en .studio-device-submenu,
+body.paper-language-en .studio-preview-result {
+  direction: ltr !important;
+}
+body.paper-language-en .studio-device-menu #menuPreview,
+body.paper-language-en .studio-device-menu #studioDeviceToggle,
+body.paper-language-en .studio-device-submenu button {
+  direction: ltr !important;
+  text-align: left !important;
+}
