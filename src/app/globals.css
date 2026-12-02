@@ -88,15 +88,16 @@ body{min-height:100dvh}
 .paper-page-feedback-note{display:block;width:100%;height:92px;min-height:76px;max-height:140px;resize:vertical;border:1px solid #343f5b;outline:0;border-radius:12px;background:#101b35;color:#e7eaf2;padding:10px 12px;font:400 .86rem/1.6 var(--sans,'Segoe UI',Tahoma,sans-serif);text-align:right;direction:rtl}
 .paper-page-feedback-note:focus{border-color:#d49a3b}
 .paper-page-feedback-note::placeholder{color:#91a2c5;opacity:1}
-.paper-page-feedback-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px}
+.paper-page-feedback-footer{display:flex;flex-direction:column;align-items:stretch;gap:9px;margin-top:10px}
+.paper-page-feedback-footer .paper-page-feedback-submit{display:block;width:100%;min-width:0;min-height:46px;margin:0}
 .paper-page-feedback-counter{color:#93a3c3;font:400 .72rem/1.4 var(--sans,'Segoe UI',Tahoma,sans-serif);direction:ltr}
-.paper-page-feedback-submit{min-width:142px;min-height:42px;padding:8px 18px;border:1px solid #c58c32;border-radius:11px;background:#f0b24a;color:#17213a;font:700 .88rem/1.3 var(--sans,'Segoe UI',Tahoma,sans-serif);cursor:pointer;transition:filter .15s,opacity .15s}
+.paper-page-feedback-submit{display:block;width:100%;min-width:0;min-height:46px;margin:0;padding:8px 18px;border:1px solid #c58c32;border-radius:11px;background:#f0b24a;color:#17213a;font:700 .88rem/1.3 var(--sans,'Segoe UI',Tahoma,sans-serif);cursor:pointer;transition:filter .15s,opacity .15s}
 .paper-page-feedback-submit:disabled{opacity:.42;cursor:not-allowed}
 .paper-page-feedback-submit:active:not(:disabled){filter:brightness(.94)}
 @media(max-width:520px){
  .paper-page-feedback-sheet{max-height:82dvh;padding:10px 15px calc(12px + env(safe-area-inset-bottom,0px))}
  .paper-page-feedback-star{width:40px;height:40px;padding:7px}
  .paper-page-feedback-note{height:82px}
- .paper-page-feedback-submit{min-height:40px;font-size:.84rem}
+ .paper-page-feedback-submit{min-height:43px;font-size:.9rem}
 }
 @media(prefers-reduced-motion:reduce){.paper-page-feedback-backdrop,.paper-page-feedback-sheet,.paper-page-feedback-star,.paper-page-feedback-submit{transition:none}}
