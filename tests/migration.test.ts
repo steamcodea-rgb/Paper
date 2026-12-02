@@ -172,7 +172,7 @@ test("dialog and overlay layer is composed independently from the studio view", 
   const workspace = read("src/components/paper/LegacyWorkspace.tsx");
   const dialogs = read("src/components/paper/DialogLayer.tsx");
   assert.match(workspace, /<DialogLayer><StudioView \/><\/DialogLayer>/);
-  for (const id of ["kdlg", "feedbackDialog", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
+  for (const id of ["kdlg", "chatFeedbackSheet", "edlg", "pdlg", "wdlg", "versionHistoryDialog", "versionSettingsDialog"]) {
     assert.ok(dialogs.includes(`id="${id}"`));
   }
 });
