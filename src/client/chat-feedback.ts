@@ -8,6 +8,7 @@ export interface FeedbackEntry {
     type: ChatFeedbackAction;
     note: string;
     at: string;
+    category?: string;
   };
 }
 
@@ -22,6 +23,7 @@ export interface FeedbackRecord {
   message: string;
   at: string;
   source: ChatFeedbackSource;
+  category?: string;
 }
 
 export function saveFeedback(
@@ -31,8 +33,9 @@ export function saveFeedback(
   source: ChatFeedbackSource,
   note: string,
   timestamp = new Date().toISOString(),
+  category?: string,
 ): FeedbackEntry["feedback"] {
-  const feedback = { type: action, note: String(note || "").trim(), at: timestamp };
+  const feedback = { type: action, note: String(note || "").trim(), at: timestamp, ...(category ? { category } : {}) };
   entry.feedback = feedback;
 
   let history: FeedbackRecord[] = [];
@@ -49,6 +52,7 @@ export function saveFeedback(
     message: String(entry.t || "").slice(0, 500),
     at: timestamp,
     source,
+    ...(category ? { category } : {}),
   });
 
   try {
