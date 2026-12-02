@@ -1727,3 +1727,54 @@ body.paper-language-en .studio,
 body.paper-language-en #v-lib{direction:ltr;text-align:left}
 body.paper-language-en .tile{text-align:left}
 body.paper-language-en .gl{text-align:left}
+
+
+/* English UI: override RTL-only layout rules while preserving code/preview direction. */
+html[lang="en"] body.paper-language-en { direction:ltr; }
+body.paper-language-en .nav,
+body.paper-language-en .tools,
+body.paper-language-en .studio .tools,
+body.paper-language-en .cv-h { direction:ltr !important; }
+body.paper-language-en .composer,
+body.paper-language-en #v-build .composer,
+body.paper-language-en .studio,
+body.paper-language-en .studio-chat-layout,
+body.paper-language-en .cv,
+body.paper-language-en #v-lib,
+body.paper-language-en dialog,
+body.paper-language-en .clog,
+body.paper-language-en .slog { direction:ltr; text-align:left; }
+body.paper-language-en #v-build textarea#q,
+body.paper-language-en .studio .conversation-composer textarea,
+body.paper-language-en .conversation-composer textarea,
+body.paper-language-en dialog textarea,
+body.paper-language-en #kq { direction:ltr !important; text-align:left !important; }
+body.paper-language-en .studio-menu-list>button,
+body.paper-language-en .studio-menu-list .studio-device-menu button,
+body.paper-language-en .device-menu>button,
+body.paper-language-en .device-submenu button,
+body.paper-language-en .chat-model-menu button,
+body.paper-language-en .tile,
+body.paper-language-en .kl button,
+body.paper-language-en .build-thinking,
+body.paper-language-en .build-thinking-toggle,
+body.paper-language-en #buildCardToggle,
+body.paper-language-en .build-card-window,
+body.paper-language-en .build-steps-toggle,
+body.paper-language-en .build-plan-toggle { text-align:left; direction:ltr; }
+body.paper-language-en .chat-model-picker { direction:ltr; }
+body.paper-language-en .chat-model-menu { right:auto; left:0; }
+body.paper-language-en .conversation-composer .chat-model-picker { margin-left:auto !important; margin-right:0 !important; }
+body.paper-language-en .msg-actions { direction:ltr; }
+body.paper-language-en .studio-code-tabs { direction:ltr; }
+body.paper-language-en #toast { direction:ltr; text-align:left; inset-inline-start:auto; inset-inline-end:14px; }
+body.paper-language-en .mp { left:auto; right:0; }
+body.paper-language-en #v-build .builder-input-tools { direction:ltr; }
+body.paper-language-en #v-build .builder-input-tools .builder-model-picker { direction:ltr; margin:0 24px 0 0; }
+body.paper-language-en #v-build .builder-input-tools .chat-model-menu { right:auto; left:0; }
+body.paper-language-en #v-build .builder-input-tools .enhance-icon { margin-left:0; margin-right:7px; }
+body.paper-language-en #v-build .builder-input-tools .composer-fresh { margin-left:0; margin-right:13px; }
+body.paper-language-en .studio-thinking-wrap,
+body.paper-language-en .studio-thinking-label,
+body.paper-language-en .studio-thinking-live-reasoning,
+body.paper-language-en .gpt-thinking-status { direction:ltr; text-align:left; }
