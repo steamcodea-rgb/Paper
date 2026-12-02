@@ -1,7 +1,9 @@
 import type { ModelId } from "./ai-client";
 import type { ChatTurnOutcome, ChatTurnStatus } from "./chat-turn";
 
-export interface ConversationReplyEntry {
+import type { ChatMessageRecord } from "./chat-view";
+
+export interface ConversationReplyEntry extends ChatMessageRecord {
   r: "a";
   t: string;
   e: 0 | 1;
