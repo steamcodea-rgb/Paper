@@ -18,6 +18,19 @@ The repository is being migrated incrementally to Next.js App Router.
 
 The static markup adapter and imperative DOM controller are compatibility layers. New behavior belongs in the typed client services and React components.
 
+The browser controller is compiled as strict TypeScript (`strict: true`) with no `@ts-nocheck`, `@ts-ignore`, or `@ts-expect-error` escape directives. Its DOM compatibility layer remains in `src/client/legacy.ts`, while new application logic belongs in the extracted typed client modules.
+
+Before merging changes, run the complete verification pipeline:
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
+```
+
+`npm run build` runs the tests, lint, typecheck, and Next.js production build in sequence.
+
 ## Development
 
 Requirements: Node.js 20.9 or newer.
