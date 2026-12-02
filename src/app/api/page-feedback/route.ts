@@ -68,7 +68,8 @@ export async function POST(req: NextRequest) {
   const rating = input.rating;
   if (input.note !== null && input.note !== undefined && typeof input.note !== "string") {
     return json(400, { success: false, error: "Invalid note." });
-  }\n  const note = typeof input.note === "string" ? input.note.trim() : "";
+  }
+  const note = typeof input.note === "string" ? input.note.trim() : "";
 
   if (!/^[a-zA-Z0-9_-]{1,80}$/.test(pageId)) {
     return json(400, { success: false, error: "Invalid page identifier." });
