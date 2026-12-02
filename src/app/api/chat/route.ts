@@ -181,7 +181,7 @@ export async function POST(req: NextRequest) {
     const upstream = await fetch(secondaryEndpoint!, {
       method: "POST",
       headers: { Authorization: `Bearer ${secondaryKey}`, "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ message: prompt, model: "default", ...(sessionId ? { sessionId } : {}) }),
+      body: JSON.stringify({ message: prompt, model: "GPT-6", ...(sessionId ? { sessionId } : {}) }),
       signal: controller.signal,
     });
     const data = await upstream.json().catch(() => null) as Record<string, unknown> | null;
