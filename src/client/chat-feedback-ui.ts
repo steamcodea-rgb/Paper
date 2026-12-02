@@ -80,24 +80,61 @@ function ensureSheet(): HTMLElement {
     option.classList.toggle("is-selected", selected);
     option.setAttribute("aria-pressed", String(selected));
   });
-  root.querySelector("form")?.addEventListener("submit", (event) => {
+  root.querySelector("form")?.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!active) return;
+    const submit = root?.querySelector<HTMLButtonElement>(".paper-feedback-submit");
+    if (submit?.disabled) return;
     const note = root?.querySelector<HTMLTextAreaElement>(".paper-feedback-note")?.value.trim() || "";
     const categories = active.action === "like"
       ? [...selectedLike].join("، ")
       : selectedDislike;
     if (active.action === "like" && !categories) return;
     if (active.action === "dislike" && !categories && !note) return;
-    saveFeedback(localStorage, active.entry, active.action, active.source, note, undefined, categories || undefined);
-    const onSave = active.onSave;
-    closeFeedbackSheet();
-    onSave();
-    const toast = document.querySelector<HTMLElement>("#toast");
-    if (toast) {
-      toast.textContent = "تم حفظ ملاحظتك على هذا الجهاز";
-      if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
-        (toast as HTMLElement & { showPopover: () => void }).showPopover();
+
+    const current = active;
+    if (submit) {
+      submit.disabled = true;
+      submit.textContent = "جارٍ الإرسال...";
+    }
+    try {
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        cache: "no-store",
+        body: JSON.stringify({
+          feedbackType: current.action,
+          selectedOption: categories || "",
+          note,
+          pagePath: window.location.pathname,
+        }),
+      });
+      const result = await response.json().catch(() => null) as { success?: boolean } | null;
+      if (!response.ok || !result?.success) throw new Error("Feedback submission failed.");
+
+      saveFeedback(localStorage, current.entry, current.action, current.source, note, undefined, categories || undefined);
+      const onSave = current.onSave;
+      closeFeedbackSheet();
+      onSave();
+      const toast = document.querySelector<HTMLElement>("#toast");
+      if (toast) {
+        toast.textContent = "تم إرسال ملاحظاتك";
+        if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
+          (toast as HTMLElement & { showPopover: () => void }).showPopover();
+        }
+      }
+    } catch {
+      if (submit) {
+        submit.disabled = false;
+        submit.textContent = "إعادة المحاولة";
+      }
+      const toast = document.querySelector<HTMLElement>("#toast");
+      if (toast) {
+        toast.textContent = "تعذّر إرسال ملاحظاتك، حاول مرة أخرى";
+        if (typeof (toast as HTMLElement & { showPopover?: () => void }).showPopover === "function") {
+          (toast as HTMLElement & { showPopover: () => void }).showPopover();
+        }
       }
     }
   });
