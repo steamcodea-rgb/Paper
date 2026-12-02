@@ -5,9 +5,9 @@ export interface FeedbackEntry {
   r?: string;
   t?: string;
   feedback?: {
-    type: ChatFeedbackAction;
-    note: string;
-    at: string;
+    type?: ChatFeedbackAction | string;
+    note?: string;
+    at?: string;
     category?: string;
   };
 }
