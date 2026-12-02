@@ -305,6 +305,6 @@ test("legacy prompt, chat-turn, and Markdown behavior is owned by typed modules"
   assert.match(app, /return window\.PaperPrompts\.composePageChatPrompt\(/);
   assert.match(app, /return window\.PaperPrompts\.composeGeneralChatPrompt\(/);
   assert.match(app, /return window\.PaperChatTurn\.runChatTurn\(/);
-  assert.match(app, /function md\(t\)\{return window\.PaperChatMarkdown\.render\(t\)\}/);
+  assert.match(app, /function md\(t(?:: string)?\)\{return window\.PaperChatMarkdown\.render\(t\)\}/);
   assert.doesNotMatch(app, /legacyMarkdownFallback|function squeeze\(|if\(window\.Paper(?:Prompts|ChatTurn|ChatMarkdown)\)/);
 });
