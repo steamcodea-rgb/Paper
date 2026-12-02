@@ -1905,3 +1905,77 @@ body.paper-language-en .studio-code-tabs {
 }
 
 
+
+/* Feedback sheet — compact layout based on the supplied reference */
+#feedbackDialog.feedback-dialog{
+  box-sizing:border-box!important;
+  width:100vw!important;max-width:100vw!important;min-width:100vw!important;
+  left:0!important;right:0!important;margin:0!important;
+  min-height:0!important;height:auto!important;max-height:86dvh!important;
+  overflow-y:auto!important;
+  padding:28px 26px calc(24px + env(safe-area-inset-bottom,0px))!important;
+  border:1px solid var(--line)!important;border-bottom:0!important;
+  border-radius:28px 28px 0 0!important;
+  background:var(--bg)!important;color:var(--tx)!important;
+}
+#feedbackDialog.feedback-dialog::before{display:none!important}
+#feedbackDialog #feedbackTitle{
+  margin:0 0 30px!important;text-align:center!important;
+  color:var(--tx)!important;font-size:1.18rem!important;font-weight:650!important;
+}
+#feedbackDialog .feedback-close{
+  position:absolute;top:20px;left:20px;
+  display:grid;place-items:center;width:42px;height:42px;
+  padding:0;border:0;border-radius:50%;
+  background:var(--bg2);color:var(--tx);cursor:pointer;
+}
+#feedbackDialog .feedback-close svg{
+  width:20px;height:20px;fill:none;stroke:currentColor;
+  stroke-width:2;stroke-linecap:round;
+}
+#feedbackDialog .feedback-categories{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  margin:0 0 22px;
+}
+#feedbackDialog .feedback-category{
+  min-height:52px;padding:0 17px;border:1px solid var(--line);
+  border-radius:19px;background:transparent;color:var(--tx);
+  font:inherit;font-size:.96rem;white-space:nowrap;cursor:pointer;
+  transition:background .16s,border-color .16s,color .16s;
+}
+#feedbackDialog .feedback-category.is-selected{
+  border-color:var(--saf2);background:color-mix(in srgb,var(--saf2) 13%,transparent);
+  color:var(--saf2);
+}
+#feedbackDialog #feedbackNote{
+  display:block;box-sizing:border-box;width:100%;
+  min-height:220px!important;max-height:42dvh;
+  padding:20px 22px!important;border:1px solid transparent!important;
+  border-radius:18px!important;background:var(--bg2)!important;
+  color:var(--tx)!important;font:inherit!important;font-size:1rem!important;
+  line-height:1.75!important;resize:vertical;outline:none!important;
+}
+#feedbackDialog #feedbackNote::placeholder{color:var(--mute);opacity:1}
+#feedbackDialog #feedbackNote:focus{border-color:var(--line)!important}
+#feedbackDialog .feedback-actions{display:block;width:100%;margin-top:48px!important}
+#feedbackDialog #feedbackSend{
+  display:block;width:100%;min-height:78px!important;
+  border:0!important;border-radius:999px!important;
+  font-size:1.08rem!important;font-weight:600!important;
+}
+@media(min-width:700px){
+  #feedbackDialog.feedback-dialog{
+    width:min(100vw,720px)!important;min-width:0!important;max-width:720px!important;
+    left:0!important;right:0!important;margin:0 auto!important;
+    border:1px solid var(--line)!important;border-bottom:0!important;
+  }
+}
+@media(max-width:700px){
+  #feedbackDialog.feedback-dialog{padding:24px 26px calc(22px + env(safe-area-inset-bottom,0px))!important}
+  #feedbackDialog #feedbackTitle{margin-bottom:28px!important}
+  #feedbackDialog .feedback-categories{gap:9px;margin-bottom:20px}
+  #feedbackDialog .feedback-category{min-height:52px;padding:0 15px;font-size:.92rem}
+  #feedbackDialog #feedbackNote{min-height:220px!important}
+  #feedbackDialog .feedback-actions{margin-top:48px!important}
+  #feedbackDialog #feedbackSend{min-height:78px!important}
+}
