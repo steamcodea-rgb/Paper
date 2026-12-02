@@ -324,31 +324,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .msg-actions button:hover{background:var(--bg2);border-color:var(--line);color:var(--saf2)}
 .msg-actions button[aria-pressed="true"]{color:var(--saf2);background:rgba(240,178,74,.12);border-color:var(--line)}
 .msg-actions svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.feedback-dialog{
-  position:fixed;inset:auto 0 0;margin:0 auto;width:min(560px,100%);
-  max-height:min(82dvh,680px);overflow-y:auto;
-  border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
-  padding:22px 20px calc(20px + env(safe-area-inset-bottom,0px));
-  background:var(--bg);color:var(--tx);box-shadow:0 -18px 55px rgba(0,0,0,.38);
-  transform:translateY(105%);opacity:0
-}
-.feedback-dialog[open]{animation:feedbackSheetRise .34s cubic-bezier(.2,.8,.2,1) both}
-.feedback-dialog::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(4px);animation:feedbackBackdrop .25s ease both}
-@keyframes feedbackSheetRise{from{transform:translateY(105%);opacity:.7}to{transform:translateY(0);opacity:1}}
-@keyframes feedbackBackdrop{from{background:rgba(0,0,0,0)}to{background:rgba(0,0,0,.58)}}
-.feedback-dialog::before{content:"";display:block;width:42px;height:4px;border-radius:9px;background:var(--mute);opacity:.55;margin:-8px auto 16px}
-@media(min-width:700px){.feedback-dialog{border-bottom:1px solid var(--line);border-radius:22px}}
-@media(prefers-reduced-motion:reduce){.feedback-dialog[open]{animation:none}.feedback-dialog::backdrop{animation:none}}
-/* Mobile keyboard: keep text controls at a non-zooming size and give the feedback sheet more room. */
-@media(max-width:700px){
-  input,textarea,select,[contenteditable="true"]{font-size:16px!important}
-  .feedback-dialog{min-height:72dvh;max-height:92dvh;padding:26px 20px calc(24px + env(safe-area-inset-bottom,0px))}
-  .feedback-dialog textarea{min-height:190px}
-}
-.feedback-dialog h3{margin:0 0 8px;color:var(--saf2);font-size:1.1rem}
-.feedback-dialog p{color:var(--mute);font-size:.88rem;margin:0 0 12px}
-.feedback-dialog textarea{width:100%;min-height:115px;resize:vertical;background:var(--bg2);color:var(--tx);border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit;outline:none}
-.feedback-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+@media(max-width:700px){input,textarea,select,[contenteditable="true"]{font-size:16px!important}}
 @media(max-width:600px){.clog .b,.slog .b{max-width:94%}.msg-actions button{width:34px;height:32px}}
 .cb{direction:ltr;text-align:left;margin:8px 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--bg2);white-space:normal}
 .cbh{display:flex;justify-content:space-between;padding:4px 10px;font-size:.75rem;color:var(--mute);border-bottom:1px solid var(--line)}
@@ -563,10 +539,6 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
 .studio[data-view="preview"] .studio-preview-view #studioCode{display:none}
 @media(max-width:600px){.studio .studio-chat-layout{padding-inline:13px}.studio .studio-chat-layout .conversation-composer{margin:8px 0 2px;padding:8px 10px 7px!important;border-radius:18px}.studio .studio-chat-layout .conversation-composer textarea{min-height:46px;max-height:100px;font-size:16px!important}.studio .studio-chat-layout .conversation-composer .go{width:40px;height:40px}.studio .studio-preview-view{padding:10px}}
 
-/* Full-width feedback sheet with a larger writing area */
-.feedback-dialog{width:100vw;max-width:none;box-sizing:border-box;left:0;right:0;border-left:0;border-right:0;border-radius:22px 22px 0 0}
-.feedback-dialog textarea{box-sizing:border-box;width:100%;min-height:220px;padding:14px 15px;font-size:1rem;line-height:1.8}
-@media(max-width:700px){.feedback-dialog{width:100vw;min-height:76dvh;max-height:94dvh;padding:25px 16px calc(24px + env(safe-area-inset-bottom,0px))}.feedback-dialog textarea{min-height:240px}}
 /* Quiet, monochrome thinking indicator */
 .clog .b.thinking,.slog .b.thinking,.b.thinking{
  display:flex;align-items:center;gap:10px;min-height:42px;width:fit-content;max-width:100%;
@@ -714,12 +686,6 @@ textarea,input,button,summary,[contenteditable]{box-shadow:none}
   .sk-cards i{height:34px}
   .thinking-label{font-size:.8rem}
 }
-/* Full-width feedback sheet with a roomier note field */
-#feedbackDialog.feedback-dialog{box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;min-width:100vw!important;left:0!important;right:0!important;margin:0!important;border-left:0!important;border-right:0!important;border-radius:22px 22px 0 0!important;min-height:78dvh!important;max-height:94dvh!important;padding:26px 18px calc(26px + env(safe-area-inset-bottom,0px))!important}
-#feedbackDialog #feedbackNote{box-sizing:border-box;width:100%;min-height:270px!important;max-height:48dvh;resize:vertical;font-size:16px;line-height:1.75}
-#feedbackDialog .feedback-actions{width:100%}
-#feedbackDialog .feedback-actions .btn{min-height:46px}
-@media(min-width:700px){#feedbackDialog.feedback-dialog{width:min(100vw,720px)!important;min-width:0!important;max-width:720px!important;left:0!important;right:0!important;margin:0 auto!important;border:1px solid var(--line)!important;border-bottom:0!important}}
 /* One quiet, neutral thinking indicator shared by both conversations */
 .clog .b.thinking,.slog .b.thinking,.b.thinking{display:flex!important;align-items:center!important;gap:10px!important;width:fit-content!important;max-width:100%!important;min-height:40px!important;padding:7px 0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#b8bbc1!important}
 .thinking-mark{width:15px!important;height:15px!important;flex:none!important;border:2px solid #666b73!important;border-top-color:#d0d2d6!important;border-radius:50%!important;background:transparent!important;animation:thinkingSpin .85s linear infinite!important}
@@ -1906,76 +1872,22 @@ body.paper-language-en .studio-code-tabs {
 
 
 
-/* Feedback sheet — compact layout based on the supplied reference */
-#feedbackDialog.feedback-dialog{
-  box-sizing:border-box!important;
-  width:100vw!important;max-width:100vw!important;min-width:100vw!important;
-  left:0!important;right:0!important;margin:0!important;
-  min-height:0!important;height:auto!important;max-height:86dvh!important;
-  overflow-y:auto!important;
-  padding:28px 26px calc(24px + env(safe-area-inset-bottom,0px))!important;
-  border:1px solid var(--line)!important;border-bottom:0!important;
-  border-radius:28px 28px 0 0!important;
-  background:var(--bg)!important;color:var(--tx)!important;
-}
-#feedbackDialog.feedback-dialog::before{display:none!important}
-#feedbackDialog #feedbackTitle{
-  margin:0 0 30px!important;text-align:center!important;
-  color:var(--tx)!important;font-size:1.18rem!important;font-weight:650!important;
-}
-#feedbackDialog .feedback-close{
-  position:absolute;top:20px;left:20px;
-  display:grid;place-items:center;width:42px;height:42px;
-  padding:0;border:0;border-radius:50%;
-  background:var(--bg2);color:var(--tx);cursor:pointer;
-}
-#feedbackDialog .feedback-close svg{
-  width:20px;height:20px;fill:none;stroke:currentColor;
-  stroke-width:2;stroke-linecap:round;
-}
-#feedbackDialog .feedback-categories{
-  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
-  margin:0 0 22px;
-}
-#feedbackDialog .feedback-category{
-  min-height:52px;padding:0 17px;border:1px solid var(--line);
-  border-radius:19px;background:transparent;color:var(--tx);
-  font:inherit;font-size:.96rem;white-space:nowrap;cursor:pointer;
-  transition:background .16s,border-color .16s,color .16s;
-}
-#feedbackDialog .feedback-category.is-selected{
-  border-color:var(--saf2);background:color-mix(in srgb,var(--saf2) 13%,transparent);
-  color:var(--saf2);
-}
-#feedbackDialog #feedbackNote{
-  display:block;box-sizing:border-box;width:100%;
-  min-height:220px!important;max-height:42dvh;
-  padding:20px 22px!important;border:1px solid transparent!important;
-  border-radius:18px!important;background:var(--bg2)!important;
-  color:var(--tx)!important;font:inherit!important;font-size:1rem!important;
-  line-height:1.75!important;resize:vertical;outline:none!important;
-}
-#feedbackDialog #feedbackNote::placeholder{color:var(--mute);opacity:1}
-#feedbackDialog #feedbackNote:focus{border-color:var(--line)!important}
-#feedbackDialog .feedback-actions{display:block;width:100%;margin-top:48px!important}
-#feedbackDialog #feedbackSend{
-  display:block;width:100%;min-height:78px!important;
-  border:0!important;border-radius:999px!important;
-  font-size:1.08rem!important;font-weight:600!important;
-}
-@media(min-width:700px){
-  #feedbackDialog.feedback-dialog{
-    width:min(100vw,720px)!important;min-width:0!important;max-width:720px!important;
-    left:0!important;right:0!important;margin:0 auto!important;
-    border:1px solid var(--line)!important;border-bottom:0!important;
-  }
-}
-@media(max-width:700px){
-  #feedbackDialog.feedback-dialog{padding:24px 26px calc(22px + env(safe-area-inset-bottom,0px))!important}
-  #feedbackDialog #feedbackTitle{margin-bottom:28px!important}
-  #feedbackDialog .feedback-categories{gap:9px;margin-bottom:20px}
-  #feedbackDialog .feedback-category{min-height:52px;padding:0 15px;font-size:.92rem}
-  #feedbackDialog #feedbackNote{min-height:220px!important}
-  #feedbackDialog .feedback-actions{margin-top:48px!important}
-  #feedbackDialog #feedbackSend{min-height:78px!important}
-}
+
+/* Standalone Waraq response-feedback sheet */
+.waraq-feedback-sheet{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;box-sizing:border-box!important;width:100vw!important;max-width:100vw!important;max-height:86dvh!important;overflow-y:auto!important;padding:28px 26px calc(24px + env(safe-area-inset-bottom,0px))!important;border:1px solid var(--line)!important;border-bottom:0!important;border-radius:28px 28px 0 0!important;background:var(--bg)!important;color:var(--tx)!important;box-shadow:0 -18px 55px rgba(0,0,0,.32)!important;transform:translateY(105%);opacity:0}
+.waraq-feedback-sheet[open]{animation:waraqFeedbackRise .34s cubic-bezier(.2,.8,.2,1) both}
+.waraq-feedback-sheet::backdrop{background:rgba(0,0,0,.58);backdrop-filter:blur(4px)}
+@keyframes waraqFeedbackRise{from{transform:translateY(105%);opacity:.7}to{transform:translateY(0);opacity:1}}
+.waraq-feedback-sheet .feedback-heading{margin:0 0 30px;text-align:center;color:var(--tx);font-size:1.18rem;font-weight:650}
+.waraq-feedback-sheet .feedback-close{position:absolute;top:20px;left:20px;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:var(--bg2);color:var(--tx);cursor:pointer}
+.waraq-feedback-sheet .feedback-close svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.waraq-feedback-sheet .feedback-categories{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:0 0 22px}
+.waraq-feedback-sheet .feedback-category{min-height:52px;padding:0 17px;border:1px solid var(--line);border-radius:19px;background:transparent;color:var(--tx);font:inherit;font-size:.96rem;white-space:nowrap;cursor:pointer;transition:background .16s,border-color .16s,color .16s}
+.waraq-feedback-sheet .feedback-category.is-selected{border-color:var(--saf2);background:color-mix(in srgb,var(--saf2) 13%,transparent);color:var(--saf2)}
+.waraq-feedback-sheet .feedback-note{display:block;box-sizing:border-box;width:100%;min-height:264px;max-height:42dvh;padding:20px 22px;border:1px solid transparent;border-radius:18px;background:var(--bg2);color:var(--tx);font:inherit;font-size:1rem;line-height:1.75;resize:vertical;outline:none}
+.waraq-feedback-sheet .feedback-note::placeholder{color:var(--mute);opacity:1}
+.waraq-feedback-sheet .feedback-note:focus{border-color:var(--line)}
+.waraq-feedback-sheet .feedback-submit{display:block;width:100%;min-height:78px;margin-top:48px;border:0;border-radius:999px;font-size:1.08rem;font-weight:600}
+@media(min-width:700px){.waraq-feedback-sheet{width:min(100vw,720px)!important;max-width:720px!important;border:1px solid var(--line)!important;border-bottom:0!important}}
+@media(max-width:700px){.waraq-feedback-sheet{padding:24px 26px calc(22px + env(safe-area-inset-bottom,0px))!important}.waraq-feedback-sheet .feedback-heading{margin-bottom:28px}.waraq-feedback-sheet .feedback-categories{gap:9px;margin-bottom:20px}.waraq-feedback-sheet .feedback-category{min-height:52px;padding:0 15px;font-size:.92rem}.waraq-feedback-sheet .feedback-note{min-height:264px}.waraq-feedback-sheet .feedback-submit{min-height:78px;margin-top:48px}}
+@media(prefers-reduced-motion:reduce){.waraq-feedback-sheet[open]{animation:none}}
