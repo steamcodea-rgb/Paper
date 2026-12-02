@@ -1,4 +1,5 @@
 import { parsePageReply, polishPageHtml } from "./page-parser";
+import { openPageFeedbackSheet } from "./page-feedback";
 import type { ApiResponse, ApiStage, ModelId, StreamDelta } from "./ai-client";
 import type { ChatMessageAction, ChatMessageRecord } from "./chat-view";
 import type { ThinkingEntry } from "./thinking";
@@ -204,7 +205,7 @@ async function build(text: string): Promise<void> {
   clearInterval(tick);$('#lt').textContent='';
   if(!pipeline.ok){setMsg(pipeline.error||'تعذّر إكمال إنشاء الصفحة.',true);$('#frame').classList.remove('preview-loading')}
   else if(!pr.html) setMsg('لم يُرجع النموذج كوداً صالحاً. ردّه: «'+(pr.say||'فارغ').slice(0,160)+'»',true);
-  else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
+  else{ html=polish(pr.html); show(html); tab(1); q.value=''; setMsg(''); if(!hadPage)openPageFeedbackSheet(pid); $('#res').scrollIntoView({behavior:'smooth',block:'start'}); }
   thinkingPanel.hidden=true;
   thinkingText.textContent='';
   busy=false;buildAbortController=null;setStopButton(go,false);$('#load').classList.remove('on');
@@ -505,10 +506,10 @@ $('#t1').onclick=()=>tab(1);$('#t2').onclick=()=>tab(2);
 $('#copy').onclick=()=>copy(code.style.display==='block'?code.textContent:html);
 $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='page.html';a.click()};
 $('#open').onclick=()=>{const w=window.open('');if(!w)return toast('اسمح بفتح النوافذ المنبثقة');w.document.write('<title>معاينة</title><body style="margin:0"><iframe sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer" style="position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff" srcdoc="'+prep(html).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'"></iframe>');w.document.close()};
-$('#fresh').onclick=()=>{html='';$('#res').classList.remove('on');$('#lbl').textContent='ما الصفحة التي تريدها؟';q.placeholder='صف الصفحة التي تريدها بالتفصيل.';$('#fresh').hidden=true;$('#chips').style.display='';$('#quick').hidden=true;q.focus()};
+$('#fresh').onclick=()=>{pid=crypto.randomUUID();html='';$('#res').classList.remove('on');$('#lbl').textContent='ما الصفحة التي تريدها؟';q.placeholder='صف الصفحة التي تريدها بالتفصيل.';$('#fresh').hidden=true;$('#chips').style.display='';$('#quick').hidden=true;q.focus()};
 
 /* ===== تطوير الواجهة: الأعمال، الأفكار، الخيارات، تحسين الوصف ===== */
-let pid=Date.now().toString(36);
+let pid=crypto.randomUUID();
 const pref={style:'',color:'',lang:'',plan:'1'};
 let selectedBuildModel: ModelId='gpt-6';
 const savedModel=window.PaperSessionStore.getStoredValue(localStorage,'pb_build_model');if(savedModel==='minimax'||savedModel==='stepfun'||savedModel==='gpt-6')selectedBuildModel=savedModel;
