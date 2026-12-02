@@ -295,7 +295,7 @@ function renderGeneralMessage(entry: ChatMessageRecord,animate=false){
     onAction:(action,item)=>handleChatMessageAction(action,item,gchat)
   });
 }
-function bubble(cls: string,text: string,ok: boolean | number | undefined,entry: ChatMessageRecord,animate=false){return renderStudioMessage({...entry,r:cls==='u'?'u':'a',t:text,e:cls==='a e'?1:0,ok:ok||entry?.ok},animate)}
+function bubble(entry: ChatMessageRecord,animate=false){return renderStudioMessage(entry,animate)}
 
 let studioProgressDone=false;
 let studioAbortController: AbortController | null = null,chatAbortController: AbortController | null = null;
@@ -340,7 +340,7 @@ setInterval(()=>{document.querySelectorAll<HTMLElement>('.thinking-clock[data-st
 function addThinkingDuration(element: HTMLElement,entry: ThinkingEntry | null | undefined){if(!entry||!Number.isFinite(entry.thinkingDurationMs))return;createThinkingToggle(element,entry,false)}
 function renderChat(animateLast=false){
   slog.innerHTML='';
-  if(chatLog.length)chatLog.forEach((m,i)=>bubble(m.r==='u'?'u':(m.e?'a e':'a'),m.t,m.ok,m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
+  if(chatLog.length)chatLog.forEach((m,i)=>bubble(m,animateLast&&i===chatLog.length-1&&m.r==='a'&&!m.e));
   else slog.innerHTML='<div class="hint"><p>اطلب أي تعديل على صفحتك، أو اسأل عنها.</p><div class="chips"><button type="button" class="chip">غيّر الألوان إلى ألوان أهدأ</button><button type="button" class="chip">أضف قسماً لآراء العملاء</button><button type="button" class="chip">اشرح لي أقسام الصفحة</button></div></div>';
   if(sbusy)appendStudioProgress(slog,true);
   else if(!animateLast){const latest=[...chatLog].reverse().find(m=>m.r==='a'&&!m.e);if(latest?.previewReady)appendStudioPreview(slog);}
@@ -872,10 +872,10 @@ function openFeedback(store: ChatMessageRecord[],entry: ChatMessageRecord,action
   $('#feedbackNote').value=entry.feedback?.type===action?entry.feedback.note||'':'';
   $('#feedbackDialog').showModal();$('#feedbackNote').focus({preventScroll:true});
 }
-function cbub(role: string,text: string,err: boolean | number | undefined,entry: ChatMessageRecord,animate=false){return renderGeneralMessage({...entry,r:role,t:text,e:err?1:0},animate)}
+function cbub(entry: ChatMessageRecord,animate=false){return renderGeneralMessage(entry,animate)}
 function crender(animateLast=false){
   clog.innerHTML='';
-  if(gchat.length)gchat.forEach((m,i)=>cbub(m.r,m.t,m.e,m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
+  if(gchat.length)gchat.forEach((m,i)=>cbub(m,animateLast&&i===gchat.length-1&&m.r==='a'&&!m.e));
   else clog.innerHTML='<div class="hint"><p>اسأل أي شيء عن التصميم والبرمجة، وانقل أي كود HTML للمعاينة بضغطة.</p><div class="chips"><button type="button" class="chip">اشرح لي الفرق بين Flexbox وGrid</button><button type="button" class="chip">اكتب لي زر بتأثير زجاجي بـ CSS</button><button type="button" class="chip">اقترح لي لوحة ألوان لموقع عيادة</button></div></div>';
   if(cbusy)appendStudioProgress(clog);
 }
