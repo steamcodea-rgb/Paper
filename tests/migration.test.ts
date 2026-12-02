@@ -202,7 +202,7 @@ test("thinking and preview runtime helpers are owned by typed TypeScript modules
 test("legacy page and preview helpers delegate to typed TypeScript modules", () => {
   const app = read("src/client/legacy.ts");
   assert.match(app, /return polishPageHtml\(h\)/);
-  assert.match(app, /function normalizePreviewPath\\(value(?:: string)?\\)\\{\\s*return window\\.PaperPreview\\.normalizePreviewPath\\(value\\);\\s*\\}/);
+  assert.match(app, /function normalizePreviewPath\(value(?:: string)?\)\{\s*return window\.PaperPreview\.normalizePreviewPath\(value\);\s*\}/);
   assert.match(app, /return window\.PaperPreview\.appendStudioPreview\(/);
   assert.match(app, /window\.PaperPreview\.extractPreviewCode\(source,part\)/);
   assert.match(read("src/client/page-parser.ts"), /export function polishPageHtml\(input: string\)/);
